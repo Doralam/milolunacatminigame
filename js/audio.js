@@ -1,7 +1,8 @@
 /* ==========================================================================
-   Luna & Milo's Snack Catch — Pure Web Audio API 8-bit Music & SFX Engine
-   4-channel adaptive chiptune BGM sequencer + pentatonic combo & turbo SFX.
-   Zero external mp3 files. Auto-unlocks cleanly on first user gesture.
+   Luna & Milo's Snack Catch — Pure Web Audio API 8-bit Music & SFX Engine (v3)
+   Fixes async AudioContext unlock race, adds DynamicsCompressor mastering,
+   boosts chiptune BGM/SFX audibility, and exposes getDebugStatus().
+   Zero external mp3 files.
    ========================================================================== */
 (function (global) {
   'use strict';
@@ -20,7 +21,7 @@
     1760.00  // A6 (La)
   ];
 
-  // 32-step (2-bar x 16th/8th feel) cheerful Y2K arcade cat theme (MIDI note numbers, 0 = rest)
+  // 32-step cheerful Y2K arcade cat theme (MIDI note numbers, 0 = rest)
   const TRACKS = {
     menu: {
       bpm: 114,
@@ -96,7 +97,7 @@
     },
     sprint: {
       bpm: 168,
-      transpose: 2, // Whole step up for final 10s adrenaline!
+      transpose: 2,
       lead: [
         84, 79, 81, 84, 88, 0, 84, 81,
         86, 81, 84, 86, 83, 79, 77, 79,
@@ -125,14 +126,18 @@
   }
 
   let audioCtx = null;
+  let compressor = null;
   let bgmGain = null;
+  let sfxGain = null;
+  let noiseBuf = null;
   let muted = false;
   let bgmMode = 'off';
   let desiredBgmMode = 'menu';
   let schedulerId = null;
   let nextStepTime = 0;
   let currentStep = 0;
-  let noiseBuf = null;
+  let stepsScheduled = 0;
+  let silentUnlocked = false;
 
   function ensureContext() {
     if (audioCtx) return audioCtx;
@@ -140,39 +145,88 @@
     if (!Ctx) return null;
     try {
       audioCtx = new Ctx();
+
+      // Master dynamics compressor so loud chiptune channels stay punchy without clipping
+      if (audioCtx.createDynamicsCompressor) {
+        compressor = audioCtx.createDynamicsCompressor();
+        compressor.threshold.value = -14;
+        compressor.knee.value = 18;
+        compressor.ratio.value = 6;
+        compressor.attack.value = 0.005;
+        compressor.release.value = 0.12;
+        compressor.connect(audioCtx.destination);
+      } else {
+        compressor = audioCtx.destination;
+      }
+
       bgmGain = audioCtx.createGain();
-      bgmGain.gain.value = muted ? 0.0001 : 0.72;
-      bgmGain.connect(audioCtx.destination);
-      // Pre-build short reusable noise buffer for hi-hats & bursts
-      const len = Math.floor(audioCtx.sampleRate * 0.16);
-      noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      bgmGain.gain.value = muted ? 0.0001 : 0.85;
+      bgmGain.connect(compressor);
+
+      sfxGain = audioCtx.createGain();
+      sfxGain.gain.value = muted ? 0.0001 : 1.0;
+      sfxGain.connect(compressor);
+
+      // Reusable short white-noise buffer for hi-hats & bursts
+      const sampleRate = audioCtx.sampleRate || 44100;
+      const len = Math.max(1, Math.floor(sampleRate * 0.16));
+      noiseBuf = audioCtx.createBuffer(1, len, sampleRate);
       const data = noiseBuf.getChannelData(0);
       for (let i = 0; i < len; i++) {
         data[i] = Math.random() * 2 - 1;
       }
+
+      audioCtx.onstatechange = () => {
+        if (audioCtx && audioCtx.state === 'running' && !muted && desiredBgmMode !== 'off') {
+          startSequencer(desiredBgmMode);
+        }
+      };
     } catch (_e) {
       return null;
     }
     return audioCtx;
   }
 
+  function playSilentUnlockBuffer(ctx) {
+    if (silentUnlocked) return;
+    try {
+      const buf = ctx.createBuffer(1, 1, 22050);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(ctx.destination);
+      src.start(0);
+      silentUnlocked = true;
+    } catch (_e) {}
+  }
+
   function unlock() {
     const ctx = ensureContext();
     if (!ctx) return;
-    if (ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
-    }
-    if (!muted && bgmMode === 'off' && desiredBgmMode !== 'off') {
+    playSilentUnlockBuffer(ctx);
+
+    if (ctx.state === 'suspended' && ctx.resume) {
+      ctx.resume().then(() => {
+        if (!muted && desiredBgmMode !== 'off' && audioCtx && audioCtx.state === 'running') {
+          startSequencer(desiredBgmMode);
+        }
+      }).catch(() => {});
+    } else if (ctx.state === 'running' && !muted && desiredBgmMode !== 'off') {
       startSequencer(desiredBgmMode);
     }
   }
 
   function setMuted(nextMuted) {
     muted = Boolean(nextMuted);
-    if (bgmGain && audioCtx) {
+    if (audioCtx) {
       const t = audioCtx.currentTime;
-      bgmGain.gain.cancelScheduledValues(t);
-      bgmGain.gain.setTargetAtTime(muted ? 0.0001 : 0.72, t, 0.02);
+      if (bgmGain) {
+        bgmGain.gain.cancelScheduledValues(t);
+        bgmGain.gain.setTargetAtTime(muted ? 0.0001 : 0.85, t, 0.02);
+      }
+      if (sfxGain) {
+        sfxGain.gain.cancelScheduledValues(t);
+        sfxGain.gain.setTargetAtTime(muted ? 0.0001 : 1.0, t, 0.02);
+      }
     }
     if (muted) {
       stopSequencer();
@@ -197,7 +251,7 @@
     osc.connect(amp);
     amp.connect(bgmGain);
     osc.start(startTime);
-    osc.stop(startTime + duration + 0.01);
+    osc.stop(startTime + duration + 0.015);
   }
 
   function scheduleKick(startTime, peakGain) {
@@ -205,14 +259,14 @@
     const osc = audioCtx.createOscillator();
     const amp = audioCtx.createGain();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(145, startTime);
-    osc.frequency.exponentialRampToValueAtTime(42, startTime + 0.09);
+    osc.frequency.setValueAtTime(150, startTime);
+    osc.frequency.exponentialRampToValueAtTime(42, startTime + 0.095);
     amp.gain.setValueAtTime(peakGain, startTime);
-    amp.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.1);
+    amp.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.11);
     osc.connect(amp);
     amp.connect(bgmGain);
     osc.start(startTime);
-    osc.stop(startTime + 0.11);
+    osc.stop(startTime + 0.12);
   }
 
   function scheduleHat(startTime, peakGain) {
@@ -221,27 +275,27 @@
     src.buffer = noiseBuf;
     const filter = audioCtx.createBiquadFilter();
     filter.type = 'highpass';
-    filter.frequency.value = 6500;
+    filter.frequency.value = 6000;
     const amp = audioCtx.createGain();
     amp.gain.setValueAtTime(peakGain, startTime);
-    amp.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.032);
+    amp.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.036);
     src.connect(filter);
     filter.connect(amp);
     amp.connect(bgmGain);
     src.start(startTime);
-    src.stop(startTime + 0.04);
+    src.stop(startTime + 0.045);
   }
 
   function scheduleTick() {
     if (muted || !audioCtx || audioCtx.state !== 'running' || bgmMode === 'off') return;
     const track = TRACKS[bgmMode] || TRACKS.normal;
-    const stepDur = (60 / track.bpm) / 2; // 8th-note steps
+    const stepDur = (60 / track.bpm) / 2;
 
     if (nextStepTime < audioCtx.currentTime - 0.08) {
       nextStepTime = audioCtx.currentTime + 0.02;
     }
 
-    while (nextStepTime < audioCtx.currentTime + 0.12) {
+    while (nextStepTime < audioCtx.currentTime + 0.14) {
       const i = currentStep % 32;
       const tr = track.transpose || 0;
       const isMenu = bgmMode === 'menu';
@@ -249,35 +303,38 @@
 
       const leadNote = track.lead[i];
       if (leadNote > 0) {
-        scheduleBgmTone('square', midiToFreq(leadNote + tr), nextStepTime, stepDur * 0.88, isMenu ? 0.022 : 0.036);
+        scheduleBgmTone('square', midiToFreq(leadNote + tr), nextStepTime, stepDur * 0.88, isMenu ? 0.085 : 0.115);
       }
       const arpNote = track.arp[i];
       if (arpNote > 0) {
-        scheduleBgmTone(isHype ? 'square' : 'triangle', midiToFreq(arpNote + tr), nextStepTime, stepDur * 0.65, isMenu ? 0.014 : 0.020);
+        scheduleBgmTone(isHype ? 'square' : 'triangle', midiToFreq(arpNote + tr), nextStepTime, stepDur * 0.65, isMenu ? 0.045 : 0.062);
       }
       const bassNote = track.bass[i];
       if (bassNote > 0) {
-        scheduleBgmTone('triangle', midiToFreq(bassNote + tr), nextStepTime, stepDur * 1.15, isMenu ? 0.035 : 0.055);
+        scheduleBgmTone('triangle', midiToFreq(bassNote + tr), nextStepTime, stepDur * 1.15, isMenu ? 0.11 : 0.15);
       }
       if (track.kick[i]) {
-        scheduleKick(nextStepTime, isMenu ? 0.05 : 0.09);
+        scheduleKick(nextStepTime, isMenu ? 0.16 : 0.24);
       }
       if (track.hat[i]) {
-        scheduleHat(nextStepTime, isMenu ? 0.010 : (isHype ? 0.022 : 0.016));
+        scheduleHat(nextStepTime, isMenu ? 0.032 : (isHype ? 0.055 : 0.042));
       }
 
       nextStepTime += stepDur;
       currentStep = (currentStep + 1) % 32;
+      stepsScheduled += 1;
     }
   }
 
   function startSequencer(mode) {
-    const target = TRACKS[mode] ? mode : 'normal';
-    bgmMode = target;
-    if (schedulerId) return;
-    if (!audioCtx || audioCtx.state !== 'running') return;
-    nextStepTime = audioCtx.currentTime + 0.03;
-    schedulerId = setInterval(scheduleTick, 35);
+    // Guard BEFORE modifying bgmMode so suspended AudioContext never locks out future retries
+    if (muted || !audioCtx || audioCtx.state !== 'running') return;
+    bgmMode = TRACKS[mode] ? mode : 'normal';
+    if (!schedulerId) {
+      nextStepTime = audioCtx.currentTime + 0.02;
+      scheduleTick(); // Immediate 0ms first beat
+      schedulerId = setInterval(scheduleTick, 35);
+    }
   }
 
   function stopSequencer() {
@@ -296,12 +353,7 @@
     }
     if (!TRACKS[desiredBgmMode]) desiredBgmMode = 'normal';
     if (audioCtx && audioCtx.state === 'running') {
-      if (bgmMode !== desiredBgmMode) {
-        bgmMode = desiredBgmMode;
-        if (!schedulerId) {
-          startSequencer(desiredBgmMode);
-        }
-      }
+      startSequencer(desiredBgmMode);
     }
   }
 
@@ -315,36 +367,46 @@
     });
   }
 
-  function tone({ type = 'square', freq = 440, endFreq = null, duration = 0.08, gain = 0.08, delay = 0 }) {
-    if (muted) return;
-    const ctx = ensureContext();
-    if (!ctx || ctx.state !== 'running') return;
-    const start = ctx.currentTime + delay;
+  function scheduleSfxTone(ctx, opts) {
+    const start = ctx.currentTime + (opts.delay || 0);
+    const duration = opts.duration || 0.08;
+    const gain = opts.gain || 0.16;
     const osc = ctx.createOscillator();
     const amp = ctx.createGain();
-
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, start);
-    if (endFreq && endFreq !== freq) {
-      osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), start + duration);
+    osc.type = opts.type || 'square';
+    osc.frequency.setValueAtTime(opts.freq || 440, start);
+    if (opts.endFreq && opts.endFreq !== opts.freq) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, opts.endFreq), start + duration);
     }
-
     amp.gain.setValueAtTime(0.0001, start);
     amp.gain.linearRampToValueAtTime(gain, start + 0.008);
     amp.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-
     osc.connect(amp);
-    amp.connect(ctx.destination);
+    amp.connect(sfxGain || ctx.destination);
     osc.start(start);
-    osc.stop(start + duration + 0.015);
+    osc.stop(start + duration + 0.02);
   }
 
-  function noiseBurst({ duration = 0.12, gain = 0.06, delay = 0 }) {
+  function tone(opts) {
+    if (muted) return;
+    const ctx = ensureContext();
+    if (!ctx) return;
+    if (ctx.state === 'suspended' && ctx.resume) {
+      ctx.resume().then(() => {
+        if (!muted && ctx.state === 'running') scheduleSfxTone(ctx, opts);
+      }).catch(() => {});
+      return;
+    }
+    if (ctx.state === 'running') scheduleSfxTone(ctx, opts);
+  }
+
+  function noiseBurst({ duration = 0.12, gain = 0.14, delay = 0 }) {
     if (muted) return;
     const ctx = ensureContext();
     if (!ctx || ctx.state !== 'running') return;
-    const bufferSize = Math.max(1, Math.floor(ctx.sampleRate * duration));
-    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const sampleRate = ctx.sampleRate || 44100;
+    const bufferSize = Math.max(1, Math.floor(sampleRate * duration));
+    const buffer = ctx.createBuffer(1, bufferSize, sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < bufferSize; i++) {
       data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
@@ -356,70 +418,68 @@
     amp.gain.setValueAtTime(gain, start);
     amp.gain.exponentialRampToValueAtTime(0.0001, start + duration);
     src.connect(amp);
-    amp.connect(ctx.destination);
+    amp.connect(sfxGain || ctx.destination);
     src.start(start);
   }
 
   function playCatch(combo) {
     const idx = Math.min(Math.max(0, combo - 1), PENTATONIC.length - 1);
     const freq = PENTATONIC[idx];
-    tone({ type: 'square', freq, endFreq: freq * 1.05, duration: 0.09, gain: 0.07 });
+    tone({ type: 'square', freq, endFreq: freq * 1.05, duration: 0.095, gain: 0.16 });
     if (combo >= 10) {
-      tone({ type: 'triangle', freq: freq * 1.5, duration: 0.12, gain: 0.065, delay: 0.025 });
+      tone({ type: 'triangle', freq: freq * 1.5, duration: 0.12, gain: 0.14, delay: 0.025 });
     }
   }
 
   function playGoldenRush() {
     const notes = [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.51, 1567.98];
     notes.forEach((f, i) => {
-      tone({ type: 'square', freq: f, duration: 0.095, gain: 0.07, delay: i * 0.042 });
-      tone({ type: 'triangle', freq: f * 2, duration: 0.085, gain: 0.035, delay: i * 0.042 + 0.01 });
+      tone({ type: 'square', freq: f, duration: 0.095, gain: 0.15, delay: i * 0.042 });
+      tone({ type: 'triangle', freq: f * 2, duration: 0.085, gain: 0.09, delay: i * 0.042 + 0.01 });
     });
   }
 
   function playFeverEnter() {
-    const notes = [659.25, 880.0, 1318.51];
-    notes.forEach((f, i) => {
-      tone({ type: 'square', freq: f, duration: 0.11, gain: 0.07, delay: i * 0.045 });
+    [659.25, 880.0, 1318.51].forEach((f, i) => {
+      tone({ type: 'square', freq: f, duration: 0.11, gain: 0.16, delay: i * 0.045 });
     });
   }
 
   function playComboMilestone() {
-    const chord = [783.99, 987.77, 1174.66, 1567.98];
-    chord.forEach((f, i) => {
-      tone({ type: 'square', freq: f, duration: 0.12, gain: 0.06, delay: i * 0.035 });
+    [783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => {
+      tone({ type: 'square', freq: f, duration: 0.12, gain: 0.15, delay: i * 0.035 });
     });
   }
 
   function playComboBreak() {
-    tone({ type: 'triangle', freq: 380, endFreq: 170, duration: 0.18, gain: 0.07 });
+    tone({ type: 'triangle', freq: 380, endFreq: 170, duration: 0.19, gain: 0.17 });
   }
 
   function playTurboReady() {
-    tone({ type: 'square', freq: 880, endFreq: 1318.51, duration: 0.1, gain: 0.07 });
-    tone({ type: 'square', freq: 1174.66, endFreq: 1760, duration: 0.14, gain: 0.075, delay: 0.09 });
+    tone({ type: 'square', freq: 880, endFreq: 1318.51, duration: 0.1, gain: 0.17 });
+    tone({ type: 'square', freq: 1174.66, endFreq: 1760, duration: 0.14, gain: 0.18, delay: 0.09 });
   }
 
   function playTurboActivate() {
-    tone({ type: 'sawtooth', freq: 260, endFreq: 1046.5, duration: 0.22, gain: 0.07 });
+    tone({ type: 'sawtooth', freq: 260, endFreq: 1046.5, duration: 0.22, gain: 0.16 });
     [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98].forEach((f, i) => {
-      tone({ type: 'square', freq: f, duration: 0.13, gain: 0.065, delay: 0.05 + i * 0.032 });
+      tone({ type: 'square', freq: f, duration: 0.13, gain: 0.15, delay: 0.05 + i * 0.032 });
     });
   }
 
   function playZapHazard() {
-    tone({ type: 'sawtooth', freq: 920, endFreq: 320, duration: 0.075, gain: 0.06 });
-    noiseBurst({ duration: 0.05, gain: 0.035 });
+    tone({ type: 'sawtooth', freq: 920, endFreq: 320, duration: 0.075, gain: 0.14 });
+    noiseBurst({ duration: 0.05, gain: 0.09 });
   }
 
   function playHazardHard() {
-    tone({ type: 'sawtooth', freq: 210, endFreq: 78, duration: 0.24, gain: 0.085 });
-    noiseBurst({ duration: 0.14, gain: 0.06 });
+    tone({ type: 'sawtooth', freq: 210, endFreq: 78, duration: 0.24, gain: 0.21 });
+    noiseBurst({ duration: 0.14, gain: 0.15 });
   }
 
   function playHazardSlow() {
-    tone({ type: 'triangle', freq: 330, endFreq: 155, duration: 0.19, gain: 0.085 });
-    tone({ type: 'sine', freq: 240, endFreq: 110, duration: 0.2, gain: 0.065, delay: 0.06 });
+    tone({ type: 'triangle', freq: 330, endFreq: 155, duration: 0.19, gain: 0.2 });
+    tone({ type: 'sine', freq: 240, endFreq: 110, duration: 0.2, gain: 0.16, delay: 0.06 });
   }
 
   function playTick(urgent) {
@@ -427,33 +487,42 @@
       type: 'square',
       freq: urgent ? 1174.66 : 880.0,
       duration: 0.045,
-      gain: urgent ? 0.05 : 0.032
+      gain: urgent ? 0.14 : 0.095
     });
   }
 
   function playClick() {
-    tone({ type: 'square', freq: 740, endFreq: 980, duration: 0.04, gain: 0.045 });
+    tone({ type: 'square', freq: 740, endFreq: 980, duration: 0.045, gain: 0.14 });
   }
 
   function playUnlock() {
-    const notes = [587.33, 783.99, 1046.5, 1318.51];
-    notes.forEach((f, i) => {
-      tone({ type: 'square', freq: f, duration: 0.1, gain: 0.065, delay: i * 0.06 });
+    [587.33, 783.99, 1046.5, 1318.51].forEach((f, i) => {
+      tone({ type: 'square', freq: f, duration: 0.1, gain: 0.16, delay: i * 0.06 });
     });
   }
 
   function playGameOver(isNewRecord) {
     if (isNewRecord) {
-      const fanfare = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5, 1318.51];
-      fanfare.forEach((f, i) => {
-        tone({ type: 'square', freq: f, duration: 0.11, gain: 0.07, delay: i * 0.07 });
+      [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5, 1318.51].forEach((f, i) => {
+        tone({ type: 'square', freq: f, duration: 0.11, gain: 0.16, delay: i * 0.07 });
       });
     } else {
-      const jingle = [783.99, 659.25, 587.33, 523.25];
-      jingle.forEach((f, i) => {
-        tone({ type: 'triangle', freq: f, duration: 0.13, gain: 0.08, delay: i * 0.085 });
+      [783.99, 659.25, 587.33, 523.25].forEach((f, i) => {
+        tone({ type: 'triangle', freq: f, duration: 0.13, gain: 0.19, delay: i * 0.085 });
       });
     }
+  }
+
+  function getDebugStatus() {
+    return {
+      hasContext: Boolean(audioCtx),
+      state: audioCtx ? audioCtx.state : 'none',
+      muted,
+      bgmMode,
+      desiredBgmMode,
+      schedulerRunning: Boolean(schedulerId),
+      stepsScheduled
+    };
   }
 
   global.RetroAudio = {
@@ -463,6 +532,7 @@
     isMuted,
     setBgmMode,
     getBgmMode: () => bgmMode,
+    getDebugStatus,
     playCatch,
     playGoldenRush,
     playFeverEnter,

@@ -23,13 +23,15 @@
     30: '30 GODLIKE!!'
   };
 
+  const MAX_ITEMS = 44;
+
   const CAT_STATS = {
     luna: {
       id: 'luna',
       name: 'Luna',
       snackHitboxMult: 1.25,
-      keySpeed: 460,
-      dragLerp: 0.28,
+      keySpeed: 540,
+      dragLerp: 0.35,
       comboExtraMult: 0,
       turboName: '超級零食大吸力！'
     },
@@ -37,8 +39,8 @@
       id: 'milo',
       name: 'Milo',
       snackHitboxMult: 1.0,
-      keySpeed: 610,
-      dragLerp: 0.46,
+      keySpeed: 700,
+      dragLerp: 0.55,
       comboExtraMult: 0.5,
       turboName: '閃電分身暴走 ×3！'
     }
@@ -198,8 +200,11 @@
   let timeLeft = ROUND_DURATION;
   let lastTickSecond = 11;
   let sprintAnnounced = false;
+  let phase30Announced = false;
+  let phase20Announced = false;
   let combo = 0;
   let comboTimer = 0;
+  let comboFloodTimer = 0;
   let comboMaxTime = COMBO_TIME_BASE;
   let isFever = false;
   let currentChickenStreak = 0;
@@ -826,6 +831,8 @@
     };
     window.addEventListener('pointerdown', unlockOnce, { passive: true });
     window.addEventListener('touchstart', unlockOnce, { passive: true });
+    window.addEventListener('touchend', unlockOnce, { passive: true });
+    window.addEventListener('click', unlockOnce, { passive: true });
     window.addEventListener('keydown', unlockOnce, { passive: true });
 
     window.addEventListener('keydown', (e) => {
@@ -926,8 +933,11 @@
     timeLeft = ROUND_DURATION;
     lastTickSecond = 11;
     sprintAnnounced = false;
+    phase30Announced = false;
+    phase20Announced = false;
     combo = 0;
     comboTimer = 0;
+    comboFloodTimer = 0;
     comboMaxTime = COMBO_TIME_BASE;
     isFever = false;
     currentChickenStreak = 0;
@@ -1036,24 +1046,42 @@
   }
 
   function getDifficultyParams() {
-    if (timeLeft > 30) {
-      // Phase 1 (45 -> 30s)
-      return { interval: 0.78, speedMult: 1.12, hazardProb: 0.24, doubleWaveChance: 0.10, swayMult: 1.0, goldenProb: 0.10 };
-    }
-    if (timeLeft > SPRINT_THRESHOLD) {
-      // Phase 2 (30 -> 10s) progressive ramp
-      const t = (30 - timeLeft) / 20; // 0..1
+    const progress = clamp((ROUND_DURATION - timeLeft) / ROUND_DURATION, 0, 1);
+    const intensity = Math.pow(progress, 1.25);
+    const difficultyPct = Math.round(10 + intensity * 60); // 10% -> 70%
+
+    let level = 1;
+    if (timeLeft <= 10) level = 5;
+    else if (timeLeft <= 18) level = 4;
+    else if (timeLeft <= 26) level = 3;
+    else if (timeLeft <= 34) level = 2;
+
+    if (timeLeft <= SPRINT_THRESHOLD) {
+      const sp = clamp((SPRINT_THRESHOLD - timeLeft) / SPRINT_THRESHOLD, 0, 1);
       return {
-        interval: 0.62 - t * 0.14,
-        speedMult: 1.25 + t * 0.15,
-        hazardProb: 0.28,
-        doubleWaveChance: 0.35,
-        swayMult: 1.45,
-        goldenProb: 0.11
+        level: 5,
+        difficultyPct: Math.max(60, difficultyPct),
+        interval: 0.22 - sp * 0.04,       // 0.22s -> 0.18s
+        speedMult: 2.35 + sp * 0.30,      // 2.35x -> 2.65x
+        hazardProb: 0.38 + sp * 0.02,     // 38% -> 40%
+        doubleWaveChance: 0.65 + sp * 0.05,
+        tripleWaveChance: 0.28 + sp * 0.07,
+        swayMult: 2.0 + sp * 0.25,
+        goldenProb: 0.18
       };
     }
-    // Phase 3 (10 -> 0s Hyper Sprint)
-    return { interval: 0.42, speedMult: 1.50, hazardProb: 0.26, doubleWaveChance: 0.45, swayMult: 1.6, goldenProb: 0.18 };
+
+    return {
+      level,
+      difficultyPct,
+      interval: 0.72 - intensity * 0.50,        // 0.72s -> ~0.22s
+      speedMult: 1.15 + intensity * 1.20,       // 1.15x -> ~2.35x
+      hazardProb: 0.22 + intensity * 0.16,      // 22% -> ~38%
+      doubleWaveChance: 0.12 + intensity * 0.53,
+      tripleWaveChance: Math.max(0, (intensity - 0.25) * 0.42),
+      swayMult: 1.0 + intensity * 1.0,
+      goldenProb: 0.10 + intensity * 0.03
+    };
   }
 
   function pickItemType(diff) {
@@ -1076,12 +1104,19 @@
       if (hr < 0.70) return 'chocolate';
       return 'hairball';
     }
-    // Remaining are good snacks (chicken ~64%, salmon ~36%)
     const sr = (rem - hazProb) / (1 - hazProb);
     return sr < 0.64 ? 'chicken' : 'salmon';
   }
 
-  function spawnItem(forcedType, forcedX, forcedDelayY) {
+  function getLaneX(laneIndex, laneCount) {
+    const margin = 28;
+    const usable = Math.max(60, viewW - margin * 2);
+    const step = usable / laneCount;
+    return clamp(margin + step * (laneIndex + 0.5) + (Math.random() - 0.5) * step * 0.38, margin, viewW - margin);
+  }
+
+  function spawnItem(forcedType, forcedX, forcedDelayY, opts) {
+    if (items.length >= MAX_ITEMS) return;
     const diff = getDifficultyParams();
     const type = forcedType || pickItemType(diff);
     const def = ITEM_DEFS[type];
@@ -1091,11 +1126,13 @@
     const x = typeof forcedX === 'number'
       ? clamp(forcedX, margin, viewW - margin)
       : margin + Math.random() * Math.max(40, viewW - margin * 2);
-    const baseSpeed = def.speedMin + Math.random() * (def.speedMax - def.speedMin);
     const isHazard = def.kind === 'hard' || def.kind === 'slow';
+    const diveBoost = (def.kind === 'hard' && timeLeft <= 30) ? 1.22 : 1.0;
+    const speedScale = (opts && opts.speedScale) ? opts.speedScale : 1.0;
+    const baseSpeed = (def.speedMin + Math.random() * (def.speedMax - def.speedMin)) * diveBoost * speedScale;
     const wobbleAmp = type === 'hairball'
-      ? 18 * diff.swayMult
-      : (isHazard ? 14 * diff.swayMult : (type === 'golden' ? 8 : 5));
+      ? Math.min(40, 20 * diff.swayMult)
+      : (isHazard ? Math.min(26, 13 * diff.swayMult) : (type === 'golden' ? 8 : 5));
 
     items.push({
       type,
@@ -1106,12 +1143,29 @@
       scale,
       baseSpeed,
       wobblePhase: Math.random() * Math.PI * 2,
-      wobbleAmp: Math.min(34, wobbleAmp)
+      wobbleAmp,
+      isBonusRain: Boolean(opts && opts.isBonusRain)
     });
 
-    // Top-screen red warning preview indicator for incoming fast hazards!
-    if (isHazard && (timeLeft <= 30 || baseSpeed > 215)) {
-      warnings.push({ x, life: 0.38, maxLife: 0.38 });
+    if (isHazard && (timeLeft <= 35 || baseSpeed > 220)) {
+      warnings.push({ x, life: 0.34, maxLife: 0.34 });
+    }
+  }
+
+  function spawnSnackCurtain(count) {
+    const total = Math.max(4, Math.min(8, count || 6));
+    const margin = 28;
+    const usable = Math.max(60, viewW - margin * 2);
+    for (let i = 0; i < total; i++) {
+      if (items.length >= MAX_ITEMS) break;
+      const frac = total > 1 ? i / (total - 1) : 0.5;
+      const x = margin + frac * usable;
+      const arcDelay = Math.abs(frac - 0.5) * 90;
+      const type = (i === Math.floor(total / 2) && goldenCooldown <= 0)
+        ? 'golden'
+        : (i % 2 === 0 ? 'salmon' : 'chicken');
+      if (type === 'golden') goldenCooldown = 4.5;
+      spawnItem(type, x, arcDelay, { isBonusRain: true, speedScale: 0.78 });
     }
   }
 
@@ -1242,7 +1296,7 @@
       score += gained;
       addTurboCharge(ITEM_DEFS[type].turboGain + (combo >= 5 ? 4 : 0));
 
-      // Giant central Combo Slam pop
+      // Giant central Combo Slam pop + Snack Curtain Food Flood on milestones
       if (COMBO_MILESTONES[combo]) {
         RetroAudio.playComboMilestone();
         comboSlamText = COMBO_MILESTONES[combo];
@@ -1252,6 +1306,10 @@
         screenFlashColor = combo >= 15 ? '#B8F566' : '#FFD93D';
         spawnShockwave(item.x, item.y, '#FF5BB2', 95);
         spawnBurst(catX, getFloorY() - 36, ['#FF5BB2', '#FFD93D', '#B8F566', '#9EA6FF'], 16, true);
+        spawnSnackCurtain(combo >= 15 ? 8 : 6);
+        if (combo === 10) {
+          showFlashBanner('🍗 全屏零食雨！FOOD STORM! 🍣', 'pink');
+        }
       } else if (combo >= 3) {
         comboSlamText = `${combo} HIT!`;
         comboSlamColor = isFever ? '#FF5BB2' : '#FFD93D';
@@ -1421,7 +1479,9 @@
 
     if (el.hudStatusStrip) {
       const state = GameStorage.getState();
+      const diff = getDifficultyParams();
       const chips = [];
+      chips.push(`<span class="status-chip" style="background:${diff.level >= 5 ? '#FF2E63;color:#FFFFFF' : (diff.level >= 3 ? '#FFD93D;color:#1A1A1A' : '#FFFFFF;color:#1A1A1A')}">LV.${diff.level} ${diff.difficultyPct}%</span>`);
       if (turboActiveTimer > 0) {
         chips.push(`<span class="status-chip status-chip-turbo">⚡ ${state.selectedCat === 'luna' ? '大吸力' : '暴走×3'} ${turboActiveTimer.toFixed(1)}s</span>`);
       }
@@ -1451,9 +1511,17 @@
     const catStats = CAT_STATS[state.selectedCat] || CAT_STATS.luna;
 
     timeLeft -= dt;
+    if (timeLeft <= 30 && !phase30Announced) {
+      phase30Announced = true;
+      showFlashBanner('⚡ 難度提升！', '');
+    }
+    if (timeLeft <= 20 && !phase20Announced) {
+      phase20Announced = true;
+      showFlashBanner('🔥 高速警戒！', 'pink');
+    }
     if (timeLeft <= SPRINT_THRESHOLD && !sprintAnnounced) {
       sprintAnnounced = true;
-      showFlashBanner('⚡ 最後 10 秒衝刺！', '');
+      showFlashBanner('🚨 最終衝刺！極限 70%！', 'pink');
     }
     const ceilSec = Math.ceil(Math.max(0, timeLeft));
     if (timeLeft > 0 && timeLeft <= SPRINT_THRESHOLD && ceilSec < lastTickSecond) {
@@ -1550,30 +1618,82 @@
       catPose = Math.floor(animTime * 2.5) % 2 === 0 ? 'idle_0' : 'idle_1';
     }
 
-    // Escalating 3-Phase spawning + occasional staggered double waves
+    // Escalating 10% -> 70% wave spawning with 5-lane fair safe corridors
     const diff = getDifficultyParams();
     let interval = diff.interval;
-    if (rushTimer > 0) interval = 0.36;
+    if (rushTimer > 0) interval = 0.24;
 
     spawnTimer -= dt;
     if (spawnTimer <= 0) {
-      const firstX = 30 + Math.random() * Math.max(40, viewW - 60);
-      spawnItem(null, firstX, 0);
-      if (rushTimer <= 0 && Math.random() < diff.doubleWaveChance) {
-        // Second item well-separated horizontally so player makes real choices!
-        const offset = firstX < viewW / 2 ? (90 + Math.random() * 110) : -(90 + Math.random() * 110);
-        const secondX = clamp(firstX + offset, 30, viewW - 30);
-        spawnItem(null, secondX, 34 + Math.random() * 38);
+      const lanes = [0, 1, 2, 3, 4];
+      for (let i = lanes.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = lanes[i]; lanes[i] = lanes[j]; lanes[j] = tmp;
       }
+
+      let waveCount = 1;
+      if (rushTimer <= 0) {
+        const roll = Math.random();
+        if (roll < diff.tripleWaveChance) waveCount = 3;
+        else if (roll < diff.tripleWaveChance + diff.doubleWaveChance) waveCount = 2;
+      } else {
+        waveCount = 2;
+      }
+
+      let hazardsInWave = 0;
+      for (let w = 0; w < waveCount; w++) {
+        let t = pickItemType(diff);
+        const isH = ITEM_DEFS[t].kind === 'hard' || ITEM_DEFS[t].kind === 'slow';
+        if (isH && hazardsInWave >= 2) {
+          t = Math.random() < 0.65 ? 'chicken' : 'salmon';
+        } else if (isH) {
+          hazardsInWave += 1;
+        }
+        spawnItem(t, getLaneX(lanes[w % lanes.length], 5), w * (28 + Math.random() * 26));
+      }
+
       spawnTimer = interval * (0.85 + Math.random() * 0.28);
+    }
+
+    // Combo Screen-Filling Food Flood!
+    if (combo >= 3 && items.length < MAX_ITEMS) {
+      comboFloodTimer -= dt;
+      if (comboFloodTimer <= 0) {
+        let floodCount = 1 + (Math.random() < 0.5 ? 1 : 0);
+        let floodInterval = 0.48;
+        if (combo >= 10) {
+          floodCount = 3 + (Math.random() < 0.5 ? 1 : 0);
+          floodInterval = 0.22;
+        } else if (combo >= 6) {
+          floodCount = 2 + (Math.random() < 0.5 ? 1 : 0);
+          floodInterval = 0.34;
+        }
+        const fLanes = [0, 1, 2, 3, 4];
+        for (let i = fLanes.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = fLanes[i]; fLanes[i] = fLanes[j]; fLanes[j] = tmp;
+        }
+        for (let k = 0; k < floodCount; k++) {
+          if (items.length >= MAX_ITEMS) break;
+          let stype = Math.random() < 0.58 ? 'chicken' : 'salmon';
+          if (combo >= 10 && k === 0 && goldenCooldown <= 0 && Math.random() < 0.14) {
+            stype = 'golden';
+            goldenCooldown = 4.5;
+          }
+          spawnItem(stype, getLaneX(fLanes[k % fLanes.length], 5), k * 24, { isBonusRain: true, speedScale: 0.90 });
+        }
+        comboFloodTimer = floodInterval;
+      }
+    } else {
+      comboFloodTimer = 0.18;
     }
 
     // Milo's Turbo spawns extra rapid bonus Salmon / Chicken snacks!
     if (turboActiveTimer > 0 && state.selectedCat === 'milo') {
       turboBonusSpawnTimer -= dt;
       if (turboBonusSpawnTimer <= 0) {
-        spawnItem(Math.random() < 0.65 ? 'salmon' : 'chicken');
-        turboBonusSpawnTimer = 0.34;
+        spawnItem(Math.random() < 0.65 ? 'salmon' : 'chicken', undefined, 0, { isBonusRain: true });
+        turboBonusSpawnTimer = 0.28;
       }
     }
 
@@ -1629,8 +1749,8 @@
       }
 
       if (it.y - it.size * 0.4 > floorY + 8) {
-        if (!isHazard) {
-          // Missed a good snack penalizes Combo Time (tighter arcade tension without unfair instant wipe!)
+        if (!isHazard && !it.isBonusRain) {
+          // Missed a primary snack penalizes Combo Time (extra Combo Rain snacks never unfairly drain combo!)
           if (combo > 0) {
             comboTimer = Math.max(0, comboTimer - 1.15);
             spawnPopup(clamp(drawX, 38, viewW - 38), floorY - 18, 'MISS', '#57534E', false);

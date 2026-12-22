@@ -8,15 +8,15 @@
   const STORAGE_KEY = 'luna_milo_snack_catch_v1';
 
   const ACCESSORIES = [
-    { id: 'bow', name: '蝴蝶結', cost: 10, sprite: 'acc_bow' },
-    { id: 'crown', name: '小皇冠', cost: 30, sprite: 'acc_crown' },
-    { id: 'shades', name: 'Y2K 像素墨鏡', cost: 50, sprite: 'acc_shades' }
+    { id: 'bow', name: '蝴蝶結', cost: 25, sprite: 'acc_bow' },
+    { id: 'crown', name: '小皇冠', cost: 80, sprite: 'acc_crown' },
+    { id: 'shades', name: 'Y2K 像素墨鏡', cost: 180, sprite: 'acc_shades' }
   ];
 
   const OUTFITS = [
-    { id: 'sailor', name: '粉紅水手服', cost: 15, sprite: 'outfit_sailor' },
-    { id: 'cape', name: '超人披風', cost: 25, sprite: 'outfit_cape' },
-    { id: 'hoodie', name: 'Y2K 衛衣', cost: 40, sprite: 'outfit_hoodie' }
+    { id: 'sailor', name: '粉紅水手服', cost: 40, sprite: 'outfit_sailor' },
+    { id: 'cape', name: '超人披風', cost: 100, sprite: 'outfit_cape' },
+    { id: 'hoodie', name: 'Y2K 衛衣', cost: 150, sprite: 'outfit_hoodie' }
   ];
 
   const BADGE_META = {
