@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#9EA6FF" />
+  <title>Luna &amp; Milo's Snack Catch | 復古 Y2K 像素接零食小遊戲</title>
+  <meta name="description" content="復古可愛嘅 Y2K 像素風 45 秒接零食網頁小遊戲！揀選 Luna 或 Milo，戴上像素飾品，瘋狂接住雞肉乾、三文魚同金罐頭，挑戰傳說級世一貓奴稱號！" />
+  <meta property="og:title" content="Luna &amp; Milo's Snack Catch" />
+  <meta property="og:description" content="45 秒復古 Y2K 像素貓貓接零食大挑戰！你最勁攞到幾多分？" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 10' shape-rendering='crispEdges'%3E%3Cpath fill='%231A1A1A' d='M2 0h3v1h1V0h3v1h1v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V2h1V1h1z'/%3E%3Cpath fill='%23FF5BB2' d='M2 1h2v1h1v1h1V2h1V1h2v1h1v3H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V2h1z'/%3E%3Crect fill='%23FFAED7' x='2' y='2' width='1' height='2'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Pixel + Crisp Traditional Chinese -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN (optional utility helper; core layout is locked in styles.css) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="stylesheet" href="styles.css" />
+
+  <script>
+    // =====================================================================
+    // 在呢度修改你嘅 Ko-fi 打賞連結！
+    // =====================================================================
+    const KOFI_URL = "https://ko-fi.com/YOUR_USERNAME";
+  </script>
+</head>
+<body>
+  <!-- Dreamy soft-focus Y2K ambient backdrop (visible around desktop handheld frame) -->
+  <div class="bg-dream-layer" aria-hidden="true">
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+  </div>
+
+  <!-- Main mobile-first 100dvh game shell -->
+  <main id="app-shell" role="application" aria-label="Luna and Milo's Snack Catch">
+    <!-- Persistent Top-Right Sound Mute Button -->
+    <button id="btn-mute" class="mute-btn" type="button" aria-label="切換靜音">
+      <canvas id="mute-icon-canvas" width="24" height="24"></canvas>
+    </button>
+
+    <!-- =================================================================
+         SCREEN 1: START / CHARACTER & ACCESSORY SELECTION
+         ================================================================= -->
+    <section id="start-screen" class="screen-layer" aria-label="開始畫面">
+      <div class="start-bg-clouds" aria-hidden="true">
+        <div class="soft-cloud" style="width:120px;height:44px;top:14%;left:-16px;"></div>
+        <div class="soft-cloud" style="width:140px;height:48px;top:24%;right:-20px;"></div>
+        <div class="soft-cloud" style="width:110px;height:38px;bottom:22%;left:14%;"></div>
+      </div>
+
+      <div class="start-content">
+        <!-- Top High Score & Total Dried Fish -->
+        <header class="start-top-stats">
+          <div class="stat-pill" title="個人最高分">
+            <span style="color:#FF5BB2;">BEST</span>
+            <span id="start-high-score" class="font-pixel" style="font-size:11px;">0</span>
+          </div>
+          <div class="stat-pill" title="累積小魚乾">
+            <canvas id="fish-icon-start" width="16" height="10"></canvas>
+            <span id="start-total-fish" class="font-pixel" style="font-size:11px;">0</span>
+          </div>
+        </header>
+
+        <!-- Daily Mood Banner -->
+        <div class="mood-banner" role="status">
+          <span class="mood-tag">今日 Mood</span>
+          <span id="mood-text">今日 Luna 特別鍾意三文魚（三文魚分數 ×1.5）</span>
+        </div>
+
+        <!-- Game Title -->
+        <div class="game-title-wrap">
+          <span class="title-kicker font-pixel">Y2K 45S CATCH</span>
+          <h1 class="game-title">Luna &amp; Milo's<br />Snack Catch</h1>
+          <p class="game-subtitle">45 秒瘋狂接零食 • 手機拖曳 / 鍵盤左右操作</p>
+        </div>
+
+        <!-- Character Selection Grid -->
+        <div class="cat-grid" role="radiogroup" aria-label="選擇貓貓角色">
+          <!-- Luna Card -->
+          <button id="cat-card-luna" class="cat-card selected" type="button" aria-label="選擇 Luna">
+            <span class="cat-select-badge">已選</span>
+            <span id="mood-badge-luna" class="cat-mood-badge hidden">今日加成!</span>
+            <div class="pixel-bubble" style="width:100%;">
+              <strong>貪吃磁鐵</strong><br />判定寬度 +25%
+            </div>
+            <div class="cat-preview-wrap">
+              <canvas id="preview-luna" width="78" height="74"></canvas>
+            </div>
+            <div class="cat-name-row">
+              <span class="font-pixel" style="font-size:11px;color:#FF5BB2;">Luna</span>
+            </div>
+            <span class="cat-tag">灰白虎斑 • 新手推薦</span>
+          </button>
+
+          <!-- Milo Card -->
+          <button id="cat-card-milo" class="cat-card" type="button" aria-label="選擇 Milo">
+            <span class="cat-select-badge">已選</span>
+            <span id="mood-badge-milo" class="cat-mood-badge hidden">今日加成!</span>
+            <div class="pixel-bubble" style="width:100%;">
+              <strong>身手敏捷</strong><br />更靈敏＋Combo +0.5
+            </div>
+            <div class="cat-preview-wrap">
+              <canvas id="preview-milo" width="78" height="74"></canvas>
+            </div>
+            <div class="cat-name-row">
+              <span class="font-pixel" style="font-size:11px;color:#E66B2C;">Milo</span>
+            </div>
+            <span class="cat-tag">橘白貓仔 • 高分達人</span>
+          </button>
+        </div>
+
+        <!-- Pixel Accessory Unlock & Preview Strip -->
+        <div class="accessory-panel" aria-label="像素飾品解鎖與穿戴">
+          <div class="accessory-header">
+            <span>像素飾品衣櫃</span>
+            <span style="font-size:9.5px;color:#57534E;">撳未解鎖可試戴預覽</span>
+          </div>
+          <div id="accessory-grid" class="accessory-grid">
+            <button id="acc-none" class="acc-btn equipped" type="button">
+              <span style="font-size:13px;line-height:1;">✕</span>
+              <span>不戴</span>
+              <span class="acc-state-label acc-status-mini">預設</span>
+            </button>
+            <button id="acc-bow" class="acc-btn locked" type="button">
+              <canvas data-sprite-icon="acc_bow" data-sprite-scale="2"></canvas>
+              <span>蝴蝶結</span>
+              <span class="acc-state-label acc-cost">10 魚乾</span>
+            </button>
+            <button id="acc-crown" class="acc-btn locked" type="button">
+              <canvas data-sprite-icon="acc_crown" data-sprite-scale="2"></canvas>
+              <span>小皇冠</span>
+              <span class="acc-state-label acc-cost">30 魚乾</span>
+            </button>
+            <button id="acc-shades" class="acc-btn locked" type="button">
+              <canvas data-sprite-icon="acc_shades" data-sprite-scale="2"></canvas>
+              <span>Y2K 墨鏡</span>
+              <span class="acc-state-label acc-cost">50 魚乾</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Compact Legend -->
+        <div class="mini-legend" aria-label="道具分數說明">
+          <span class="legend-item"><canvas data-sprite-icon="item_chicken" data-sprite-scale="1"></canvas>+10</span>
+          <span class="legend-item"><canvas data-sprite-icon="item_salmon" data-sprite-scale="1"></canvas>+20</span>
+          <span class="legend-item"><canvas data-sprite-icon="item_golden" data-sprite-scale="1"></canvas>+100 狂熱</span>
+          <span class="legend-item"><canvas data-sprite-icon="item_onion" data-sprite-scale="1"></canvas>-10 暈眩</span>
+          <span class="legend-item"><canvas data-sprite-icon="item_hairball" data-sprite-scale="1"></canvas>-5 減速</span>
+        </div>
+
+        <!-- Start Game CTA -->
+        <button id="btn-start" class="pixel-btn pixel-btn-pink" type="button">
+          ▶ 開始接零食！(START)
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         SCREEN 2: GAMEPLAY CANVAS & HUD
+         ================================================================= -->
+    <section id="game-screen" class="screen-layer hidden" aria-label="遊戲畫面">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Flashing border during final 10s sprint -->
+      <div id="sprint-border" aria-hidden="true"></div>
+
+      <!-- Crisp top HUD -->
+      <div class="game-hud">
+        <div class="hud-top-row">
+          <div class="hud-score-card">
+            <span class="hud-score-label">SCORE</span>
+            <span id="hud-score" class="hud-score-val">0</span>
+          </div>
+          <div id="hud-combo-wrap" class="hud-combo-badge hidden">
+            <span>COMBO</span>
+            <span id="hud-combo">×0</span>
+          </div>
+        </div>
+
+        <div class="hud-timer-row">
+          <div id="hud-hearts" class="timer-hearts" aria-hidden="true"></div>
+          <div class="timer-track">
+            <div id="hud-timer-fill" class="timer-fill"></div>
+          </div>
+          <span id="hud-timer-text" class="timer-text">45s</span>
+        </div>
+
+        <div id="hud-status-strip" class="hud-status-strip"></div>
+      </div>
+
+      <div id="drag-hint">← 左右拖曳 / 方向鍵移動 →</div>
+    </section>
+
+    <!-- =================================================================
+         SCREEN 3: GAME OVER PIXEL DIALOG
+         ================================================================= -->
+    <div id="gameover-modal" class="hidden" role="dialog" aria-modal="true" aria-label="遊戲結算">
+      <div class="gameover-dialog">
+        <div class="gameover-titlebar">
+          <span class="gameover-titlebar-text">STAGE CLEAR!</span>
+          <button id="btn-back-menu" class="pixel-btn pixel-btn-white" type="button" style="padding:3px 7px;font-size:10px;box-shadow:2px 2px 0 #1A1A1A;">
+            換貓 / 飾品
+          </button>
+        </div>
+
+        <div class="gameover-body">
+          <!-- Score + Portrait + Rank + Fish -->
+          <div class="result-hero">
+            <div class="result-cat-frame">
+              <canvas id="result-cat-canvas" width="60" height="58"></canvas>
+            </div>
+            <div class="result-stats">
+              <div class="result-score-line">
+                <span id="result-score" class="result-score">0</span>
+                <span style="font-size:11px;font-weight:900;">分</span>
+              </div>
+              <span id="result-rank" class="result-rank">見習鏟屎官</span>
+              <div class="result-fish-pill">
+                <canvas data-sprite-icon="icon_fish" data-sprite-scale="1"></canvas>
+                <span id="result-fish-earned">+1</span>
+                <span id="result-fish-total" style="color:#57534E;font-size:10px;">總數 1</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Near-Miss Prompt -->
+          <div id="nearmiss-box" class="nearmiss-box">
+            只差 10 分就破你個人紀錄！
+          </div>
+
+          <!-- Single Closest Badge Progress Hook -->
+          <div id="badge-hook-box" class="badge-hook-box">
+            <div id="badge-new-tag" class="hidden" style="font-size:10px;font-weight:900;color:#FF5BB2;"></div>
+            <div class="badge-hook-head">
+              <span id="badge-hook-label">徽章：單局達到 400 分</span>
+              <span id="badge-hook-count" class="font-pixel" style="font-size:9px;">0/400</span>
+            </div>
+            <div class="badge-progress-track">
+              <div id="badge-hook-fill" class="badge-progress-fill" style="width:0%;"></div>
+            </div>
+          </div>
+
+          <!-- Actions (Thumb-friendly Replay CTA at bottom!) -->
+          <div class="gameover-actions">
+            <div class="gameover-sub-actions">
+              <a id="btn-kofi" class="pixel-btn pixel-btn-coral" href="https://ko-fi.com/YOUR_USERNAME" target="_blank" rel="noopener noreferrer">
+                請 Luna &amp; Milo 食條肉泥 🐟 (Support on Ko-fi)
+              </a>
+              <button id="btn-share" class="pixel-btn pixel-btn-gold" type="button">
+                📤 分享戰績挑機
+              </button>
+            </div>
+            <button id="btn-replay" class="pixel-btn pixel-btn-lime" type="button">
+              ▶ 再玩一鋪 (REPLAY)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Pixel Toast Bubble ("已複製！" / accessory preview) -->
+    <div id="pixel-toast" class="hidden" role="status" aria-live="polite">已複製！</div>
+  </main>
+
+  <script src="js/sprites.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
