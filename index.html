@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#9EA6FF" />
   <title>Luna &amp; Milo's Snack Catch | 復古 Y2K 像素接零食小遊戲</title>
-  <meta name="description" content="復古可愛嘅 Y2K 像素風 45 秒接零食網頁小遊戲！揀選 Luna 或 Milo，戴上像素飾品，瘋狂接住雞肉乾、三文魚同金罐頭，挑戰傳說級世一貓奴稱號！" />
+  <meta name="description" content="復古可愛嘅 Y2K 像素風 45 秒接零食網頁小遊戲！揀選 Luna 或 Milo，配搭頭飾與服裝，儲滿 Turbo 發動絕招，挑戰傳說級世一貓奴稱號！" />
   <meta property="og:title" content="Luna &amp; Milo's Snack Catch" />
   <meta property="og:description" content="45 秒復古 Y2K 像素貓貓接零食大挑戰！你最勁攞到幾多分？" />
   <meta property="og:type" content="website" />
@@ -38,13 +38,16 @@
 
   <!-- Main mobile-first 100dvh game shell -->
   <main id="app-shell" role="application" aria-label="Luna and Milo's Snack Catch">
-    <!-- Persistent Top-Right Sound Mute Button -->
-    <button id="btn-mute" class="mute-btn" type="button" aria-label="切換靜音">
-      <canvas id="mute-icon-canvas" width="24" height="24"></canvas>
-    </button>
+    <!-- Persistent Top-Right Help & Sound Mute Buttons -->
+    <div class="top-right-controls">
+      <button id="btn-help" class="help-btn" type="button" aria-label="玩法說明與改名" title="玩法說明">?</button>
+      <button id="btn-mute" class="mute-btn" type="button" aria-label="切換音樂與音效" aria-pressed="false">
+        <canvas id="mute-icon-canvas" width="24" height="24"></canvas>
+      </button>
+    </div>
 
     <!-- =================================================================
-         SCREEN 1: START / CHARACTER & ACCESSORY SELECTION
+         SCREEN 1: START / CHARACTER & 2-TAB WARDROBE
          ================================================================= -->
     <section id="start-screen" class="screen-layer" aria-label="開始畫面">
       <div class="start-bg-clouds" aria-hidden="true">
@@ -54,15 +57,20 @@
       </div>
 
       <div class="start-content">
-        <!-- Top High Score & Total Dried Fish -->
+        <!-- Top Player Name + High Score & Total Dried Fish -->
         <header class="start-top-stats">
+          <button id="btn-edit-name" class="stat-pill player-pill" type="button" title="點擊修改姓名">
+            <span aria-hidden="true">👤</span>
+            <span id="start-player-name" class="player-name-text">玩家</span>
+            <span aria-hidden="true" style="font-size:10px;opacity:0.75;">✎</span>
+          </button>
           <div class="stat-pill" title="個人最高分">
-            <span style="color:#FF5BB2;">BEST</span>
-            <span id="start-high-score" class="font-pixel" style="font-size:11px;">0</span>
+            <span style="color:#FF5BB2;font-size:10px;">BEST</span>
+            <span id="start-high-score" class="font-pixel" style="font-size:10px;">0</span>
           </div>
           <div class="stat-pill" title="累積小魚乾">
             <canvas id="fish-icon-start" width="16" height="10"></canvas>
-            <span id="start-total-fish" class="font-pixel" style="font-size:11px;">0</span>
+            <span id="start-total-fish" class="font-pixel" style="font-size:10px;">0</span>
           </div>
         </header>
 
@@ -72,29 +80,31 @@
           <span id="mood-text">今日 Luna 特別鍾意三文魚（三文魚分數 ×1.5）</span>
         </div>
 
-        <!-- Game Title -->
+        <!-- Game Title & Clear Mission Line -->
         <div class="game-title-wrap">
           <span class="title-kicker font-pixel">Y2K 45S CATCH</span>
           <h1 class="game-title">Luna &amp; Milo's<br />Snack Catch</h1>
-          <p class="game-subtitle">45 秒瘋狂接零食 • 手機拖曳 / 鍵盤左右操作</p>
+          <p class="game-subtitle">左右拖曳接零食 • 避開洋蔥毛球 • 儲滿 Turbo 放技能！</p>
         </div>
 
-        <!-- Character Selection Grid -->
+        <!-- STEP 1: Character Selection Grid -->
+        <div class="step-label">STEP 1：揀選你嘅出戰貓貓</div>
         <div class="cat-grid" role="radiogroup" aria-label="選擇貓貓角色">
           <!-- Luna Card -->
           <button id="cat-card-luna" class="cat-card selected" type="button" aria-label="選擇 Luna">
             <span class="cat-select-badge">已選</span>
             <span id="mood-badge-luna" class="cat-mood-badge hidden">今日加成!</span>
             <div class="pixel-bubble" style="width:100%;">
-              <strong>貪吃磁鐵</strong><br />判定寬度 +25%
+              <strong>貪吃磁鐵</strong>：寬度 +25%
             </div>
             <div class="cat-preview-wrap">
-              <canvas id="preview-luna" width="78" height="74"></canvas>
+              <canvas id="preview-luna" width="78" height="72"></canvas>
             </div>
             <div class="cat-name-row">
               <span class="font-pixel" style="font-size:11px;color:#FF5BB2;">Luna</span>
+              <span class="cat-tag-inline">灰白虎斑</span>
             </div>
-            <span class="cat-tag">灰白虎斑 • 新手推薦</span>
+            <span class="cat-turbo-tag luna">⚡絕招：零食大吸力</span>
           </button>
 
           <!-- Milo Card -->
@@ -102,27 +112,34 @@
             <span class="cat-select-badge">已選</span>
             <span id="mood-badge-milo" class="cat-mood-badge hidden">今日加成!</span>
             <div class="pixel-bubble" style="width:100%;">
-              <strong>身手敏捷</strong><br />更靈敏＋Combo +0.5
+              <strong>身手敏捷</strong>：Combo +0.5×
             </div>
             <div class="cat-preview-wrap">
-              <canvas id="preview-milo" width="78" height="74"></canvas>
+              <canvas id="preview-milo" width="78" height="72"></canvas>
             </div>
             <div class="cat-name-row">
               <span class="font-pixel" style="font-size:11px;color:#E66B2C;">Milo</span>
+              <span class="cat-tag-inline">橘白貓仔</span>
             </div>
-            <span class="cat-tag">橘白貓仔 • 高分達人</span>
+            <span class="cat-turbo-tag milo">⚡絕招：閃電暴走 ×3</span>
           </button>
         </div>
 
-        <!-- Pixel Accessory Unlock & Preview Strip -->
-        <div class="accessory-panel" aria-label="像素飾品解鎖與穿戴">
+        <!-- STEP 2: 2-Tab Wardrobe (Headwear + Outfits) -->
+        <div class="accessory-panel" aria-label="貓貓衣櫃：頭飾與服裝">
           <div class="accessory-header">
-            <span>像素飾品衣櫃</span>
-            <span style="font-size:9.5px;color:#57534E;">撳未解鎖可試戴預覽</span>
+            <div class="wardrobe-tabs" role="tablist" aria-label="衣櫃分類">
+              <span class="step-inline">STEP 2：</span>
+              <button id="tab-headwear" class="wardrobe-tab active" type="button" role="tab" aria-selected="true">頭飾</button>
+              <button id="tab-outfit" class="wardrobe-tab" type="button" role="tab" aria-selected="false">服裝</button>
+            </div>
+            <span style="font-size:9px;color:#57534E;">撳未解鎖可試著</span>
           </div>
-          <div id="accessory-grid" class="accessory-grid">
+
+          <!-- Headwear Grid -->
+          <div id="accessory-grid" class="accessory-grid" role="tabpanel">
             <button id="acc-none" class="acc-btn equipped" type="button">
-              <span style="font-size:13px;line-height:1;">✕</span>
+              <span style="font-size:12px;line-height:1;">✕</span>
               <span>不戴</span>
               <span class="acc-state-label acc-status-mini">預設</span>
             </button>
@@ -142,26 +159,56 @@
               <span class="acc-state-label acc-cost">50 魚乾</span>
             </button>
           </div>
+
+          <!-- Outfit Grid (toggled via tabs) -->
+          <div id="outfit-grid" class="accessory-grid hidden" role="tabpanel">
+            <button id="outfit-none" class="acc-btn equipped" type="button">
+              <span style="font-size:12px;line-height:1;">✕</span>
+              <span>原味毛毛</span>
+              <span class="acc-state-label acc-status-mini">預設</span>
+            </button>
+            <button id="outfit-sailor" class="acc-btn locked" type="button">
+              <canvas data-sprite-icon="outfit_sailor" data-sprite-scale="1"></canvas>
+              <span>水手服</span>
+              <span class="acc-state-label acc-cost">15 魚乾</span>
+            </button>
+            <button id="outfit-cape" class="acc-btn locked" type="button">
+              <canvas data-sprite-icon="outfit_cape" data-sprite-scale="1"></canvas>
+              <span>超人披風</span>
+              <span class="acc-state-label acc-cost">25 魚乾</span>
+            </button>
+            <button id="outfit-hoodie" class="acc-btn locked" type="button">
+              <canvas data-sprite-icon="outfit_hoodie" data-sprite-scale="1"></canvas>
+              <span>Y2K 衛衣</span>
+              <span class="acc-state-label acc-cost">40 魚乾</span>
+            </button>
+          </div>
         </div>
 
-        <!-- Compact Legend -->
-        <div class="mini-legend" aria-label="道具分數說明">
-          <span class="legend-item"><canvas data-sprite-icon="item_chicken" data-sprite-scale="1"></canvas>+10</span>
-          <span class="legend-item"><canvas data-sprite-icon="item_salmon" data-sprite-scale="1"></canvas>+20</span>
-          <span class="legend-item"><canvas data-sprite-icon="item_golden" data-sprite-scale="1"></canvas>+100 狂熱</span>
-          <span class="legend-item"><canvas data-sprite-icon="item_onion" data-sprite-scale="1"></canvas>-10 暈眩</span>
-          <span class="legend-item"><canvas data-sprite-icon="item_hairball" data-sprite-scale="1"></canvas>-5 減速</span>
+        <!-- Color-coded Catch vs Dodge Legend -->
+        <div class="mini-legend" aria-label="接住與避開說明">
+          <div class="legend-group legend-catch">
+            <span class="legend-badge catch">接</span>
+            <span class="legend-item"><canvas data-sprite-icon="item_chicken" data-sprite-scale="1"></canvas>+10</span>
+            <span class="legend-item"><canvas data-sprite-icon="item_salmon" data-sprite-scale="1"></canvas>+20</span>
+            <span class="legend-item"><canvas data-sprite-icon="item_golden" data-sprite-scale="1"></canvas>+100</span>
+          </div>
+          <div class="legend-group legend-dodge">
+            <span class="legend-badge dodge">避</span>
+            <span class="legend-item"><canvas data-sprite-icon="item_onion" data-sprite-scale="1"></canvas>-10</span>
+            <span class="legend-item"><canvas data-sprite-icon="item_hairball" data-sprite-scale="1"></canvas>-5</span>
+          </div>
         </div>
 
         <!-- Start Game CTA -->
         <button id="btn-start" class="pixel-btn pixel-btn-pink" type="button">
-          ▶ 開始接零食！(START)
+          ▶ 開始 45 秒挑戰！(START)
         </button>
       </div>
     </section>
 
     <!-- =================================================================
-         SCREEN 2: GAMEPLAY CANVAS & HUD
+         SCREEN 2: GAMEPLAY CANVAS, COMBO TIME & TURBO SKILL BUTTON
          ================================================================= -->
     <section id="game-screen" class="screen-layer hidden" aria-label="遊戲畫面">
       <canvas id="game-canvas"></canvas>
@@ -177,8 +224,13 @@
             <span id="hud-score" class="hud-score-val">0</span>
           </div>
           <div id="hud-combo-wrap" class="hud-combo-badge hidden">
-            <span>COMBO</span>
-            <span id="hud-combo">×0</span>
+            <div class="hud-combo-top">
+              <span>COMBO</span>
+              <span id="hud-combo">×0</span>
+            </div>
+            <div class="hud-combo-track" aria-hidden="true">
+              <div id="hud-combo-fill" class="hud-combo-fill"></div>
+            </div>
           </div>
         </div>
 
@@ -193,8 +245,79 @@
         <div id="hud-status-strip" class="hud-status-strip"></div>
       </div>
 
-      <div id="drag-hint">← 左右拖曳 / 方向鍵移動 →</div>
+      <!-- Right-thumb Turbo Active Skill Button -->
+      <button id="btn-turbo" class="turbo-btn" type="button" aria-label="發動貓咪 Turbo 技能" aria-disabled="true">
+        <div id="turbo-fill" class="turbo-fill" style="width:0%;"></div>
+        <div class="turbo-content">
+          <span id="turbo-label" class="turbo-label">⚡ TURBO 0%</span>
+          <span id="turbo-sub" class="turbo-sub">Space / 儲滿撳制</span>
+        </div>
+      </button>
+
+      <div id="drag-hint">
+        <div>👆 左右拖曳 / 方向鍵接零食！</div>
+        <div style="font-size:10px;color:#E11D48;">⚠️ 避開洋蔥、朱古力、毛球！</div>
+      </div>
     </section>
+
+    <!-- =================================================================
+         WELCOME / PLAYER NAME ENTRY & 3-SECOND HOW-TO-PLAY MODAL
+         ================================================================= -->
+    <div id="welcome-modal" class="hidden" role="dialog" aria-modal="true" aria-label="歡迎與玩法說明">
+      <div class="welcome-dialog">
+        <div class="welcome-titlebar">
+          <span class="gameover-titlebar-text">WELCOME!</span>
+          <button id="btn-close-welcome" class="pixel-btn pixel-btn-white hidden" type="button" style="padding:2px 8px;font-size:10px;box-shadow:2px 2px 0 #1A1A1A;">✕ 關閉</button>
+        </div>
+
+        <form id="welcome-form" class="welcome-body" novalidate>
+          <div class="welcome-cats-row">
+            <canvas id="welcome-luna" width="48" height="48"></canvas>
+            <div class="welcome-heading-wrap">
+              <h2 class="welcome-title">歡迎嚟到零食大作戰！</h2>
+              <p class="welcome-subtitle">3 秒睇明點玩，即刻挑戰最高分！</p>
+            </div>
+            <canvas id="welcome-milo" width="48" height="48"></canvas>
+          </div>
+
+          <ul class="howto-list">
+            <li>
+              <span class="howto-num">1</span>
+              <span><strong>目標</strong>：45 秒內左右拖曳／方向鍵移動貓貓，狂接零食儲高分！</span>
+            </li>
+            <li>
+              <span class="howto-num">2</span>
+              <span>
+                <strong style="color:#15803D;">接住</strong>：雞肉乾 +10、三文魚 +20、金罐頭 +100（狂熱）<br />
+                <strong style="color:#E11D48;">避開</strong>：洋蔥／朱古力 -10 暈眩、毛球 -5 減速
+              </span>
+            </li>
+            <li>
+              <span class="howto-num">3</span>
+              <span><strong>放絕招</strong>：連擊儲滿 <strong>⚡ TURBO</strong> 條，撳技能掣（或空白鍵）發動貓貓絕招！</span>
+            </li>
+          </ul>
+
+          <div class="name-input-block">
+            <label for="input-player-name" class="name-label">輸入你嘅玩家姓名（最多 12 字）</label>
+            <input
+              id="input-player-name"
+              class="pixel-input"
+              type="text"
+              maxlength="12"
+              autocomplete="nickname"
+              placeholder="例如：Dora / 貓奴阿明"
+              aria-describedby="name-error"
+            />
+            <div id="name-error" class="name-error hidden" role="alert">請先輸入你嘅姓名先開始呀！</div>
+          </div>
+
+          <button id="btn-welcome-submit" class="pixel-btn pixel-btn-lime" type="submit">
+            ▶ 確認姓名，去揀貓貓！
+          </button>
+        </form>
+      </div>
+    </div>
 
     <!-- =================================================================
          SCREEN 3: GAME OVER PIXEL DIALOG
@@ -204,11 +327,13 @@
         <div class="gameover-titlebar">
           <span class="gameover-titlebar-text">STAGE CLEAR!</span>
           <button id="btn-back-menu" class="pixel-btn pixel-btn-white" type="button" style="padding:3px 7px;font-size:10px;box-shadow:2px 2px 0 #1A1A1A;">
-            換貓 / 飾品
+            換貓 / 衣櫃
           </button>
         </div>
 
         <div class="gameover-body">
+          <div id="result-player-line" class="result-player-line">👤 玩家 嘅戰績</div>
+
           <!-- Score + Portrait + Rank + Fish -->
           <div class="result-hero">
             <div class="result-cat-frame">
@@ -263,7 +388,7 @@
       </div>
     </div>
 
-    <!-- Floating Pixel Toast Bubble ("已複製！" / accessory preview) -->
+    <!-- Floating Pixel Toast Bubble ("已複製！" / preview / turbo ready) -->
     <div id="pixel-toast" class="hidden" role="status" aria-live="polite">已複製！</div>
   </main>
 

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Luna & Milo's Snack Catch — Persistent State, Accessories & Badges
+   Luna & Milo's Snack Catch — Persistent State, Player Name, Wardrobe & Badges
    Wraps localStorage with safe in-memory fallback for WebViews / sandboxes.
    ========================================================================== */
 (function (global) {
@@ -11,6 +11,12 @@
     { id: 'bow', name: '蝴蝶結', cost: 10, sprite: 'acc_bow' },
     { id: 'crown', name: '小皇冠', cost: 30, sprite: 'acc_crown' },
     { id: 'shades', name: 'Y2K 像素墨鏡', cost: 50, sprite: 'acc_shades' }
+  ];
+
+  const OUTFITS = [
+    { id: 'sailor', name: '粉紅水手服', cost: 15, sprite: 'outfit_sailor' },
+    { id: 'cape', name: '超人披風', cost: 25, sprite: 'outfit_cape' },
+    { id: 'hoodie', name: 'Y2K 衛衣', cost: 40, sprite: 'outfit_hoodie' }
   ];
 
   const BADGE_META = {
@@ -33,10 +39,13 @@
 
   function createDefaultState() {
     return {
+      playerName: '',
       highScore: 0,
       totalFish: 0,
       unlockedAccessories: [],
       equippedAccessory: null,
+      unlockedOutfits: [],
+      equippedOutfit: null,
       selectedCat: 'luna',
       muted: false,
       badges: {
@@ -71,17 +80,29 @@
     }
   }
 
+  function sanitizeName(rawName) {
+    if (typeof rawName !== 'string') return '';
+    return rawName.trim().slice(0, 12);
+  }
+
   function normalize(raw) {
     const def = createDefaultState();
     if (!raw || typeof raw !== 'object') return def;
 
     const validAccIds = new Set(ACCESSORIES.map((a) => a.id));
-    const unlocked = Array.isArray(raw.unlockedAccessories)
+    const unlockedAcc = Array.isArray(raw.unlockedAccessories)
       ? Array.from(new Set(raw.unlockedAccessories.filter((id) => validAccIds.has(id))))
       : [];
-
-    const equipped = raw.equippedAccessory && unlocked.includes(raw.equippedAccessory)
+    const equippedAcc = raw.equippedAccessory && unlockedAcc.includes(raw.equippedAccessory)
       ? raw.equippedAccessory
+      : null;
+
+    const validOutfitIds = new Set(OUTFITS.map((o) => o.id));
+    const unlockedOutfits = Array.isArray(raw.unlockedOutfits)
+      ? Array.from(new Set(raw.unlockedOutfits.filter((id) => validOutfitIds.has(id))))
+      : [];
+    const equippedOutfit = raw.equippedOutfit && unlockedOutfits.includes(raw.equippedOutfit)
+      ? raw.equippedOutfit
       : null;
 
     const badges = def.badges;
@@ -102,10 +123,13 @@
     }
 
     return {
+      playerName: sanitizeName(raw.playerName),
       highScore: Math.max(0, Math.floor(Number(raw.highScore) || 0)),
       totalFish: Math.max(0, Math.floor(Number(raw.totalFish) || 0)),
-      unlockedAccessories: unlocked,
-      equippedAccessory: equipped,
+      unlockedAccessories: unlockedAcc,
+      equippedAccessory: equippedAcc,
+      unlockedOutfits,
+      equippedOutfit,
       selectedCat: raw.selectedCat === 'milo' ? 'milo' : 'luna',
       muted: Boolean(raw.muted),
       badges
@@ -159,7 +183,6 @@
     if (incomplete.length === 0) return null;
     incomplete.sort((a, b) => {
       if (b.ratio !== a.ratio) return b.ratio - a.ratio;
-      // Tie-breaker: closer remaining count or gamesPlayed5
       return (a.target - a.progress) - (b.target - b.progress);
     });
     const best = incomplete[0];
@@ -255,6 +278,53 @@
     return false;
   }
 
+  function getOutfitById(id) {
+    return OUTFITS.find((o) => o.id === id) || null;
+  }
+
+  function unlockOutfit(id) {
+    const state = load();
+    const outfit = getOutfitById(id);
+    if (!outfit) return { ok: false, reason: 'not_found', missing: 0 };
+    if (state.unlockedOutfits.includes(id)) {
+      state.equippedOutfit = id;
+      save(state);
+      return { ok: true, alreadyUnlocked: true, outfit };
+    }
+    if (state.totalFish < outfit.cost) {
+      return { ok: false, reason: 'insufficient', missing: outfit.cost - state.totalFish, outfit };
+    }
+    state.totalFish -= outfit.cost;
+    state.unlockedOutfits.push(id);
+    state.equippedOutfit = id;
+    save(state);
+    return { ok: true, alreadyUnlocked: false, outfit };
+  }
+
+  function equipOutfit(id) {
+    const state = load();
+    if (id === null || id === 'none') {
+      state.equippedOutfit = null;
+      save(state);
+      return true;
+    }
+    if (state.unlockedOutfits.includes(id)) {
+      state.equippedOutfit = id;
+      save(state);
+      return true;
+    }
+    return false;
+  }
+
+  function setPlayerName(name) {
+    const clean = sanitizeName(name);
+    if (!clean) return false;
+    const state = load();
+    state.playerName = clean;
+    save(state);
+    return true;
+  }
+
   function setSelectedCat(catId) {
     const state = load();
     state.selectedCat = catId === 'milo' ? 'milo' : 'luna';
@@ -267,12 +337,12 @@
     save(state);
   }
 
-  // Initialize on load
   load();
 
   global.GameStorage = {
     STORAGE_KEY,
     ACCESSORIES,
+    OUTFITS,
     BADGE_META,
     load,
     save,
@@ -284,6 +354,10 @@
     getAccessoryById,
     unlockAccessory,
     equipAccessory,
+    getOutfitById,
+    unlockOutfit,
+    equipOutfit,
+    setPlayerName,
     setSelectedCat,
     setMuted
   };

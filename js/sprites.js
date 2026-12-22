@@ -48,7 +48,14 @@
     // Dried fish icon (小魚乾)
     'b': '#7FA9D6', // Fish body silver-blue
     's': '#C9DFF5', // Fish belly shine
-    'd': '#476A94'  // Fish fin/outline blue
+    'd': '#476A94', // Fish fin/outline blue
+
+    // Outfits (Cape & Y2K Hoodie)
+    'c': '#FF4D6D', // Cape bright red
+    'r': '#C9184A', // Cape deep shade
+    'p': '#7C86FF', // Hoodie periwinkle
+    't': '#5A65EA', // Hoodie shade
+    'u': '#A5B4FC'  // Hoodie highlight
   };
 
   // Cat sprites: 18 x 18
@@ -422,6 +429,38 @@
     '............'
   ];
 
+  // Outfits (torso overlays for rows ~10..15 of 18x18 cats)
+  // Pastel pink & white sailor uniform: 16 x 6
+  const OUTFIT_SAILOR = [
+    '.KKKKKKKKKKKKKK.',
+    'KMMMWWWNNWWWMMMK',
+    'KWWWWWMNNMWWWWWK',
+    'KWWWWWWKKWWWWWWK',
+    '.KMMMWWWWWWMMMK.',
+    '.KKKKKKKKKKKKKK.'
+  ];
+
+  // Coral-red superhero cape with golden clasp: 18 x 7
+  const OUTFIT_CAPE = [
+    '..KKKKSSSSSSKKKK..',
+    '.KccccKSSSSKccccK.',
+    '.KcccrK....KrcccK.',
+    'KcccrK......KrcccK',
+    'KccrK........KrccK',
+    'KrrK..........KrrK',
+    '.KK............KK.'
+  ];
+
+  // Y2K periwinkle streetwear hoodie with electric lime & star: 16 x 6
+  const OUTFIT_HOODIE = [
+    '.KKKKKKKKKKKKKK.',
+    'KppupptEEtppuppK',
+    'KppppppSSppppppK',
+    'KppEppSSSSppEppK',
+    '.KttpppSSpppttK.',
+    '.KKKKKKKKKKKKKK.'
+  ];
+
   // Align Luna's idle/run frames cleanly
   const RAW_GRIDS = {
     luna_idle_0: fixMouth(LUNA_IDLE_0),
@@ -439,6 +478,9 @@
     acc_bow: ACC_BOW,
     acc_crown: ACC_CROWN,
     acc_shades: ACC_SHADES,
+    outfit_sailor: OUTFIT_SAILOR,
+    outfit_cape: OUTFIT_CAPE,
+    outfit_hoodie: OUTFIT_HOODIE,
     item_chicken: ITEM_CHICKEN,
     item_salmon: ITEM_SALMON,
     item_golden: ITEM_GOLDEN,
@@ -468,6 +510,13 @@
     bow: { sprite: 'acc_bow', ox: 0, oy: -2, dizzyOy: -1, idle1Oy: -1 },
     crown: { sprite: 'acc_crown', ox: 4, oy: -5, dizzyOy: -4, idle1Oy: -4 },
     shades: { sprite: 'acc_shades', ox: 2, oy: 5, dizzyOy: 5, idle1Oy: 6 }
+  };
+
+  // Outfit anchor offsets relative to the 18x18 cat sprite grid
+  const OUTFIT_OFFSETS = {
+    sailor: { sprite: 'outfit_sailor', ox: 1, oy: 10, dizzyOy: 10, idle1Oy: 11 },
+    cape: { sprite: 'outfit_cape', ox: 0, oy: 10, dizzyOy: 10, idle1Oy: 11 },
+    hoodie: { sprite: 'outfit_hoodie', ox: 1, oy: 10, dizzyOy: 10, idle1Oy: 11 }
   };
 
   const cache = {};
@@ -521,18 +570,28 @@
     }
   }
 
-  function drawCatWithAccessory(ctx, catId, pose, accessoryId, x, y, scale, flipX) {
+  function drawCatWithAccessory(ctx, catId, pose, accessoryId, x, y, scale, flipX, outfitId) {
     const s = scale || 3;
+    const catW = 18;
     const key = `${catId}_${pose}`;
     const resolvedKey = RAW_GRIDS[key] ? key : `${catId}_idle_0`;
     draw(ctx, resolvedKey, x, y, s, flipX);
+
+    if (outfitId && OUTFIT_OFFSETS[outfitId]) {
+      const ocfg = OUTFIT_OFFSETS[outfitId];
+      let ooy = ocfg.oy;
+      if (pose === 'idle_1') ooy = ocfg.idle1Oy;
+      if (pose === 'dizzy') ooy = ocfg.dizzyOy;
+      const oSpr = getSpriteCanvas(ocfg.sprite);
+      const oox = flipX ? (catW - ocfg.ox - oSpr.width) : ocfg.ox;
+      draw(ctx, ocfg.sprite, x + oox * s, y + ooy * s, s, flipX);
+    }
 
     if (accessoryId && ACC_OFFSETS[accessoryId]) {
       const cfg = ACC_OFFSETS[accessoryId];
       let oy = cfg.oy;
       if (pose === 'idle_1') oy = cfg.idle1Oy;
       if (pose === 'dizzy') oy = cfg.dizzyOy;
-      const catW = 18;
       const accSpr = getSpriteCanvas(cfg.sprite);
       const ox = flipX ? (catW - cfg.ox - accSpr.width) : cfg.ox;
       draw(ctx, cfg.sprite, x + ox * s, y + oy * s, s, flipX);
@@ -556,6 +615,7 @@
     PALETTE,
     RAW_GRIDS,
     ACC_OFFSETS,
+    OUTFIT_OFFSETS,
     getSpriteCanvas,
     draw,
     drawCatWithAccessory,
