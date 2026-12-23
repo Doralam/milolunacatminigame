@@ -955,7 +955,7 @@
       global.PixelQRCode.drawToCanvas(ctx, shareUrl, 520, 788, 120, { color: '#1A1A1A', pad: 16 });
     }
 
-    return c.toDataURL('image/jpeg', 0.92);
+    return c.toDataURL('image/jpeg', 0.85);
   }
 
   function dataUrlToBlob(dataUrl) {
@@ -1171,17 +1171,23 @@
     }
   }
 
+  let lastTickDraw = 0;
+
   function tick(animTime) {
     lastAnimTime = animTime || 0;
+    if (!wardrobeOpen && !gachaOpen) return;
+    if (lastAnimTime - lastTickDraw < 0.05 && lastTickDraw !== 0) return;
+    const dt = lastTickDraw === 0 ? 0.05 : Math.min(0.2, lastAnimTime - lastTickDraw);
+    lastTickDraw = lastAnimTime;
     if (wardrobeOpen) {
-      showcasePoseAcc += 0.016;
+      showcasePoseAcc += dt;
       if (showcasePoseAcc >= 0.45) {
         showcasePoseAcc = 0;
         showcasePoseToggle = 1 - showcasePoseToggle;
       }
       drawShowcaseCat(lastAnimTime);
       if (sparkleFlashTimer > 0) {
-        sparkleFlashTimer -= 0.016;
+        sparkleFlashTimer -= dt;
         if (sparkleFlashTimer <= 0 && el.wardrobeSparkle) {
           el.wardrobeSparkle.classList.add('hidden');
         }

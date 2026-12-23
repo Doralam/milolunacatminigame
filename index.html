@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#9EA6FF" />
   <title>Luna &amp; Milo's Snack Catch | 復古 Y2K 像素手機遊戲</title>
-  <meta name="description" content="45 秒復古 Y2K 像素貓貓接零食手機小遊戲！左右拖曳避開炸彈、辣椒、反向朱古力、洋蔥同毛球！" />
+  <meta name="description" content="45 秒復古 Y2K 像素貓貓接零食手機小遊戲！追移動金罐頭充 Turbo，避開洋蔥、毛球同反向朱古力！" />
   <meta property="og:title" content="Luna &amp; Milo's Snack Catch" />
   <meta property="og:description" content="45 秒復古 Y2K 像素貓貓接零食手機挑戰！" />
   <meta property="og:type" content="website" />
@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 
   <script>
     // =====================================================================
@@ -27,8 +27,8 @@
 <body>
   <!-- Mobile-first full-height game shell -->
   <main id="app-shell" role="application" aria-label="Luna and Milo's Snack Catch">
-    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=8" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
-    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=8" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=9" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=9" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
 
     <!-- Persistent Top-Right Help & Sound Toggle Buttons -->
     <div class="top-right-controls">
@@ -69,7 +69,7 @@
         <!-- Clean Title -->
         <div class="game-title-wrap">
           <h1 class="game-title">Luna &amp; Milo's<br />Snack Catch</h1>
-          <span class="version-badge">v8</span>
+          <span class="version-badge">v9</span>
         </div>
 
         <!-- Compact Daily Mood Pill -->
@@ -121,16 +121,14 @@
             <span class="legend-badge catch">✓</span>
             <canvas data-sprite-icon="item_chicken" data-sprite-scale="1" title="雞肉乾 +10"></canvas>
             <canvas data-sprite-icon="item_salmon" data-sprite-scale="1" title="三文魚 +20"></canvas>
-            <canvas data-sprite-icon="item_golden" data-sprite-scale="1" title="金罐頭 +100"></canvas>
+            <canvas data-sprite-icon="item_golden" data-sprite-scale="1" title="金罐頭 +100 ⚡充Turbo"></canvas>
           </div>
           <div class="legend-divider"></div>
           <div class="legend-group">
             <span class="legend-badge dodge">✕</span>
             <canvas data-sprite-icon="item_onion" data-sprite-scale="1" title="洋蔥 暈眩"></canvas>
-            <canvas data-sprite-icon="item_chocolate" data-sprite-scale="1" title="朱古力 反向"></canvas>
             <canvas data-sprite-icon="item_hairball" data-sprite-scale="1" title="毛球 減速"></canvas>
-            <canvas data-sprite-icon="item_bomb" data-sprite-scale="1" title="炸彈 -80"></canvas>
-            <canvas data-sprite-icon="item_chili" data-sprite-scale="1" title="辣椒 追蹤"></canvas>
+            <canvas data-sprite-icon="item_chocolate" data-sprite-scale="1" title="朱古力 反向"></canvas>
           </div>
         </div>
 
@@ -142,7 +140,7 @@
     </section>
 
     <!-- =================================================================
-         SCREEN 2: GAMEPLAY CANVAS, INTRO START, RIGHT RAIL & CENTER TURBO
+         SCREEN 2: GAMEPLAY CANVAS, INTRO START, RIGHT RAIL, CENTER TURBO & TAMAGOTCHI PAD
          ================================================================= -->
     <section id="game-screen" class="screen-layer" aria-label="遊戲畫面">
       <canvas id="game-canvas"></canvas>
@@ -153,13 +151,13 @@
       <div id="intro-start-overlay" class="intro-start-overlay hidden">
         <div class="intro-logo-box">
           <h1 class="game-title intro-title">Luna &amp; Milo's<br />Snack Catch</h1>
-          <span class="version-badge intro-ver">v8</span>
+          <span class="version-badge intro-ver">v9</span>
         </div>
         <button id="btn-intro-start" class="pixel-btn pixel-btn-pink intro-start-btn" type="button" aria-label="開始遊戲">
           <span class="intro-play-tri" aria-hidden="true">▶</span>
           <span class="font-pixel">START</span>
         </button>
-        <div class="intro-cue-pill">👆 左右拖曳接零食・45s</div>
+        <div class="intro-cue-pill">🎮 撳左右掣或拖曳・45s</div>
       </div>
 
       <!-- Top HUD (hidden while intro-start-overlay is visible) -->
@@ -171,7 +169,7 @@
           </div>
           <div id="hud-combo-wrap" class="hud-combo-badge hidden">
             <div class="hud-combo-top">
-              <span>COMBO</span>
+              <span>COMBO TIME</span>
               <span id="hud-combo">×0</span>
             </div>
             <div class="hud-combo-track" aria-hidden="true">
@@ -191,16 +189,19 @@
         <div id="hud-status-strip" class="hud-status-strip"></div>
       </div>
 
-      <!-- Intro Round Trap Spotlight Card (non-blocking top-center guide) -->
+      <!-- Interactive Tutorial Banner (non-blocking top guide for first 45s) -->
       <div id="intro-trap-card" class="intro-trap-card hidden" role="status" aria-live="polite">
-        <canvas id="intro-trap-icon" width="32" height="32"></canvas>
+        <canvas id="intro-trap-icon" width="36" height="36"></canvas>
         <div class="intro-trap-text">
-          <div id="intro-trap-name" class="intro-trap-name">🧅 洋蔥</div>
-          <div id="intro-trap-effect" class="intro-trap-effect">-25・暈眩定身</div>
+          <div class="intro-trap-top">
+            <span id="intro-step-pill" class="intro-step-pill">教學 1/5</span>
+            <span id="intro-trap-name" class="intro-trap-name">🧅 洋蔥</span>
+          </div>
+          <div id="intro-trap-effect" class="intro-trap-effect">試下撞佢！睇下會點？</div>
         </div>
       </div>
 
-      <!-- Right-edge Vertical Turbo Energy Rail (always visible while playing) -->
+      <!-- Right-edge Vertical Turbo Energy Rail (charged ONLY by Golden Can!) -->
       <div id="turbo-meter-rail" class="turbo-meter-rail" aria-label="Turbo 能量條">
         <span class="turbo-rail-icon" aria-hidden="true">⚡</span>
         <div class="turbo-rail-track">
@@ -213,14 +214,28 @@
       </div>
 
       <!-- Center-Screen Turbo Trigger Orb (pops up ONLY when 100% charged!) -->
-      <button id="btn-turbo" class="turbo-btn hidden" type="button" aria-label="發動貓咪 Turbo 技能" aria-disabled="true">
+      <button id="btn-turbo" class="turbo-btn hidden" type="button" aria-label="發動貓咪 Combo Time" aria-disabled="true">
         <div class="turbo-content">
           <span id="turbo-label" class="turbo-label">⚡</span>
           <span id="turbo-sub" class="turbo-sub">TURBO!</span>
         </div>
       </button>
 
-      <div id="drag-hint">👆 左右拖曳接零食</div>
+      <!-- Retro Tamagotchi Bottom Left/Right Control Deck -->
+      <div id="tamagotchi-pad" class="tamagotchi-pad hidden" aria-label="他媽哥池左右操作掣">
+        <button id="btn-move-left" class="tama-btn" type="button" aria-label="向左移動">
+          <span class="tama-arrow" aria-hidden="true">◀</span>
+        </button>
+        <div class="tama-center-pill" aria-hidden="true">
+          <span class="tama-dot"></span>
+          <span class="tama-brand font-pixel">M&amp;L</span>
+          <span class="tama-sub">撳掣 / 拖曳</span>
+          <span class="tama-dot"></span>
+        </div>
+        <button id="btn-move-right" class="tama-btn" type="button" aria-label="向右移動">
+          <span class="tama-arrow" aria-hidden="true">▶</span>
+        </button>
+      </div>
     </section>
 
     <!-- =================================================================
@@ -229,7 +244,7 @@
     <div id="welcome-modal" class="hidden" role="dialog" aria-modal="true" aria-label="輸入玩家名">
       <div class="welcome-dialog">
         <div class="welcome-titlebar">
-          <span class="gameover-titlebar-text">WELCOME! v8</span>
+          <span class="gameover-titlebar-text">WELCOME! v9</span>
           <button id="btn-close-welcome" class="pixel-btn pixel-btn-white icon-sq-btn hidden" type="button" aria-label="關閉">✕</button>
         </div>
 
@@ -242,21 +257,19 @@
             <canvas id="welcome-milo" width="48" height="48"></canvas>
           </div>
 
-          <!-- Ultra-clean 2-Row Icon Legend -->
+          <!-- Ultra-clean 2-Row Icon Legend (Golden Can = Turbo; 3 Traps Only) -->
           <div class="icon-guide-box">
             <div class="icon-guide-row">
               <span class="legend-badge catch">✓</span>
               <span class="icon-chip"><canvas data-sprite-icon="item_chicken" data-sprite-scale="1"></canvas>+10</span>
               <span class="icon-chip"><canvas data-sprite-icon="item_salmon" data-sprite-scale="1"></canvas>+20</span>
-              <span class="icon-chip"><canvas data-sprite-icon="item_golden" data-sprite-scale="1"></canvas>+100</span>
+              <span class="icon-chip"><canvas data-sprite-icon="item_golden" data-sprite-scale="1"></canvas>⚡Turbo</span>
             </div>
             <div class="icon-guide-row">
               <span class="legend-badge dodge">✕</span>
               <span class="icon-chip"><canvas data-sprite-icon="item_onion" data-sprite-scale="1"></canvas>暈</span>
-              <span class="icon-chip"><canvas data-sprite-icon="item_chocolate" data-sprite-scale="1"></canvas>反向</span>
               <span class="icon-chip"><canvas data-sprite-icon="item_hairball" data-sprite-scale="1"></canvas>慢</span>
-              <span class="icon-chip"><canvas data-sprite-icon="item_bomb" data-sprite-scale="1"></canvas>-80</span>
-              <span class="icon-chip"><canvas data-sprite-icon="item_chili" data-sprite-scale="1"></canvas>追</span>
+              <span class="icon-chip"><canvas data-sprite-icon="item_chocolate" data-sprite-scale="1"></canvas>反向</span>
             </div>
           </div>
 
@@ -499,11 +512,11 @@
     <div id="pixel-toast" class="hidden" role="status" aria-live="polite">已複製！</div>
   </main>
 
-  <script src="js/sprites.js?v=8"></script>
-  <script src="js/audio.js?v=8"></script>
-  <script src="js/storage.js?v=8"></script>
-  <script src="js/qrcode.js?v=8"></script>
-  <script src="js/cosmetics_ui.js?v=8"></script>
-  <script src="js/game.js?v=8"></script>
+  <script src="js/sprites.js?v=9"></script>
+  <script src="js/audio.js?v=9"></script>
+  <script src="js/storage.js?v=9"></script>
+  <script src="js/qrcode.js?v=9"></script>
+  <script src="js/cosmetics_ui.js?v=9"></script>
+  <script src="js/game.js?v=9"></script>
 </body>
 </html>

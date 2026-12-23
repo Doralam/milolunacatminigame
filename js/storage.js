@@ -56,7 +56,7 @@
       breed: '幸運黑貓',
       color: '#334155',
       cost: 75,
-      passive: '22% 暗影閃避非炸彈陷阱・金罐頭 UP',
+      passive: '22% 暗影閃避陷阱・金罐頭 UP',
       turboName: '暗影無敵分身！',
       turboShort: '⚡ 暗影無敵'
     },
