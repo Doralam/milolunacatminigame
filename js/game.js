@@ -68,7 +68,7 @@
   function getKofiUrl() {
     if (typeof KOFI_URL !== 'undefined' && KOFI_URL) return KOFI_URL;
     if (global.KOFI_URL) return global.KOFI_URL;
-    return 'https://ko-fi.com/YOUR_USERNAME';
+    return 'https://ko-fi.com/wishyouallthebest';
   }
 
   function getDailyMood() {
