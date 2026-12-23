@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 
   <script>
     // =====================================================================
@@ -27,8 +27,8 @@
 <body>
   <!-- Mobile-first full-height game shell -->
   <main id="app-shell" role="application" aria-label="罐罐大作戰">
-    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=10" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
-    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=10" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=11" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=11" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
 
     <!-- Persistent Top-Right Help & Sound Toggle Buttons -->
     <div class="top-right-controls">
@@ -69,7 +69,6 @@
         <!-- Clean Title -->
         <div class="game-title-wrap">
           <h1 class="game-title">罐罐大作戰</h1>
-          <span class="version-badge">v10</span>
         </div>
 
         <!-- Compact Daily Mood Pill -->
@@ -140,7 +139,6 @@
       <div id="intro-start-overlay" class="intro-start-overlay hidden">
         <div class="intro-logo-box">
           <h1 class="game-title intro-title">罐罐大作戰</h1>
-          <span class="version-badge intro-ver">v10</span>
         </div>
         <button id="btn-intro-start" class="pixel-btn pixel-btn-pink intro-start-btn" type="button" aria-label="開始遊戲">
           <span class="intro-play-tri" aria-hidden="true">▶</span>
@@ -239,7 +237,7 @@
     <div id="welcome-modal" class="hidden" role="dialog" aria-modal="true" aria-label="輸入玩家名">
       <div class="welcome-dialog">
         <div class="welcome-titlebar">
-          <span class="gameover-titlebar-text">WELCOME! v10</span>
+          <span class="gameover-titlebar-text">WELCOME!</span>
           <button id="btn-close-welcome" class="pixel-btn pixel-btn-white icon-sq-btn hidden" type="button" aria-label="關閉">✕</button>
         </div>
 
@@ -342,7 +340,7 @@
 
           <div class="gameover-actions">
             <div class="gameover-row-2col">
-              <button id="btn-back-menu" class="pixel-btn pixel-btn-white go-big-icon-btn" type="button" aria-label="返回首頁">
+              <button id="btn-back-menu" class="pixel-btn pixel-btn-periwinkle go-big-icon-btn" type="button" aria-label="返回首頁">
                 <svg class="go-btn-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M3 10.5L12 3l9 7.5" />
                   <path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-5.5h3V21H18a1 1 0 0 0 1-1V9.5" />
@@ -358,7 +356,7 @@
               </button>
             </div>
             <div class="gameover-row-2col">
-              <button id="btn-save-jpg" class="pixel-btn pixel-btn-white go-big-icon-btn" type="button" aria-label="儲存戰績圖片">
+              <button id="btn-save-jpg" class="pixel-btn pixel-btn-mint go-big-icon-btn" type="button" aria-label="儲存戰績圖片">
                 <svg class="go-btn-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <rect x="3" y="5" width="18" height="14" rx="2" />
                   <circle cx="9" cy="10" r="1.8" />
@@ -366,7 +364,7 @@
                 </svg>
                 <span class="go-btn-label">存圖 JPG</span>
               </button>
-              <button id="btn-share" class="pixel-btn pixel-btn-white go-big-icon-btn" type="button" aria-label="複製挑機文">
+              <button id="btn-share" class="pixel-btn pixel-btn-cyan go-big-icon-btn" type="button" aria-label="複製挑機文">
                 <svg class="go-btn-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="18" cy="5" r="3" />
                   <circle cx="6" cy="12" r="3" />
@@ -551,11 +549,11 @@
     <div id="pixel-toast" class="hidden" role="status" aria-live="polite">已複製！</div>
   </main>
 
-  <script src="js/sprites.js?v=10"></script>
-  <script src="js/audio.js?v=10"></script>
-  <script src="js/storage.js?v=10"></script>
-  <script src="js/qrcode.js?v=10"></script>
-  <script src="js/cosmetics_ui.js?v=10"></script>
-  <script src="js/game.js?v=10"></script>
+  <script src="js/sprites.js?v=11"></script>
+  <script src="js/audio.js?v=11"></script>
+  <script src="js/storage.js?v=11"></script>
+  <script src="js/qrcode.js?v=11"></script>
+  <script src="js/cosmetics_ui.js?v=11"></script>
+  <script src="js/game.js?v=11"></script>
 </body>
 </html>

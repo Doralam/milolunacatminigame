@@ -1,6 +1,10 @@
-# 罐罐大作戰 v10
+# 罐罐大作戰 v11
 
 一款專為手機瀏覽器（IG / Threads 內置瀏覽器、iOS Safari、Android Chrome）打造嘅復古 Y2K 像素風 45 秒接零食小遊戲（HTML5 Canvas + Vanilla JS + CSS），無需後端資料庫或登入系統。
+
+## v11 介面打磨
+- **首頁更俐落清晰**：刪走左上角 `v10` 版本標籤（連同入場頁與歡迎視窗標籤）；收緊主貓展示卡上下留白，將 **「▶ 開始遊戲」** 按鈕擺高、放大 **1.5 倍**、收窄 **36%**（`64%` 闊）並改用圓角外型。
+- **Stage Clear 結算掣加上鮮明 Y2K 配色**：**「首頁」**（霧藍紫 `#9EA6FF`）、**「玩多場」**（亮桃紅 `#FF5BB2`）、**「存圖 JPG」**（電光萊姆綠 `#B8F566`）、**「分享」**（湖水青 `#5CE1E6`）、**Ko-fi**（金黃 `#FFD93D`）。
 
 ## v10 更新亮點
 - **正式改名《罐罐大作戰》＋ 更簡潔清晰嘅首頁**：
@@ -20,7 +24,7 @@
   - **Mochi**（`90🐟`）：腳短 -25% 移速・**隨機彈開小陷阱**。
   - **Leon**（`110🐟`）：接食範圍 +35%・厚毛陷阱減傷 40%。
   - **Luna**（`180🐟` 最貴）：爆發高移速・COMBO TIME 黑洞吸力會將 3 倍大陷阱慢慢吸過去；大陷阱接近時畫面正中間會彈出 **`PUSH`** 按鈕（**人生第一次出現 3 秒，之後永遠只出現 1 秒**），撳中即可將大陷阱彈出畫面！但唔小心撞中大陷阱會承受**平時懲罰 +25%**！
-- **完整保留 v9 效能優化（`dpr = 1`、背景快取、無 blur 動畫、dirty-check HUD）、互動式 5 步教學、他媽哥池底部 `◀` / `▶` 掣、QR Code 分享戰績 JPG（零 `"dora"` 文字）、以及 v5 雙引擎手機音樂架構**（全部資源 `?v=10`）。
+- **完整保留 v9 效能優化（`dpr = 1`、背景快取、無 blur 動畫、dirty-check HUD）、互動式 5 步教學、他媽哥池底部 `◀` / `▶` 掣、QR Code 分享戰績 JPG（零 `"dora"` 文字）、以及 v5 雙引擎手機音樂架構**（全部資源 `?v=11`）。
 
 ## 修改 Ko-fi 打賞連結
 打開 [`index.html`](index.html)，喺 `<head>` 修改 `KOFI_URL` 變數（目前已設定為 `https://ko-fi.com/wishyouallthebest`）：
@@ -38,4 +42,4 @@ python3 -m http.server 8000
 
 ## 部署至 GitHub Pages
 已於分支 `feat/snack-catch-game`（根目錄 `/`）啟用 GitHub Pages，推送後約 30–60 秒自動更新：
-`https://doralam.github.io/milolunacatminigame/?v=10`
+`https://doralam.github.io/milolunacatminigame/?v=11`

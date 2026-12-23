@@ -124,6 +124,21 @@ canvas {
   color: var(--y2k-ink);
 }
 
+.pixel-btn-periwinkle {
+  background: linear-gradient(180deg, #BCC2FF 0%, #9EA6FF 100%);
+  color: var(--y2k-ink);
+}
+
+.pixel-btn-mint {
+  background: linear-gradient(180deg, #D5FA9E 0%, #B8F566 100%);
+  color: var(--y2k-ink);
+}
+
+.pixel-btn-cyan {
+  background: linear-gradient(180deg, #9EEBFF 0%, #5CE1E6 100%);
+  color: var(--y2k-ink);
+}
+
 .pixel-bubble {
   position: relative;
   background: #FFFFFF;
@@ -293,8 +308,8 @@ canvas {
   display: flex;
   flex-direction: column;
   height: 100%;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: flex-start;
+  gap: 10px;
 }
 
 .start-top-stats {
@@ -549,10 +564,17 @@ canvas {
 .legend-badge.dodge { background: #E11D48; }
 
 #btn-start {
-  width: 100%;
-  min-height: 54px;
-  font-size: 18px;
+  width: 64%;
+  align-self: center;
+  margin: 6px auto 0;
+  min-height: 81px;
+  font-size: 27px;
+  border-radius: 26px;
+  border-width: 4px;
+  box-shadow: 5px 5px 0 var(--y2k-ink);
   letter-spacing: 0.04em;
+  white-space: nowrap;
+  padding: 0 12px;
   animation: ctaPulse 1.9s ease-in-out infinite;
 }
 
@@ -2353,9 +2375,7 @@ canvas {
   background: rgba(255, 255, 255, 0.94);
   border: 3.5px solid var(--y2k-ink);
   box-shadow: 4px 4px 0 var(--y2k-ink);
-  flex: 1;
-  min-height: 0;
-  justify-content: center;
+  flex: 0 0 auto;
 }
 
 .hero-cat-stage {
@@ -2758,7 +2778,7 @@ canvas {
   .tamagotchi-pad { height: 78px; padding: 6px 16px 8px; }
   .tama-btn { width: 56px; height: 56px; }
   .tama-arrow { font-size: 22px; }
-  #btn-start { min-height: 46px; font-size: 16px; }
+  #btn-start { width: 64%; min-height: 68px; font-size: 22px; border-radius: 22px; }
   .gameover-body { padding: 8px 10px 10px; gap: 5px; }
   .go-big-icon-btn { min-height: 54px; padding: 5px 4px; }
   .wardrobe-grid-scroll { max-height: 138px; }
