@@ -842,6 +842,46 @@
     '....KKKKKKKKKK....'
   ];
 
+  // 16x16 Pixel Wardrobe Cabinet (replaces dress emoji)
+  const ICON_WARDROBE = [
+    '.KKKKKKKKKKKKKK.',
+    'KHHHHHHHHHHHHHHK',
+    'KJJJJJJKKJJJJJJK',
+    'KJHYYJJKKJJYYHJK',
+    'KJYJJJJKKJJJJYJK',
+    'KJJJJJJKKJJJJJJK',
+    'KJJJJJSKKSJJJJJK',
+    'KJJJJJSKKSJJJJJK',
+    'KJJJJJJKKJJJJJJK',
+    'KJJJJJJKKJJJJJJK',
+    'KKKKKKKKKKKKKKKK',
+    'KBBBBBBBBBBBBBBK',
+    'KBBBBBBSSBBBBBBK',
+    'KBBBBBBBBBBBBBBK',
+    'KKKKKKKKKKKKKKKK',
+    '.KK..........KK.'
+  ];
+
+  // 16x16 Retro Pixel Gacha Capsule Machine
+  const ICON_GACHA = [
+    '...KKKKKKKKKK...',
+    '..KwwwwWWwwwwK..',
+    '.KwWWwSSwMMwWWK.',
+    '.KwWwSSAAwMMwwK.',
+    '.KwwaawEEwQQwwK.',
+    '.KwMMwaaSSaawwK.',
+    '.KQQwMMwwEEwQQK.',
+    '..KKKKKKKKKKKK..',
+    '..KMMMMMMMMMMK..',
+    '..KMMMQQKKMMMK..',
+    '..KMMQQKSSKMMK..',
+    '..KMMMQQKKMMMK..',
+    '..KMMKKKKKKMMK..',
+    '..KMMKWWWWKMMK..',
+    '..KMMMMMMMMMMK..',
+    '.KKKKKKKKKKKKKK.'
+  ];
+
   // Align Luna's idle/run frames cleanly
   const RAW_GRIDS = {
     luna_idle_0: fixMouth(LUNA_IDLE_0),
@@ -906,7 +946,9 @@
     icon_fish: ICON_FISH,
     icon_star: ICON_STAR,
     icon_sound_on: ICON_SOUND_ON,
-    icon_sound_off: ICON_SOUND_OFF
+    icon_sound_off: ICON_SOUND_OFF,
+    icon_wardrobe: ICON_WARDROBE,
+    icon_gacha: ICON_GACHA
   };
 
   // Validate every row length matches row 0

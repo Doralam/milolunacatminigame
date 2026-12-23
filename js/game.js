@@ -1,7 +1,8 @@
 /* ==========================================================================
-   Luna & Milo's Snack Catch v9 — Zero-Lag Mobile Engine, Combo Time = Turbo
-   with Giant 3× Traps, Interactive 5-Step Intro Tutorial, Bomb & Chili Removed,
-   Moving Golden-Can-Only Turbo Charging & Tamagotchi ◀/▶ Controls
+   Luna & Milo's Snack Catch v10 — 罐罐大作戰
+   Hero 2.5× Cat Hub, Cat Shop Modal (Luna 180🐟), Pixel Wardrobe & Gacha Icons,
+   2×2 Big-Icon Stage Clear, Variable Food Speed=Score, +20% Moving Golden Can,
+   Kuro 2-Can Combo, Mochi Random Repel, Luna Giant-Trap Suction & PUSH Button
    ========================================================================== */
 (function (global) {
   'use strict';
@@ -17,6 +18,7 @@
   const COMBO_TIME_BASE = 3.0;
   const COMBO_TIME_BOOST = 3.8;
   const MILO_FAT_MAX_SNACKS = 25;
+  const INTRO_EXPLAIN_DURATION = 3.2;
   const COMBO_MILESTONES = {
     5: '5 COMBO!!',
     10: '10 FEVER!!',
@@ -154,6 +156,7 @@
       goldenBonus: 0,
       dodgeChance: 0,
       repelRadius: 72,
+      repelChance: 0.50,
       usesStamina: false,
       turboName: '彈力滾滾球！',
       turboShort: '⚡ 彈力滾球',
@@ -194,9 +197,9 @@
   ];
 
   const ITEM_DEFS = {
-    chicken: { key: 'chicken', sprite: 'item_chicken', baseScore: 10, kind: 'snack', speedMin: 165, speedMax: 230, turboGain: 0 },
-    salmon: { key: 'salmon', sprite: 'item_salmon', baseScore: 20, kind: 'snack', speedMin: 200, speedMax: 270, turboGain: 0 },
-    golden: { key: 'golden', sprite: 'item_golden', baseScore: 100, kind: 'golden', speedMin: 140, speedMax: 185, turboGain: 50 },
+    chicken: { key: 'chicken', sprite: 'item_chicken', baseScore: 10, kind: 'snack', speedMin: 135, speedMax: 295, turboGain: 0 },
+    salmon: { key: 'salmon', sprite: 'item_salmon', baseScore: 20, kind: 'snack', speedMin: 155, speedMax: 335, turboGain: 0 },
+    golden: { key: 'golden', sprite: 'item_golden', baseScore: 100, kind: 'golden', speedMin: 115, speedMax: 275, turboGain: 34 },
     onion: { key: 'onion', sprite: 'item_onion', baseScore: -25, kind: 'onion', speedMin: 190, speedMax: 260, turboGain: 0 },
     chocolate: { key: 'chocolate', sprite: 'item_chocolate', baseScore: -30, kind: 'reverse', speedMin: 195, speedMax: 265, turboGain: 0 },
     hairball: { key: 'hairball', sprite: 'item_hairball', baseScore: -15, kind: 'slow', speedMin: 160, speedMax: 225, turboGain: 0 }
@@ -242,22 +245,33 @@
     el.fishIconStart = document.getElementById('fish-icon-start');
     el.moodText = document.getElementById('mood-text');
 
-    el.catFeaturedCard = document.getElementById('cat-featured-card');
+    el.catFeaturedCard = null;
     el.featuredMoodBadge = document.getElementById('featured-mood-badge');
     el.previewActiveCat = document.getElementById('preview-active-cat');
     el.featuredCatName = document.getElementById('featured-cat-name');
     el.featuredCatBreed = document.getElementById('featured-cat-breed');
     el.featuredCatPassive = document.getElementById('featured-cat-passive');
     el.featuredCatTurbo = document.getElementById('featured-cat-turbo');
-    el.btnBuyCat = document.getElementById('btn-buy-cat');
-    el.featuredCatStatus = document.getElementById('featured-cat-status');
-    el.catRosterStrip = document.getElementById('cat-roster-strip');
+    el.btnBuyCat = null;
+    el.featuredCatStatus = null;
+    el.catRosterStrip = null;
 
     el.btnOpenWardrobe = document.getElementById('btn-open-wardrobe');
+    el.btnOpenCatShop = document.getElementById('btn-open-cat-shop');
+    el.homeShopCatIcon = document.getElementById('home-shop-cat-icon');
+    el.startOwnedCatsText = document.getElementById('start-owned-cats-text');
     el.btnOpenGacha = document.getElementById('btn-open-gacha');
-    el.startEquippedSummary = document.getElementById('start-equipped-summary');
+    el.homeGachaCost = document.getElementById('home-gacha-cost');
+    el.startEquippedSummary = null;
     el.startSkillSummary = document.getElementById('start-skill-summary');
     el.startCollectionCount = document.getElementById('start-collection-count');
+
+    el.catShopModal = document.getElementById('cat-shop-modal');
+    el.btnCloseCatShop = document.getElementById('btn-close-cat-shop');
+    el.catShopOwnedCount = document.getElementById('cat-shop-owned-count');
+    el.catShopFishCount = document.getElementById('cat-shop-fish-count');
+    el.catShopOwnedStrip = document.getElementById('cat-shop-owned-strip');
+    el.catShopList = document.getElementById('cat-shop-list');
 
     el.btnStart = document.getElementById('btn-start');
 
@@ -292,6 +306,7 @@
 
     el.welcomeIntroBanner = document.getElementById('welcome-intro-banner');
     el.btnWelcomeGacha = document.getElementById('btn-welcome-gacha');
+    el.welcomeGachaText = document.getElementById('welcome-gacha-text');
 
     el.hudScore = document.getElementById('hud-score');
     el.hudCombo = document.getElementById('hud-combo');
@@ -308,6 +323,8 @@
     el.turboFill = document.getElementById('turbo-fill');
     el.turboLabel = document.getElementById('turbo-label');
     el.turboSub = document.getElementById('turbo-sub');
+    el.btnLunaPush = document.getElementById('btn-luna-push');
+    el.lunaPushTimer = document.getElementById('luna-push-timer');
 
     // Game Over modal
     el.resultPlayerLine = document.getElementById('result-player-line');
@@ -325,8 +342,8 @@
 
     el.btnReplay = document.getElementById('btn-replay');
     el.btnBackMenu = document.getElementById('btn-back-menu');
-    el.btnGameOverWardrobe = document.getElementById('btn-gameover-wardrobe');
-    el.btnGameOverGacha = document.getElementById('btn-gameover-gacha');
+    el.btnGameOverWardrobe = null;
+    el.btnGameOverGacha = null;
     el.btnSaveJpg = document.getElementById('btn-save-jpg');
     el.btnKofi = document.getElementById('btn-kofi');
     el.btnShare = document.getElementById('btn-share');
@@ -341,15 +358,19 @@
   let viewH = 740;
   let dpr = 1;
 
-  // v9 Interactive Intro Tutorial & Seasonal Backdrop state
+  // v10 Interactive Intro Tutorial, Seasonal Backdrop, Golden Speed & Luna PUSH state
   let isIntroRound = false;
   let introStep = 0;
   let introStepElapsed = 0;
   let introExplainTimer = 0;
   let introSpawnTimer = 0;
   let introDone = false;
-  let goldenSpawnTimer = 3.5;
+  let goldenSpawnTimer = 2.8;
+  let lastGoldenSpeedTier = -1;
   let giantTrapTimer = 0;
+  let lunaPushTimer = 0;
+  let lunaPushMaxTimer = 0;
+  let lunaPushTargetItem = null;
   let currentSeason = 'sunny';
   let seasonIndex = 0;
   let bgPetals = [];
@@ -663,7 +684,7 @@
     }, durationMs || 2200);
   }
 
-  function showFlashBanner(text, variant) {
+  function showFlashBanner(text, variant, durationMs) {
     if (!el.gameScreen) return;
     const existing = el.gameScreen.querySelector('.flash-banner');
     if (existing) existing.remove();
@@ -673,7 +694,7 @@
     el.gameScreen.appendChild(div);
     setTimeout(() => {
       if (div.parentNode) div.remove();
-    }, 1300);
+    }, durationMs || 2500);
   }
 
   function syncAudioPromptUI() {
@@ -748,51 +769,118 @@
     return GameStorage.getState().playerName || '玩家';
   }
 
-  function buildRosterStrip() {
-    if (!el.catRosterStrip || !GameStorage.CATS) return;
-    el.catRosterStrip.innerHTML = '';
+  function renderCatShop() {
+    if (!el.catShopList || !GameStorage.CATS) return;
+    const state = GameStorage.getState();
+    const unlocked = Array.isArray(state.unlockedCats) && state.unlockedCats.length
+      ? state.unlockedCats
+      : ['milo'];
+    const ownedNames = GameStorage.CATS.filter((c) => unlocked.includes(c.id)).map((c) => c.name);
+
+    if (el.catShopOwnedCount) el.catShopOwnedCount.textContent = `${unlocked.length}/${GameStorage.CATS.length}`;
+    if (el.catShopFishCount) el.catShopFishCount.textContent = String(state.totalFish);
+    if (el.catShopOwnedStrip) {
+      el.catShopOwnedStrip.textContent = `✓ 已收買 ${unlocked.length}/${GameStorage.CATS.length}：${ownedNames.join('・')}`;
+    }
+
+    el.catShopList.innerHTML = '';
     GameStorage.CATS.forEach((cat) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'roster-card';
-      btn.dataset.catId = cat.id;
-      btn.setAttribute('aria-label', `選擇或購買 ${cat.name} (${cat.breed})`);
+      const own = unlocked.includes(cat.id);
+      const eq = state.selectedCat === cat.id;
 
-      const moodDot = document.createElement('span');
-      moodDot.className = 'roster-mood-dot hidden';
-      moodDot.textContent = 'UP';
-      btn.appendChild(moodDot);
+      const row = document.createElement('div');
+      row.className = `cat-shop-row${eq ? ' equipped' : (own ? ' owned' : ' locked')}`;
+      row.dataset.catId = cat.id;
 
+      const avatarWrap = document.createElement('div');
+      avatarWrap.className = 'cat-shop-avatar';
       const c = document.createElement('canvas');
       c.width = 48;
       c.height = 48;
-      rosterMiniCanvases[cat.id] = c;
-      btn.appendChild(c);
+      drawMiniPortrait(c, cat.id, eq ? 'happy' : 'idle_0');
+      avatarWrap.appendChild(c);
+      row.appendChild(avatarWrap);
 
+      const info = document.createElement('div');
+      info.className = 'cat-shop-row-info';
+      const titleRow = document.createElement('div');
+      titleRow.className = 'cat-shop-row-title';
       const nm = document.createElement('span');
-      nm.className = 'roster-name';
+      nm.className = 'cat-shop-row-name';
       nm.textContent = cat.name;
-      btn.appendChild(nm);
+      const br = document.createElement('span');
+      br.className = 'cat-shop-row-breed';
+      br.textContent = cat.breed;
+      titleRow.appendChild(nm);
+      titleRow.appendChild(br);
+      if (mood.targetCat === cat.id || mood.targetCat === 'both') {
+        const md = document.createElement('span');
+        md.className = 'roster-mood-dot';
+        md.style.position = 'static';
+        md.textContent = 'UP!';
+        titleRow.appendChild(md);
+      }
+      const ps = document.createElement('div');
+      ps.className = 'cat-shop-row-passive';
+      ps.textContent = `${cat.passive}`;
+      info.appendChild(titleRow);
+      info.appendChild(ps);
+      row.appendChild(info);
 
-      const bd = document.createElement('span');
-      bd.className = 'roster-badge';
-      bd.dataset.badgeFor = cat.id;
-      btn.appendChild(bd);
-
-      btn.addEventListener('click', () => {
-        RetroAudio.unlock();
-        RetroAudio.playClick();
-        const st = GameStorage.getState();
-        viewingCatId = cat.id;
-        if (st.unlockedCats && st.unlockedCats.includes(cat.id)) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.shopCatBtn = cat.id;
+      if (eq) {
+        btn.className = 'pixel-btn pixel-btn-pink cat-shop-row-action';
+        btn.textContent = '✓ 使用中';
+        btn.disabled = true;
+      } else if (own) {
+        btn.className = 'pixel-btn pixel-btn-white cat-shop-row-action';
+        btn.textContent = '切換出戰';
+        btn.addEventListener('click', () => {
+          RetroAudio.unlock();
+          RetroAudio.playClick();
           GameStorage.setSelectedCat(cat.id);
-        }
-        syncStartScreenUI();
-        updatePreviewCanvases();
-      });
+          viewingCatId = cat.id;
+          showToast(`已切換 ${cat.name}！`, 1600);
+          renderCatShop();
+          syncStartScreenUI();
+          updatePreviewCanvases();
+        });
+      } else {
+        btn.className = 'pixel-btn pixel-btn-gold cat-shop-row-action';
+        btn.textContent = `🐟 ${cat.cost}`;
+        btn.disabled = state.totalFish < cat.cost;
+        btn.addEventListener('click', () => {
+          RetroAudio.unlock();
+          const res = GameStorage.buyCat(cat.id);
+          if (res.ok) {
+            RetroAudio.playUnlock();
+            viewingCatId = cat.id;
+            showToast(`🎉 已收買 ${res.cat.name}！`, 2200);
+            renderCatShop();
+            syncStartScreenUI();
+            updatePreviewCanvases();
+          } else if (res.reason === 'insufficient') {
+            RetroAudio.playClick();
+            showToast(`仲差 ${res.missing}🐟 收買 ${res.cat.name}`, 2200);
+          }
+        });
+      }
+      row.appendChild(btn);
 
-      el.catRosterStrip.appendChild(btn);
+      el.catShopList.appendChild(row);
     });
+  }
+
+  function openCatShop() {
+    if (!el.catShopModal) return;
+    renderCatShop();
+    el.catShopModal.classList.remove('hidden');
+  }
+
+  function closeCatShop() {
+    if (el.catShopModal) el.catShopModal.classList.add('hidden');
   }
 
   function syncStartScreenUI() {
@@ -800,23 +888,17 @@
     const unlocked = Array.isArray(state.unlockedCats) && state.unlockedCats.length
       ? state.unlockedCats
       : ['milo'];
-    if (!CAT_STATS[viewingCatId]) viewingCatId = state.selectedCat || 'milo';
+    const activeCatId = state.selectedCat && unlocked.includes(state.selectedCat) ? state.selectedCat : 'milo';
+    viewingCatId = activeCatId;
 
     if (el.startPlayerName) el.startPlayerName.textContent = getDisplayName();
     if (el.startHighScore) el.startHighScore.textContent = String(state.highScore);
     if (el.startTotalFish) el.startTotalFish.textContent = String(state.totalFish);
     if (el.moodText) el.moodText.textContent = mood.text;
 
-    if (el.catRosterStrip && (!el.catRosterStrip.children || el.catRosterStrip.children.length === 0)) {
-      buildRosterStrip();
-    }
-
-    const viewedCatMeta = GameStorage.getCatById ? GameStorage.getCatById(viewingCatId) : { id: 'milo', name: 'Milo', breed: '橘貓', cost: 0, passive: '', turboShort: '⚡ 閃電暴走' };
-    const isViewedUnlocked = unlocked.includes(viewedCatMeta.id);
-    const isViewedEquipped = state.selectedCat === viewedCatMeta.id;
+    const viewedCatMeta = GameStorage.getCatById ? GameStorage.getCatById(activeCatId) : { id: 'milo', name: 'Milo', breed: '橘貓', cost: 0, passive: '', turboShort: '⚡ 閃電暴走' };
     const isViewedMoodUp = mood.targetCat === viewedCatMeta.id || mood.targetCat === 'both';
 
-    if (el.catFeaturedCard) el.catFeaturedCard.classList.toggle('locked', !isViewedUnlocked);
     if (el.featuredMoodBadge) el.featuredMoodBadge.classList.toggle('hidden', !isViewedMoodUp);
     if (el.featuredCatName) el.featuredCatName.textContent = viewedCatMeta.name;
     if (el.featuredCatBreed) el.featuredCatBreed.textContent = viewedCatMeta.breed;
@@ -825,57 +907,19 @@
       el.featuredCatTurbo.className = `cat-turbo-tag ${viewedCatMeta.id}`;
       el.featuredCatTurbo.textContent = viewedCatMeta.turboShort || '⚡ TURBO';
     }
-    if (el.btnBuyCat) {
-      if (!isViewedUnlocked) {
-        el.btnBuyCat.classList.remove('hidden');
-        el.btnBuyCat.textContent = `🐟 購買 ${viewedCatMeta.cost}`;
-        el.btnBuyCat.disabled = state.totalFish < viewedCatMeta.cost;
-      } else {
-        el.btnBuyCat.classList.add('hidden');
-      }
-    }
-    if (el.featuredCatStatus) {
-      el.featuredCatStatus.classList.toggle('hidden', !isViewedUnlocked);
-      el.featuredCatStatus.textContent = isViewedEquipped ? '✓' : '已解鎖';
+
+    if (el.startOwnedCatsText && GameStorage.CATS) {
+      const ownedNames = GameStorage.CATS.filter((c) => unlocked.includes(c.id)).map((c) => c.name);
+      el.startOwnedCatsText.textContent = `已收買 ${unlocked.length}/${GameStorage.CATS.length}：${ownedNames.join('・')}`;
     }
 
-    if (el.catRosterStrip && el.catRosterStrip.children) {
-      Array.from(el.catRosterStrip.children).forEach((card) => {
-        const cid = card.dataset.catId;
-        const meta = GameStorage.getCatById ? GameStorage.getCatById(cid) : { id: cid, cost: 0 };
-        const own = unlocked.includes(cid);
-        const eq = state.selectedCat === cid;
-        card.classList.toggle('locked', !own);
-        card.classList.toggle('equipped', eq);
-        card.classList.toggle('viewing', viewingCatId === cid);
-        const moodDot = card.querySelector ? card.querySelector('.roster-mood-dot') : null;
-        if (moodDot) moodDot.classList.toggle('hidden', !(mood.targetCat === cid || mood.targetCat === 'both'));
-        const badge = card.querySelector ? card.querySelector('.roster-badge') : null;
-        if (badge) badge.textContent = eq ? '✓' : (own ? '已解鎖' : `🔒${meta.cost}`);
-      });
+    if (el.homeGachaCost && GameStorage.GACHA_COST_SINGLE) {
+      el.homeGachaCost.textContent = `扭外觀 ${GameStorage.GACHA_COST_SINGLE}🐟`;
     }
 
     if (el.startCollectionCount && GameStorage.getCollectionStats) {
       const col = GameStorage.getCollectionStats();
       el.startCollectionCount.textContent = `${col.ownedCount}/${col.totalCount}`;
-    }
-
-    if (el.btnOpenGacha && GameStorage.GACHA_COST_SINGLE) {
-      el.btnOpenGacha.textContent = `🎰 ${GameStorage.GACHA_COST_SINGLE}🐟`;
-    }
-
-    if (el.btnBuyCat && !isViewedUnlocked) {
-      el.btnBuyCat.textContent = `🐟 ${viewedCatMeta.cost}`;
-    }
-
-    if (el.startEquippedSummary) {
-      const acc = state.equippedAccessory ? GameStorage.getAccessoryById(state.equippedAccessory) : null;
-      const outfit = state.equippedOutfit ? GameStorage.getOutfitById(state.equippedOutfit) : null;
-      const accLv = acc ? GameStorage.getCosmeticLevel('headwear', acc.id) : 0;
-      const outLv = outfit ? GameStorage.getCosmeticLevel('outfit', outfit.id) : 0;
-      const accStr = acc ? `${acc.name} LV.${accLv}` : '無';
-      const outStr = outfit ? `${outfit.name} LV.${outLv}` : '無';
-      el.startEquippedSummary.textContent = `👒 ${accStr} ｜ 👕 ${outStr}`;
     }
 
     if (el.startSkillSummary && GameStorage.getEquippedSkillSummary) {
@@ -887,43 +931,34 @@
         el.startSkillSummary.classList.add('hidden');
       }
     }
-
-    if (el.btnGameOverGacha && GameStorage.GACHA_COST_SINGLE) {
-      el.btnGameOverGacha.textContent = `🎰 ${GameStorage.GACHA_COST_SINGLE}🐟`;
-    }
   }
 
   function drawPreviewCat(canvasEl, catId, pose, accId, outfitId) {
     if (!canvasEl) return;
     const ctx = canvasEl.getContext('2d');
-    const w = 92;
-    const h = 86;
+    const w = 224;
+    const h = 218;
     if (canvasEl.width !== w || canvasEl.height !== h) {
       canvasEl.width = w;
       canvasEl.height = h;
     }
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, w, h);
-    const scale = 3.6;
+    const scale = 8.8; // ~2.5× larger hero cat with generous headroom for LV.3 hats/halos
     const x = Math.round((w - 18 * scale) / 2);
-    const y = Math.round(h - 18 * scale - 4);
+    const y = Math.round(h - 18 * scale - 6);
     const state = GameStorage.getState();
     PixelSprites.drawCatWithAccessory(ctx, catId, pose, accId, x, y, scale, false, outfitId, getCosmeticDrawOpts(state, animTime));
   }
 
   function updatePreviewCanvases() {
     const state = GameStorage.getState();
-    const showCatId = CAT_STATS[viewingCatId] ? viewingCatId : (state.selectedCat || 'milo');
+    const showCatId = CAT_STATS[state.selectedCat] ? state.selectedCat : 'milo';
     const pose = previewToggle ? 'happy' : 'idle_0';
     drawPreviewCat(el.previewActiveCat, showCatId, pose, state.equippedAccessory, state.equippedOutfit);
 
-    if (GameStorage.CATS) {
-      GameStorage.CATS.forEach((cat) => {
-        const mc = rosterMiniCanvases[cat.id];
-        if (!mc) return;
-        const p = state.selectedCat === cat.id ? (previewToggle ? 'happy' : 'idle_0') : 'idle_0';
-        drawMiniPortrait(mc, cat.id, p);
-      });
+    if (el.homeShopCatIcon) {
+      drawMiniPortrait(el.homeShopCatIcon, showCatId, pose);
     }
   }
 
@@ -941,8 +976,8 @@
     }
     if (el.btnWelcomeGacha) {
       el.btnWelcomeGacha.classList.toggle('hidden', !postIntroInfo);
-      if (GameStorage.GACHA_COST_SINGLE) {
-        el.btnWelcomeGacha.textContent = `🎰 ${GameStorage.GACHA_COST_SINGLE}🐟`;
+      if (GameStorage.GACHA_COST_SINGLE && el.welcomeGachaText) {
+        el.welcomeGachaText.textContent = `扭蛋 ${GameStorage.GACHA_COST_SINGLE}🐟`;
       }
     }
     if (el.inputPlayerName) {
@@ -1056,19 +1091,18 @@
       });
     }
 
-    if (el.btnBuyCat) {
-      el.btnBuyCat.addEventListener('click', () => {
+    if (el.btnOpenCatShop) {
+      el.btnOpenCatShop.addEventListener('click', () => {
         RetroAudio.unlock();
-        const res = GameStorage.buyCat(viewingCatId);
-        if (res.ok) {
-          RetroAudio.playUnlock();
-          showToast(res.alreadyUnlocked ? `已切換 ${res.cat.name}` : `🎉 已解鎖 ${res.cat.name}！`, 2200);
-          syncStartScreenUI();
-          updatePreviewCanvases();
-        } else if (res.reason === 'insufficient') {
-          RetroAudio.playClick();
-          showToast(`仲差 ${res.missing}🐟 解鎖 ${res.cat.name}`, 2200);
-        }
+        RetroAudio.playClick();
+        openCatShop();
+      });
+    }
+    if (el.btnCloseCatShop) {
+      el.btnCloseCatShop.addEventListener('click', () => {
+        RetroAudio.unlock();
+        RetroAudio.playClick();
+        closeCatShop();
       });
     }
 
@@ -1077,6 +1111,7 @@
       el.btnOpenWardrobe.addEventListener('click', () => {
         RetroAudio.unlock();
         RetroAudio.playClick();
+        closeCatShop();
         if (global.CosmeticsUI) global.CosmeticsUI.openWardrobe('headwear');
       });
     }
@@ -1084,6 +1119,7 @@
       el.btnOpenGacha.addEventListener('click', () => {
         RetroAudio.unlock();
         RetroAudio.playClick();
+        closeCatShop();
         if (global.CosmeticsUI) global.CosmeticsUI.openGacha('start');
       });
     }
@@ -1147,6 +1183,17 @@
         e.stopPropagation();
       });
     }
+
+    if (el.btnLunaPush) {
+      el.btnLunaPush.addEventListener('click', (e) => {
+        e.stopPropagation();
+        RetroAudio.unlock();
+        triggerLunaPush();
+      });
+      el.btnLunaPush.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+      });
+    }
   }
 
   function bindGameOverEvents() {
@@ -1174,22 +1221,6 @@
       });
     }
 
-    if (el.btnGameOverWardrobe) {
-      el.btnGameOverWardrobe.addEventListener('click', () => {
-        RetroAudio.unlock();
-        RetroAudio.playClick();
-        if (global.CosmeticsUI) global.CosmeticsUI.openWardrobe('headwear');
-      });
-    }
-
-    if (el.btnGameOverGacha) {
-      el.btnGameOverGacha.addEventListener('click', () => {
-        RetroAudio.unlock();
-        RetroAudio.playClick();
-        if (global.CosmeticsUI) global.CosmeticsUI.openGacha('gameover');
-      });
-    }
-
     if (el.btnSaveJpg) {
       el.btnSaveJpg.addEventListener('click', () => {
         RetroAudio.unlock();
@@ -1205,7 +1236,7 @@
         const url = (global.location && global.location.href && !global.location.href.startsWith('about:') && !global.location.href.startsWith('file:'))
           ? global.location.href
           : '';
-        const text = `「${lastRoundSummary.playerName}」用 ${lastRoundSummary.catName} 喺 45 秒內攞咗 ${lastRoundSummary.score} 分【${lastRoundSummary.rankTitle}】！夠膽就破我紀錄：${url}`;
+        const text = `「${lastRoundSummary.playerName}」用 ${lastRoundSummary.catName} 喺《罐罐大作戰》45 秒攞咗 ${lastRoundSummary.score} 分【${lastRoundSummary.rankTitle}】！夠膽就破我紀錄：${url}`;
         const copied = await copyToClipboard(text);
         showToast(copied ? '已複製！快啲挑機朋友啦' : '複製失敗，請手動分享', 2000);
       });
@@ -1395,6 +1426,9 @@
     reverseTimer = 0;
     stunTimer = 0;
     calmSnapTimer = 0;
+    lunaPushTimer = 0;
+    lunaPushMaxTimer = 0;
+    lunaPushTargetItem = null;
     if (calmSnapTimeoutId) {
       clearTimeout(calmSnapTimeoutId);
       calmSnapTimeoutId = null;
@@ -1405,7 +1439,9 @@
     if (el.introStartOverlay) el.introStartOverlay.classList.add('hidden');
     if (el.introTrapCard) el.introTrapCard.classList.add('hidden');
     if (el.btnTurbo) el.btnTurbo.classList.add('hidden');
+    if (el.btnLunaPush) el.btnLunaPush.classList.add('hidden');
     if (el.tamagotchiPad) el.tamagotchiPad.classList.add('hidden');
+    closeCatShop();
     const st = GameStorage.getState();
     viewingCatId = (st && st.selectedCat) || 'milo';
     if (global.CosmeticsUI) {
@@ -1435,6 +1471,9 @@
     calmSnapTimer = 0;
     reverseTimer = 0;
     stunTimer = 0;
+    lunaPushTimer = 0;
+    lunaPushMaxTimer = 0;
+    lunaPushTargetItem = null;
     currentSeason = 'sunny';
     initSeasonPetals();
     items = [];
@@ -1447,12 +1486,14 @@
 
     if (el.startScreen) el.startScreen.classList.add('hidden');
     if (el.gameoverModal) el.gameoverModal.classList.add('hidden');
+    closeCatShop();
     closeWelcomeModal();
     if (el.gameScreen) el.gameScreen.classList.remove('hidden');
     if (el.introStartOverlay) el.introStartOverlay.classList.remove('hidden');
     if (el.gameHud) el.gameHud.classList.add('hidden');
     if (el.turboMeterRail) el.turboMeterRail.classList.add('hidden');
     if (el.btnTurbo) el.btnTurbo.classList.add('hidden');
+    if (el.btnLunaPush) el.btnLunaPush.classList.add('hidden');
     if (el.tamagotchiPad) el.tamagotchiPad.classList.add('hidden');
     if (el.introTrapCard) el.introTrapCard.classList.add('hidden');
     if (el.sprintBorder) el.sprintBorder.classList.remove('sprint-active');
@@ -1500,10 +1541,15 @@
     introExplainTimer = 0;
     introSpawnTimer = 0.25;
     introDone = false;
-    goldenSpawnTimer = 3.5;
+    goldenSpawnTimer = 2.8;
+    lastGoldenSpeedTier = -1;
     giantTrapTimer = 0;
+    lunaPushTimer = 0;
+    lunaPushMaxTimer = 0;
+    lunaPushTargetItem = null;
     hudCache = {};
 
+    closeCatShop();
     if (global.CosmeticsUI) {
       global.CosmeticsUI.closeWardrobe();
       global.CosmeticsUI.closeGacha(true);
@@ -1602,6 +1648,7 @@
     if (el.gameHud) el.gameHud.classList.remove('hidden');
     if (el.turboMeterRail) el.turboMeterRail.classList.remove('hidden');
     if (el.btnTurbo) el.btnTurbo.classList.add('hidden');
+    if (el.btnLunaPush) el.btnLunaPush.classList.add('hidden');
     if (el.tamagotchiPad) el.tamagotchiPad.classList.remove('hidden');
     if (el.sprintBorder) el.sprintBorder.classList.remove('sprint-active');
     if (el.reverseBorder) el.reverseBorder.classList.remove('reverse-active');
@@ -1635,6 +1682,9 @@
     turboBonusSpawnTimer = 0.20;
     giantTrapTimer = 0.90;
     comboFloodTimer = 0.05;
+    lunaPushTimer = 0;
+    lunaPushMaxTimer = 0;
+    lunaPushTargetItem = null;
     slowTimer = 0;
     stunTimer = 0;
     reverseTimer = 0;
@@ -1642,6 +1692,7 @@
     pantTimer = 0;
     catStamina = 100;
     if (el.btnTurbo) el.btnTurbo.classList.add('hidden');
+    if (el.btnLunaPush) el.btnLunaPush.classList.add('hidden');
     if (el.reverseBorder) el.reverseBorder.classList.remove('reverse-active');
     hitStopTimer = 0.05;
     screenFlashAlpha = 0.48;
@@ -1666,14 +1717,14 @@
 
     RetroAudio.playTurboActivate();
     vibrate([30, 20, 50]);
-    showFlashBanner('🌈 COMBO TIME！避開 3 倍大陷阱！', 'pink');
+    showFlashBanner('🌈 COMBO TIME！避開 3 倍大陷阱！', 'pink', 2600);
     spawnShockwave(catX, getFloorY() - 28, fxColor, 118);
     spawnBurst(catX, getFloorY() - 32, ['#FFD93D', fxColor, '#FFFFFF', '#FF5BB2'], 14, true);
 
     if (isIntroRound && introStep === 4) {
       introDone = true;
       introStep = 5;
-      introExplainTimer = 2.8;
+      introExplainTimer = 3.5;
       showIntroBanner({
         stepLabel: '教學 5/5',
         name: '⚡ COMBO TIME',
@@ -1687,6 +1738,31 @@
 
     syncBgmMode(getDesiredPlayBgm());
     updateHud();
+    return true;
+  }
+
+  function triggerLunaPush() {
+    if (mode !== 'playing' || turboActiveTimer <= 0 || lunaPushTimer <= 0) return false;
+    let pushedAny = false;
+    items.forEach((it) => {
+      if (isHazardDef(it.def) && it.isGiant && !it.pushedAway) {
+        it.pushedAway = true;
+        it.pushVx = (it.x >= catX ? 1 : -1) * 700;
+        it.pushVy = -420;
+        pushedAny = true;
+      }
+    });
+    lunaPushTimer = 0;
+    lunaPushMaxTimer = 0;
+    lunaPushTargetItem = null;
+    if (el.btnLunaPush) el.btnLunaPush.classList.add('hidden');
+    hudCache.showLunaPush = false;
+    RetroAudio.playTrapBounce();
+    vibrate([25, 15, 35]);
+    shakeTimer = 0.20;
+    shakeIntensity = 7;
+    spawnShockwave(catX, getFloorY() - 34, '#FF5BB2', 110);
+    spawnPopup(catX, getFloorY() - 88, pushedAny ? '💥 PUSH 彈飛大陷阱!' : 'PUSH!', '#FF5BB2', true, 1.15);
     return true;
   }
 
@@ -1721,7 +1797,7 @@
         doubleWaveChance: lerp(0.08, 0.22, p),
         tripleWaveChance: 0,
         swayMult: lerp(0.9, 1.25, p),
-        goldenProb: 0.11
+        goldenProb: 0.132
       };
     }
 
@@ -1737,7 +1813,7 @@
         doubleWaveChance: lerp(0.22, 0.36, p),
         tripleWaveChance: 0,
         swayMult: lerp(1.25, 1.55, p),
-        goldenProb: 0.13
+        goldenProb: 0.156
       };
     }
 
@@ -1752,7 +1828,7 @@
       doubleWaveChance: lerp(0.36, 0.46, p),
       tripleWaveChance: lerp(0.00, 0.14, p),
       swayMult: lerp(1.55, 1.85, p),
-      goldenProb: 0.15
+      goldenProb: 0.180
     };
   }
 
@@ -1771,7 +1847,7 @@
 
     const r = Math.random();
     if (r < goldenProb) {
-      goldenCooldown = 5.5;
+      goldenCooldown = 4.4;
       return 'golden';
     }
     const rem = (r - goldenProb) / (1 - goldenProb);
@@ -1806,7 +1882,34 @@
     const isHazard = isHazardDef(def);
     const diveBoost = (!isGiant && (type === 'onion' || type === 'chocolate') && timeLeft <= 30) ? 1.15 : 1.0;
     const speedScale = (opts && opts.speedScale) ? opts.speedScale : (isGiant ? 0.80 : 1.0);
-    const baseSpeed = (def.speedMin + Math.random() * (def.speedMax - def.speedMin)) * diveBoost * speedScale;
+
+    let rawSpeed;
+    if (opts && typeof opts.forcedSpeed === 'number') {
+      rawSpeed = opts.forcedSpeed;
+    } else if (type === 'golden') {
+      // Non-repeating 4 speed tiers so every Golden Can drops at a noticeably different speed!
+      let tier = Math.floor(Math.random() * 4);
+      if (tier === lastGoldenSpeedTier) tier = (tier + 1 + Math.floor(Math.random() * 3)) % 4;
+      lastGoldenSpeedTier = tier;
+      const span = def.speedMax - def.speedMin;
+      const seg = span / 4;
+      rawSpeed = def.speedMin + tier * seg + Math.random() * seg;
+    } else if (!isHazard) {
+      // Varied 3 speed bands for snacks (slow / normal / fast)
+      const band = Math.floor(Math.random() * 3);
+      const span = def.speedMax - def.speedMin;
+      const seg = span / 3;
+      rawSpeed = def.speedMin + band * seg + Math.random() * seg;
+    } else {
+      rawSpeed = def.speedMin + Math.random() * (def.speedMax - def.speedMin);
+    }
+
+    const baseSpeed = rawSpeed * diveBoost * speedScale;
+    const speedRatio = !isHazard
+      ? clamp((rawSpeed - def.speedMin) / Math.max(1, def.speedMax - def.speedMin), 0, 1)
+      : 0;
+    const speedScoreMult = !isHazard ? (1 + speedRatio * 1.0) : 1.0;
+
     const wobbleAmp = isGiant
       ? 4
       : (type === 'hairball'
@@ -1826,10 +1929,19 @@
       scale,
       isGiant,
       baseSpeed,
+      speedRatio,
+      speedScoreMult,
       wobblePhase: Math.random() * Math.PI * 2,
       wobbleAmp,
       isBonusRain: Boolean(opts && opts.isBonusRain),
-      introTag: (opts && opts.introTag) || ''
+      introTag: (opts && opts.introTag) || '',
+      pushedAway: false,
+      pushVx: 0,
+      pushVy: 0,
+      pushRot: 0,
+      lunaPushOffered: false,
+      repelChecked: false,
+      repelApproved: false
     });
 
     if (isGiant) {
@@ -1883,15 +1995,18 @@
     }
   }
 
-  function spawnPopup(x, y, text, color, big) {
+  function spawnPopup(x, y, text, color, big, customLife) {
+    const life = typeof customLife === 'number'
+      ? customLife
+      : (isIntroRound ? 2.4 : 0.9);
     popups.push({
       x: clamp(x, 54, viewW - 54),
       y,
       text,
       color,
       big: Boolean(big),
-      life: 0.9,
-      maxLife: 0.9
+      life,
+      maxLife: life
     });
   }
 
@@ -1923,7 +2038,7 @@
     };
   }
 
-  function computeSnackPoints(itemType) {
+  function computeSnackPoints(itemType, item) {
     const state = GameStorage.getState();
     const catStats = CAT_STATS[state.selectedCat] || CAT_STATS.milo;
     const base = ITEM_DEFS[itemType].baseScore;
@@ -1939,14 +2054,17 @@
       ? (catStats.turboScoreMult || 1.5)
       : 1.0;
     const skillScoreMult = 1 + (activeSkills.scoreBonusPct || 0) / 100;
-    const totalMult = (baseMult + miloBonus) * turboScoreMult * skillScoreMult;
+    const speedScoreMult = (item && typeof item.speedScoreMult === 'number') ? item.speedScoreMult : 1.0;
+    const totalMult = (baseMult + miloBonus) * turboScoreMult * skillScoreMult * speedScoreMult;
 
     return Math.round(base * moodMult * totalMult);
   }
 
-  function addTurboCharge(amount, fromX, fromY) {
+  function addTurboCharge(amount, fromX, fromY, opts) {
     if (turboActiveTimer > 0) return;
-    const mult = 1 + (activeSkills.turboChargeBonusPct || 0) / 100;
+    const skipSkillMult = Boolean(opts && opts.skipSkillMult);
+    const suppressToast = Boolean(opts && opts.suppressToast);
+    const mult = skipSkillMult ? 1 : (1 + (activeSkills.turboChargeBonusPct || 0) / 100);
     const gained = amount * mult;
     turboCharge = Math.min(100, turboCharge + gained);
     railChargePulseTimer = 0.34;
@@ -1962,7 +2080,7 @@
       });
     }
 
-    if (turboCharge >= 100 && !turboReadyNotified) {
+    if (turboCharge >= 100 && !turboReadyNotified && !suppressToast) {
       turboReadyNotified = true;
       RetroAudio.playTurboReady();
       showToast('⚡ 滿氣啦！撳正中間絕招波波！', 2200);
@@ -2046,13 +2164,19 @@
         }
       }
 
-      const gained = computeSnackPoints(type);
+      const gained = computeSnackPoints(type, item);
       score += gained;
+      const fastSuffix = (!isHazardDef(item.def) && (item.speedRatio || 0) >= 0.65) ? '💨' : '';
 
-      // v9 Rule: ONLY Golden Can charges Turbo! Chicken & Salmon NEVER charge Turbo!
+      // v10 Rule: ONLY Golden Can charges Turbo! Kuro triggers Combo on 2 cans; others take 3 cans!
       if (type === 'golden') {
-        const gainAmt = isIntroRound ? 100 : (ITEM_DEFS.golden.turboGain || 50);
-        addTurboCharge(gainAmt, item.x, item.y);
+        const isKuro = state.selectedCat === 'shadow';
+        const gainAmt = isIntroRound ? 100 : (isKuro ? 50 : (ITEM_DEFS.golden.turboGain || 34));
+        const willAutoCombo = !isIntroRound && isKuro && (turboCharge + gainAmt >= 100) && turboActiveTimer <= 0;
+        addTurboCharge(gainAmt, item.x, item.y, {
+          skipSkillMult: isKuro && !isIntroRound,
+          suppressToast: willAutoCombo
+        });
         hitStopTimer = 0.045;
         screenFlashAlpha = 0.42;
         screenFlashColor = '#FFD93D';
@@ -2063,15 +2187,21 @@
         spawnPopup(
           item.x,
           item.y - 18,
-          turboCharge >= 100 ? '⚡ TURBO 滿氣!' : `+${gained} ⚡+50%`,
+          willAutoCombo
+            ? '⚡ 2罐滿氣 COMBO!'
+            : (turboCharge >= 100 ? '⚡ TURBO 滿氣!' : (isKuro ? `+${gained}${fastSuffix} ⚡1/2` : `+${gained}${fastSuffix} ⚡+${gainAmt}%`)),
           '#D97706',
           true
         );
         spawnShockwave(item.x, item.y, '#FFD93D', 92);
         spawnBurst(item.x, item.y, ['#FFD93D', '#FF5BB2', '#FFFFFF'], 12, true);
 
+        if (willAutoCombo) {
+          triggerTurbo();
+        }
+
         if (isIntroRound && introStep === 3) {
-          introExplainTimer = 2.2;
+          introExplainTimer = INTRO_EXPLAIN_DURATION;
           showIntroBanner({
             stepLabel: '教學 4/5',
             name: '🥫 金罐頭',
@@ -2092,9 +2222,9 @@
         spawnPopup(
           item.x,
           item.y - 10,
-          `+${gained}`,
+          `+${gained}${fastSuffix}`,
           turboActiveTimer > 0 ? '#16A34A' : (isFever ? '#FF5BB2' : (type === 'salmon' ? '#FF6F7D' : '#1A1A1A')),
-          isFever || type === 'salmon' || turboActiveTimer > 0
+          isFever || type === 'salmon' || turboActiveTimer > 0 || fastSuffix !== ''
         );
         spawnShockwave(item.x, item.y, type === 'salmon' ? '#FF5BB2' : '#FFD93D', turboActiveTimer > 0 ? 58 : 40);
         spawnBurst(
@@ -2125,7 +2255,7 @@
       return;
     }
 
-    // v9 Interactive Intro Lesson: eating the current tutorial trap teaches what it does gently (no score loss!)
+    // Interactive Intro Lesson: eating the current tutorial trap teaches what it does gently (no score loss!)
     if (isIntroRound && introStep <= 2 && type === INTRO_STEPS[introStep].targetType) {
       RetroAudio.playTrapHit(type);
       const stepObj = INTRO_STEPS[introStep];
@@ -2154,7 +2284,7 @@
         sprite: ITEM_DEFS[type].sprite,
         isExplain: true
       });
-      introExplainTimer = 2.5;
+      introExplainTimer = INTRO_EXPLAIN_DURATION;
       introStep += 1;
       introStepElapsed = 0;
       for (let i = items.length - 1; i >= 0; i--) {
@@ -2190,9 +2320,47 @@
     // Trap Hit! Play loud punchy trap SFX FIRST on frame 0 so BGM ducks immediately!
     RetroAudio.playTrapHit(type);
 
-    // v9 Rule: During COMBO TIME (turboActiveTimer > 0), hitting a trap (incl. Giant 3× Traps!)
-    // ONLY ends COMBO TIME — NO score drop, NO streak break, NO stun/slow/reverse!
+    // During COMBO TIME (turboActiveTimer > 0):
+    // - Luna hitting a sucked Giant 3× Trap suffers normal penalty +25% (score & debuff)!
+    // - All other cats keep the Combo-end-only rule (no score drop / no debuff).
     if (turboActiveTimer > 0) {
+      if (state.selectedCat === 'luna' && item.isGiant) {
+        turboActiveTimer = 0;
+        lunaPushTimer = 0;
+        lunaPushMaxTimer = 0;
+        lunaPushTargetItem = null;
+        if (el.btnLunaPush) el.btnLunaPush.classList.add('hidden');
+        hudCache.showLunaPush = false;
+        triggerComboCalmBreak(item.x, item.y);
+
+        const basePen = type === 'chocolate' ? 30 : (type === 'onion' ? 25 : 15);
+        const pMult = (catStats.hazardPenaltyMult || 1.0) * (1 - (activeSkills.hazardDmgReducePct || 0) / 100);
+        const sMult = catStats.stunMult || 1.0;
+        const penalty = Math.max(1, Math.round(basePen * pMult * 1.25));
+        score = Math.max(0, score - penalty);
+
+        if (type === 'onion') {
+          stunTimer = STUN_ONION_DURATION * sMult * 1.25;
+          dizzyTimer = STUN_ONION_DURATION * sMult * 1.25;
+          catPose = 'dizzy';
+        } else if (type === 'chocolate') {
+          reverseTimer = REVERSE_DURATION * sMult * 1.25;
+        } else if (type === 'hairball') {
+          slowTimer = SLOW_DURATION * sMult * 1.25;
+        }
+
+        shakeTimer = 0.34;
+        shakeIntensity = 11;
+        screenFlashAlpha = 0.45;
+        screenFlashColor = '#E11D48';
+        vibrate([45, 25, 45]);
+        spawnPopup(item.x, item.y - 22, `💥 -${penalty} (+25%懲罰!)`, '#E11D48', true, 1.35);
+        spawnShockwave(item.x, item.y, '#E11D48', 96);
+        spawnBurst(item.x, item.y, ['#E11D48', '#1A1A1A', '#FF5BB2'], 12, false);
+        syncBgmMode(getDesiredPlayBgm());
+        return;
+      }
+
       turboActiveTimer = 0;
       shakeTimer = 0.24;
       shakeIntensity = 9;
@@ -2203,7 +2371,7 @@
       spawnShockwave(item.x, item.y, '#FFD93D', 90);
       spawnBurst(item.x, item.y, ['#FFD93D', '#FFFFFF', '#FF9F43'], 10, false);
       if (isIntroRound) {
-        introExplainTimer = 2.6;
+        introExplainTimer = INTRO_EXPLAIN_DURATION;
         showIntroBanner({
           stepLabel: '小貼士',
           name: '⚡ COMBO TIME',
@@ -2450,6 +2618,21 @@
         el.btnTurbo.setAttribute('aria-disabled', showOrb ? 'false' : 'true');
         if (el.turboLabel) el.turboLabel.textContent = '⚡';
         if (el.turboSub) el.turboSub.textContent = 'TURBO!';
+      }
+    }
+
+    if (el.btnLunaPush) {
+      const showLunaPush = mode === 'playing' && isTurboActive && lunaPushTimer > 0;
+      if (hudCache.showLunaPush !== showLunaPush) {
+        hudCache.showLunaPush = showLunaPush;
+        el.btnLunaPush.classList.toggle('hidden', !showLunaPush);
+      }
+      if (showLunaPush && el.lunaPushTimer) {
+        const lText = `${lunaPushTimer.toFixed(1)}s 彈走陷阱!`;
+        if (hudCache.lunaPushText !== lText) {
+          hudCache.lunaPushText = lText;
+          el.lunaPushTimer.textContent = lText;
+        }
       }
     }
 
@@ -2859,13 +3042,29 @@
         spawnTimer = diff.interval * (0.9 + Math.random() * 0.28);
       }
 
-      // Guarantee moving Golden Cans appear periodically when Turbo isn't full
+      // Guarantee moving Golden Cans appear periodically when Turbo isn't full (+20% faster!)
       goldenSpawnTimer -= dt;
       const hasGolden = items.some((it) => it.type === 'golden');
       if (goldenSpawnTimer <= 0 && turboCharge < 100 && !hasGolden) {
-        spawnItem('golden', undefined, 0, { speedScale: 0.88 });
-        goldenCooldown = 4.0;
-        goldenSpawnTimer = 6.5 + Math.random() * 2.0;
+        spawnItem('golden', undefined, 0, { speedScale: 0.90 });
+        goldenCooldown = 3.2;
+        goldenSpawnTimer = 5.2 + Math.random() * 1.6;
+      }
+    }
+
+    // Tick Luna PUSH window countdown
+    if (lunaPushTimer > 0) {
+      lunaPushTimer = Math.max(0, lunaPushTimer - dt);
+      if (
+        !inComboTime ||
+        lunaPushTimer <= 0 ||
+        !lunaPushTargetItem ||
+        !items.includes(lunaPushTargetItem) ||
+        lunaPushTargetItem.pushedAway
+      ) {
+        lunaPushTimer = 0;
+        lunaPushMaxTimer = 0;
+        lunaPushTargetItem = null;
       }
     }
 
@@ -2885,6 +3084,18 @@
 
     for (let i = items.length - 1; i >= 0; i--) {
       const it = items[i];
+
+      // Pushed-away Giant 3× Trap flies dramatically off-screen (no collision!)
+      if (it.pushedAway) {
+        it.x += it.pushVx * dt;
+        it.y += it.pushVy * dt;
+        it.pushRot = (it.pushRot || 0) + (it.pushVx >= 0 ? 10 : -10) * dt;
+        if (it.x < -140 || it.x > viewW + 140 || it.y < -160) {
+          items.splice(i, 1);
+        }
+        continue;
+      }
+
       it.y += it.baseSpeed * fallSpeedMult * dt;
       it.wobblePhase += dt * 3.1;
       const isHazard = isHazardDef(it.def);
@@ -2906,28 +3117,51 @@
 
       let drawX = it.x + Math.sin(it.wobblePhase) * it.wobbleAmp;
 
-      // Luna Combo Time pulls ALL good snacks!
-      if (inComboTime && state.selectedCat === 'luna' && !isHazard && it.y > 10) {
-        const dxPull = catRect.cx - it.x;
-        it.x += dxPull * Math.min(1, dt * 7.2);
-        it.y += (floorY - 24 - it.y) * Math.min(1, dt * 2.2);
-        drawX = it.x;
+      // Luna Combo Time pulls ALL good snacks AND slowly sucks Giant 3× Traps toward her!
+      if (inComboTime && state.selectedCat === 'luna' && it.y > 0) {
+        if (!isHazard) {
+          const dxPull = catRect.cx - it.x;
+          it.x += dxPull * Math.min(1, dt * 7.2);
+          it.y += (floorY - 24 - it.y) * Math.min(1, dt * 2.2);
+          drawX = it.x;
+        } else if (it.isGiant) {
+          const dxTrap = clamp(catRect.cx - it.x, -145, 145);
+          it.x += dxTrap * Math.min(1, dt * 1.45);
+          drawX = it.x + Math.sin(it.wobblePhase) * it.wobbleAmp;
+          if (it.y >= viewH * 0.16 && !it.lunaPushOffered && lunaPushTimer <= 0) {
+            it.lunaPushOffered = true;
+            const seenBefore = Boolean(GameStorage.getState().hasSeenLunaPushPrompt);
+            const dur = seenBefore ? 1.0 : 3.0;
+            if (!seenBefore && GameStorage.markLunaPushPromptSeen) {
+              GameStorage.markLunaPushPromptSeen();
+            }
+            lunaPushTimer = dur;
+            lunaPushMaxTimer = dur;
+            lunaPushTargetItem = it;
+          }
+        }
       }
 
-      // Munchkin passive repels small non-giant hazards outside Combo Time
+      // Munchkin passive RANDOMLY repels small non-giant hazards outside Combo Time
       if (!inComboTime && catStats.repelRadius > 0 && isHazard && !it.isGiant && it.y > 0 && it.y < floorY) {
         const dx = drawX - catRect.cx;
         const dy = it.y - (floorY - 28);
         const dist = Math.hypot(dx, dy);
         if (dist < catStats.repelRadius) {
-          const pushDir = dx >= 0 ? 1 : -1;
-          it.x = clamp(it.x + pushDir * 165 * dt, 22, viewW - 22);
-          drawX = it.x + Math.sin(it.wobblePhase) * it.wobbleAmp;
-          if (!it.repelledOnce) {
-            it.repelledOnce = true;
-            RetroAudio.playTrapBounce();
-            spawnPopup(drawX, it.y - 12, '彈開!', '#D97706', false);
-            spawnShockwave(drawX, it.y, '#FFD93D', 34);
+          if (!it.repelChecked) {
+            it.repelChecked = true;
+            it.repelApproved = Math.random() < (catStats.repelChance || 0.5);
+          }
+          if (it.repelApproved) {
+            const pushDir = dx >= 0 ? 1 : -1;
+            it.x = clamp(it.x + pushDir * 165 * dt, 22, viewW - 22);
+            drawX = it.x + Math.sin(it.wobblePhase) * it.wobbleAmp;
+            if (!it.repelledOnce) {
+              it.repelledOnce = true;
+              RetroAudio.playTrapBounce();
+              spawnPopup(drawX, it.y - 12, '彈開!', '#D97706', false);
+              spawnShockwave(drawX, it.y, '#FFD93D', 34);
+            }
           }
         }
       }
@@ -2979,12 +3213,13 @@
       p.y += p.vy * dt;
     }
 
-    // Update popups
+    // Update popups (float slower in tutorial so text stays easy to read!)
+    const popupRiseSpeed = isIntroRound ? 22 : 48;
     for (let i = popups.length - 1; i >= 0; i--) {
       const pop = popups[i];
       pop.life -= dt;
       if (pop.life <= 0) { popups.splice(i, 1); continue; }
-      pop.y -= 48 * dt;
+      pop.y -= popupRiseSpeed * dt;
     }
 
     // Update flying golden Turbo energy orbs toward right-edge rail
@@ -3219,11 +3454,34 @@
     }
 
     // 4. Falling items
+    const drawCatRect = getCatRect();
     items.forEach((it) => {
-      const dx = Math.round(it.x + Math.sin(it.wobblePhase) * it.wobbleAmp);
+      const dx = Math.round(it.x + (it.pushedAway ? 0 : Math.sin(it.wobblePhase) * it.wobbleAmp));
       const dy = Math.round(it.y);
       const drawX = Math.round(dx - it.size / 2);
       const drawY = Math.round(dy - it.size / 2);
+
+      // Luna Combo Time: pulsing pink suction beam connecting Luna to sucked Giant 3× Traps!
+      if (psychedelic && state.selectedCat === 'luna' && isHazardDef(it.def) && it.isGiant && !it.pushedAway && it.y > 0) {
+        ctx.save();
+        ctx.strokeStyle = Math.sin(animTime * 18) > 0 ? 'rgba(255, 91, 178, 0.72)' : 'rgba(255, 217, 61, 0.72)';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.moveTo(Math.round(drawCatRect.cx), Math.round(drawCatRect.drawY + 12));
+        ctx.lineTo(dx, dy);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (it.pushedAway) {
+        ctx.save();
+        ctx.translate(dx, dy);
+        ctx.rotate(it.pushRot || 0);
+        PixelSprites.draw(ctx, it.def.sprite, -it.size / 2, -it.size / 2, it.scale, false);
+        ctx.restore();
+        return;
+      }
 
       if (it.type === 'golden') {
         // Horizontal motion glow & lightning trail so moving Golden Can stands out!
@@ -3298,13 +3556,22 @@
         ctx.fillText(it.introTag, dx, tagY + tagH / 2 + 0.5);
       }
 
-      // Vertical snack downpour rain streak during Psychedelic Combo Time
-      if (psychedelic && !isHazardDef(it.def)) {
-        ctx.strokeStyle = it.type === 'golden' ? 'rgba(255, 217, 61, 0.85)' : 'rgba(255, 255, 255, 0.72)';
-        ctx.lineWidth = it.type === 'golden' ? 3 : 2;
+      // Fast-snack upward wind-streak cue (faster = higher score!) & Combo rain streaks
+      if (!isHazardDef(it.def) && (psychedelic || (it.speedRatio || 0) >= 0.6)) {
+        const isFast = (it.speedRatio || 0) >= 0.6;
+        ctx.strokeStyle = it.type === 'golden'
+          ? 'rgba(255, 217, 61, 0.90)'
+          : (isFast ? 'rgba(255, 91, 178, 0.78)' : 'rgba(255, 255, 255, 0.72)');
+        ctx.lineWidth = (it.type === 'golden' || isFast) ? 3 : 2;
         ctx.beginPath();
-        ctx.moveTo(dx, drawY - 22);
+        ctx.moveTo(dx, drawY - (isFast ? 28 : 22));
         ctx.lineTo(dx, drawY - 2);
+        if (isFast) {
+          ctx.moveTo(dx - 8, drawY - 18);
+          ctx.lineTo(dx - 8, drawY - 4);
+          ctx.moveTo(dx + 8, drawY - 18);
+          ctx.lineTo(dx + 8, drawY - 4);
+        }
         ctx.stroke();
       }
 
@@ -3636,6 +3903,9 @@
     reverseTimer = 0;
     stunTimer = 0;
     calmSnapTimer = 0;
+    lunaPushTimer = 0;
+    lunaPushMaxTimer = 0;
+    lunaPushTargetItem = null;
     if (calmSnapTimeoutId) {
       clearTimeout(calmSnapTimeoutId);
       calmSnapTimeoutId = null;
@@ -3645,6 +3915,7 @@
     }
     if (el.introTrapCard) el.introTrapCard.classList.add('hidden');
     if (el.btnTurbo) el.btnTurbo.classList.add('hidden');
+    if (el.btnLunaPush) el.btnLunaPush.classList.add('hidden');
     if (el.turboMeterRail) el.turboMeterRail.classList.add('hidden');
     if (el.tamagotchiPad) el.tamagotchiPad.classList.add('hidden');
     if (el.sprintBorder) el.sprintBorder.classList.remove('sprint-active');
@@ -3708,7 +3979,6 @@
         : `+${summary.earnedFish}`;
     }
     if (el.resultFishTotal) el.resultFishTotal.textContent = `總數 ${summary.totalFish}`;
-    if (el.btnGameOverGacha) el.btnGameOverGacha.textContent = `🎰 ${summary.totalFish}🐟`;
 
     if (el.nearmissBox) {
       if (summary.isNewRecord && summary.previousHighScore > 0) {
@@ -3829,7 +4099,6 @@
           updatePreviewCanvases();
           if (mode === 'gameover') {
             if (el.resultFishTotal) el.resultFishTotal.textContent = `總數 ${st.totalFish}`;
-            if (el.btnGameOverGacha) el.btnGameOverGacha.textContent = `🎰 ${st.totalFish}🐟`;
             renderResultCat(lastRoundSummary.isNewRecord || lastRoundSummary.score >= 151);
           }
         }
@@ -3862,10 +4131,15 @@
           isIntroRound,
           introStep,
           introExplainTimer,
+          introExplainDuration: INTRO_EXPLAIN_DURATION,
           introDone,
+          goldenSpawnTimer,
+          lunaPushTimer,
+          lunaPushMaxTimer,
+          hasSeenLunaPushPrompt: Boolean(st.hasSeenLunaPushPrompt),
           currentSeason,
           inComboTime: turboActiveTimer > 0,
-          giantTrapCount: items.filter((it) => it.isGiant).length,
+          giantTrapCount: items.filter((it) => it.isGiant && !it.pushedAway).length,
           turboOrbsCount: turboOrbs.length,
           bgmSetCalls,
           hudStatusWrites,
@@ -3897,14 +4171,22 @@
           shieldCooldown,
           activeSkills,
           difficulty: getDifficultyParams(),
+          popups: popups.map((p) => ({ text: p.text, life: p.life, maxLife: p.maxLife })),
           itemsCount: items.length,
           items: items.map((it) => ({
             type: it.type,
             x: it.x,
             y: it.y,
             vx: it.vx || 0,
+            baseSpeed: it.baseSpeed,
+            speedRatio: it.speedRatio || 0,
+            speedScoreMult: it.speedScoreMult || 1,
             scale: it.scale,
             isGiant: Boolean(it.isGiant),
+            pushedAway: Boolean(it.pushedAway),
+            lunaPushOffered: Boolean(it.lunaPushOffered),
+            repelChecked: Boolean(it.repelChecked),
+            repelApproved: Boolean(it.repelApproved),
             repelledOnce: Boolean(it.repelledOnce)
           })),
           bgmMode: RetroAudio.getBgmMode(),
@@ -3915,6 +4197,9 @@
       getDifficultyParams: () => getDifficultyParams(),
       pickHazardType: () => pickHazardType(),
       resetPerfCounters: () => { bgmSetCalls = 0; hudStatusWrites = 0; },
+      openCatShop: () => openCatShop(),
+      closeCatShop: () => closeCatShop(),
+      triggerLunaPush: () => triggerLunaPush(),
       selectCat: (id) => {
         const ok = GameStorage.setSelectedCat(id);
         if (ok) {

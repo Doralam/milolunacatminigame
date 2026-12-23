@@ -794,11 +794,11 @@
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '900 22px "Press Start 2P", monospace';
+    ctx.font = '900 32px "Noto Sans TC", sans-serif';
     ctx.fillStyle = '#1A1A1A';
-    ctx.fillText("LUNA & MILO'S SNACK CATCH", W / 2 + 2, 66);
+    ctx.fillText('罐罐大作戰', W / 2 + 2, 66);
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillText("LUNA & MILO'S SNACK CATCH", W / 2, 64);
+    ctx.fillText('罐罐大作戰', W / 2, 64);
 
     // Stage Clear + Player + Date
     const now = new Date();
@@ -1153,12 +1153,12 @@
         if (!currentJpgDataUrl) return;
         try {
           const blob = dataUrlToBlob(currentJpgDataUrl);
-          const file = new File([blob], `luna-milo-score-${currentJpgScore}.jpg`, { type: 'image/jpeg' });
+          const file = new File([blob], `can-catch-score-${currentJpgScore}.jpg`, { type: 'image/jpeg' });
           if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
             await navigator.share({
               files: [file],
-              title: "Luna & Milo's Snack Catch",
-              text: `我喺《Luna & Milo's Snack Catch》攞咗 ${currentJpgScore} 分！`
+              title: '罐罐大作戰',
+              text: `我喺《罐罐大作戰》攞咗 ${currentJpgScore} 分！`
             });
             return;
           }

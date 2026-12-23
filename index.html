@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#9EA6FF" />
-  <title>Luna &amp; Milo's Snack Catch | 復古 Y2K 像素手機遊戲</title>
+  <title>罐罐大作戰 | 復古 Y2K 像素手機遊戲</title>
   <meta name="description" content="45 秒復古 Y2K 像素貓貓接零食手機小遊戲！追移動金罐頭充 Turbo，避開洋蔥、毛球同反向朱古力！" />
-  <meta property="og:title" content="Luna &amp; Milo's Snack Catch" />
+  <meta property="og:title" content="罐罐大作戰" />
   <meta property="og:description" content="45 秒復古 Y2K 像素貓貓接零食手機挑戰！" />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 10' shape-rendering='crispEdges'%3E%3Cpath fill='%231A1A1A' d='M2 0h3v1h1V0h3v1h1v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V2h1V1h1z'/%3E%3Cpath fill='%23FF5BB2' d='M2 1h2v1h1v1h1V2h1V1h2v1h1v3H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V2h1z'/%3E%3Crect fill='%23FFAED7' x='2' y='2' width='1' height='2'/%3E%3C/svg%3E" />
@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 
   <script>
     // =====================================================================
@@ -26,9 +26,9 @@
 </head>
 <body>
   <!-- Mobile-first full-height game shell -->
-  <main id="app-shell" role="application" aria-label="Luna and Milo's Snack Catch">
-    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=9" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
-    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=9" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+  <main id="app-shell" role="application" aria-label="罐罐大作戰">
+    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=10" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=10" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
 
     <!-- Persistent Top-Right Help & Sound Toggle Buttons -->
     <div class="top-right-controls">
@@ -40,7 +40,7 @@
     <button id="audio-tap-hint" class="audio-tap-hint hidden" type="button" aria-label="點擊開啟音樂">🔊 撳一下</button>
 
     <!-- =================================================================
-         SCREEN 1: CLEAN UNIFIED HUB / START SCREEN
+         SCREEN 1: CLEAN UNIFIED HUB / START SCREEN (v10 罐罐大作戰)
          ================================================================= -->
     <section id="start-screen" class="screen-layer hidden" aria-label="開始畫面">
       <div class="start-bg-clouds" aria-hidden="true">
@@ -68,8 +68,8 @@
 
         <!-- Clean Title -->
         <div class="game-title-wrap">
-          <h1 class="game-title">Luna &amp; Milo's<br />Snack Catch</h1>
-          <span class="version-badge">v9</span>
+          <h1 class="game-title">罐罐大作戰</h1>
+          <span class="version-badge">v10</span>
         </div>
 
         <!-- Compact Daily Mood Pill -->
@@ -78,63 +78,52 @@
           <span id="mood-text">今日 Milo 瘋狂愛上雞肉乾 ×1.5</span>
         </div>
 
-        <!-- v8 5-Cat Featured Card & Roster Strip -->
-        <div class="cat-roster-panel" aria-label="選擇貓貓">
-          <div id="cat-featured-card" class="cat-featured-card">
-            <span id="featured-mood-badge" class="cat-mood-badge hidden">UP!</span>
-            <div class="featured-cat-left">
-              <canvas id="preview-active-cat" width="92" height="86"></canvas>
-            </div>
-            <div class="featured-cat-right">
-              <div class="featured-name-row">
-                <span id="featured-cat-name" class="font-pixel featured-cat-name">Milo</span>
-                <span id="featured-cat-breed" class="featured-cat-breed">橘貓</span>
-              </div>
-              <div id="featured-cat-passive" class="featured-cat-passive">愈食愈肥（尾段移速 -15%）・Combo +0.5×</div>
-              <div class="featured-bottom-row">
-                <span id="featured-cat-turbo" class="cat-turbo-tag milo">⚡ 閃電暴走</span>
-                <button id="btn-buy-cat" class="pixel-btn pixel-btn-gold buy-cat-btn hidden" type="button" aria-label="購買貓咪">🐟 45</button>
-                <span id="featured-cat-status" class="featured-cat-status">✓</span>
-              </div>
-            </div>
+        <!-- Hero Active Cat Showcase Card (2.5× enlarged cat + top-left 更換外觀!) -->
+        <div class="cat-hero-card" aria-label="使用中貓咪">
+          <div class="hero-cat-stage">
+            <button id="btn-open-wardrobe" class="pixel-btn pixel-btn-white hero-wardrobe-btn" type="button" aria-label="更換外觀">
+              <canvas data-sprite-icon="icon_wardrobe" data-sprite-scale="1"></canvas>
+              <span>更換外觀</span>
+              <span id="start-collection-count" class="hero-wardrobe-count">0/20</span>
+            </button>
+            <span id="featured-mood-badge" class="cat-mood-badge hero-mood-badge hidden">UP!</span>
+            <canvas id="preview-active-cat" width="224" height="218"></canvas>
           </div>
-          <div id="cat-roster-strip" class="cat-roster-strip" role="radiogroup" aria-label="五隻貓咪名冊"></div>
-        </div>
-
-        <!-- v8 Wardrobe & Blind-Box Gacha Bar (Unified colors + icon-first) -->
-        <div class="wardrobe-gacha-bar" aria-label="衣櫃與扭蛋">
-          <div id="start-equipped-summary" class="equipped-summary-strip">👒 無 ｜ 👕 無</div>
-          <div id="start-skill-summary" class="equipped-skill-strip hidden"></div>
-          <div class="wg-btn-row">
-            <button id="btn-open-wardrobe" class="pixel-btn pixel-btn-white wg-btn" type="button" aria-label="打開衣櫃">
-              👗 <span id="start-collection-count">0/20</span>
-            </button>
-            <button id="btn-open-gacha" class="pixel-btn pixel-btn-gold wg-btn" type="button" aria-label="扭蛋盲盒">
-              🎰 23🐟
-            </button>
+          <div class="hero-cat-info">
+            <div class="featured-name-row hero-name-row">
+              <span id="featured-cat-name" class="font-pixel featured-cat-name">Milo</span>
+              <span id="featured-cat-breed" class="featured-cat-breed">橘貓</span>
+            </div>
+            <div id="featured-cat-passive" class="featured-cat-passive">愈食愈肥（尾段移速 -15%）・Combo +0.5×</div>
+            <div class="hero-tag-row">
+              <span id="featured-cat-turbo" class="cat-turbo-tag milo">⚡ 閃電暴走</span>
+              <span id="start-skill-summary" class="equipped-skill-strip hidden"></span>
+            </div>
           </div>
         </div>
 
-        <!-- Compact Icon-Only Catch / Dodge Bar -->
-        <div class="mini-legend" aria-label="接住與避開圖示">
-          <div class="legend-group">
-            <span class="legend-badge catch">✓</span>
-            <canvas data-sprite-icon="item_chicken" data-sprite-scale="1" title="雞肉乾 +10"></canvas>
-            <canvas data-sprite-icon="item_salmon" data-sprite-scale="1" title="三文魚 +20"></canvas>
-            <canvas data-sprite-icon="item_golden" data-sprite-scale="1" title="金罐頭 +100 ⚡充Turbo"></canvas>
-          </div>
-          <div class="legend-divider"></div>
-          <div class="legend-group">
-            <span class="legend-badge dodge">✕</span>
-            <canvas data-sprite-icon="item_onion" data-sprite-scale="1" title="洋蔥 暈眩"></canvas>
-            <canvas data-sprite-icon="item_hairball" data-sprite-scale="1" title="毛球 減速"></canvas>
-            <canvas data-sprite-icon="item_chocolate" data-sprite-scale="1" title="朱古力 反向"></canvas>
-          </div>
+        <!-- Clean 2-Column Home Feature Row: 收買貓咪 + 扭蛋機 -->
+        <div class="home-feature-row" aria-label="貓咪商店與扭蛋機">
+          <button id="btn-open-cat-shop" class="pixel-btn pixel-btn-white home-feature-card" type="button" aria-label="收買貓咪">
+            <div class="home-feature-top">
+              <canvas id="home-shop-cat-icon" width="36" height="36"></canvas>
+              <span class="home-feature-title">收買貓咪</span>
+            </div>
+            <span id="start-owned-cats-text" class="home-feature-sub">已收買 1/5：Milo</span>
+          </button>
+
+          <button id="btn-open-gacha" class="pixel-btn pixel-btn-gold home-feature-card" type="button" aria-label="扭蛋機扭外觀">
+            <div class="home-feature-top">
+              <canvas data-sprite-icon="icon_gacha" data-sprite-scale="2"></canvas>
+              <span class="home-feature-title">扭蛋機</span>
+            </div>
+            <span id="home-gacha-cost" class="home-feature-sub">扭外觀 23🐟</span>
+          </button>
         </div>
 
         <!-- Primary Mobile CTA -->
         <button id="btn-start" class="pixel-btn pixel-btn-pink" type="button">
-          ▶ PLAY
+          ▶ 開始遊戲
         </button>
       </div>
     </section>
@@ -150,8 +139,8 @@
       <!-- First-Entry Instant-Play Overlay (live Milo & seasonal canvas behind) -->
       <div id="intro-start-overlay" class="intro-start-overlay hidden">
         <div class="intro-logo-box">
-          <h1 class="game-title intro-title">Luna &amp; Milo's<br />Snack Catch</h1>
-          <span class="version-badge intro-ver">v9</span>
+          <h1 class="game-title intro-title">罐罐大作戰</h1>
+          <span class="version-badge intro-ver">v10</span>
         </div>
         <button id="btn-intro-start" class="pixel-btn pixel-btn-pink intro-start-btn" type="button" aria-label="開始遊戲">
           <span class="intro-play-tri" aria-hidden="true">▶</span>
@@ -221,6 +210,12 @@
         </div>
       </button>
 
+      <!-- Center-Screen Luna Giant-Trap PUSH Button (3s first time, 1s forever after) -->
+      <button id="btn-luna-push" class="luna-push-btn hidden" type="button" aria-label="彈走大陷阱">
+        <span class="luna-push-title font-pixel">PUSH</span>
+        <span id="luna-push-timer" class="luna-push-sub">3.0s 彈走陷阱!</span>
+      </button>
+
       <!-- Retro Tamagotchi Bottom Left/Right Control Deck -->
       <div id="tamagotchi-pad" class="tamagotchi-pad hidden" aria-label="他媽哥池左右操作掣">
         <button id="btn-move-left" class="tama-btn" type="button" aria-label="向左移動">
@@ -228,7 +223,7 @@
         </button>
         <div class="tama-center-pill" aria-hidden="true">
           <span class="tama-dot"></span>
-          <span class="tama-brand font-pixel">M&amp;L</span>
+          <span class="tama-brand font-pixel">罐罐</span>
           <span class="tama-sub">撳掣 / 拖曳</span>
           <span class="tama-dot"></span>
         </div>
@@ -244,7 +239,7 @@
     <div id="welcome-modal" class="hidden" role="dialog" aria-modal="true" aria-label="輸入玩家名">
       <div class="welcome-dialog">
         <div class="welcome-titlebar">
-          <span class="gameover-titlebar-text">WELCOME! v9</span>
+          <span class="gameover-titlebar-text">WELCOME! v10</span>
           <button id="btn-close-welcome" class="pixel-btn pixel-btn-white icon-sq-btn hidden" type="button" aria-label="關閉">✕</button>
         </div>
 
@@ -253,7 +248,7 @@
 
           <div class="welcome-cats-row">
             <canvas id="welcome-luna" width="48" height="48"></canvas>
-            <h2 class="welcome-title">零食大作戰</h2>
+            <h2 class="welcome-title">罐罐大作戰</h2>
             <canvas id="welcome-milo" width="48" height="48"></canvas>
           </div>
 
@@ -289,7 +284,8 @@
 
           <div class="welcome-action-row">
             <button id="btn-welcome-gacha" class="pixel-btn pixel-btn-gold hidden" type="button" aria-label="前往扭蛋">
-              🎰 23🐟
+              <canvas data-sprite-icon="icon_gacha" data-sprite-scale="1"></canvas>
+              <span id="welcome-gacha-text">扭蛋 23🐟</span>
             </button>
             <button id="btn-welcome-submit" class="pixel-btn pixel-btn-pink" type="submit">
               ▶ 確認
@@ -300,16 +296,12 @@
     </div>
 
     <!-- =================================================================
-         SCREEN 3: GAME OVER MODAL (Unified Colors + Icon-First)
+         SCREEN 3: GAME OVER / STAGE CLEAR MODAL (Clean 2x2 Big-Icon Layout)
          ================================================================= -->
     <div id="gameover-modal" class="hidden" role="dialog" aria-modal="true" aria-label="遊戲結算">
       <div class="gameover-dialog">
         <div class="gameover-titlebar">
           <span class="gameover-titlebar-text">STAGE CLEAR!</span>
-          <div class="titlebar-icon-group">
-            <button id="btn-back-menu" class="pixel-btn pixel-btn-white icon-sq-btn" type="button" aria-label="返回主頁" title="主頁">🏠</button>
-            <button id="btn-gameover-wardrobe" class="pixel-btn pixel-btn-white icon-sq-btn" type="button" aria-label="衣櫃" title="衣櫃">👗</button>
-          </div>
         </div>
 
         <div class="gameover-body">
@@ -349,24 +341,65 @@
           </div>
 
           <div class="gameover-actions">
-            <div class="gameover-icon-row">
-              <button id="btn-save-jpg" class="pixel-btn pixel-btn-white" type="button" aria-label="儲存戰績圖片">
-                📸 JPG
+            <div class="gameover-row-2col">
+              <button id="btn-back-menu" class="pixel-btn pixel-btn-white go-big-icon-btn" type="button" aria-label="返回首頁">
+                <svg class="go-btn-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 10.5L12 3l9 7.5" />
+                  <path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-5.5h3V21H18a1 1 0 0 0 1-1V9.5" />
+                </svg>
+                <span class="go-btn-label">首頁</span>
               </button>
-              <button id="btn-share" class="pixel-btn pixel-btn-white" type="button" aria-label="複製挑機文">
-                📤 分享
+              <button id="btn-replay" class="pixel-btn pixel-btn-pink go-big-icon-btn" type="button" aria-label="玩多場">
+                <svg class="go-btn-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 12a8 8 0 1 1-2.34-5.66L20 8.5" />
+                  <polyline points="20 3.5 20 8.5 15 8.5" />
+                </svg>
+                <span class="go-btn-label">玩多場</span>
               </button>
-              <button id="btn-gameover-gacha" class="pixel-btn pixel-btn-gold" type="button" aria-label="扭蛋盲盒">
-                🎰 23🐟
+            </div>
+            <div class="gameover-row-2col">
+              <button id="btn-save-jpg" class="pixel-btn pixel-btn-white go-big-icon-btn" type="button" aria-label="儲存戰績圖片">
+                <svg class="go-btn-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <circle cx="9" cy="10" r="1.8" />
+                  <path d="M21 16l-5-5-6 6-2-2-5 4" />
+                </svg>
+                <span class="go-btn-label">存圖 JPG</span>
+              </button>
+              <button id="btn-share" class="pixel-btn pixel-btn-white go-big-icon-btn" type="button" aria-label="複製挑機文">
+                <svg class="go-btn-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="18" cy="5" r="3" />
+                  <circle cx="6" cy="12" r="3" />
+                  <circle cx="18" cy="19" r="3" />
+                  <line x1="8.6" y1="13.5" x2="15.4" y2="17.5" />
+                  <line x1="15.4" y1="6.5" x2="8.6" y2="10.5" />
+                </svg>
+                <span class="go-btn-label">分享</span>
               </button>
             </div>
             <a id="btn-kofi" class="pixel-btn pixel-btn-gold" href="https://ko-fi.com/wishyouallthebest" target="_blank" rel="noopener noreferrer">
               ☕ 請主子食肉泥 🐟
             </a>
-            <button id="btn-replay" class="pixel-btn pixel-btn-pink" type="button">
-              ▶ REPLAY
-            </button>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================
+         MODAL: CAT SHOP (收買貓咪 — All 5 Cats, Clear Ownership, Luna 180🐟)
+         ================================================================= -->
+    <div id="cat-shop-modal" class="cosmetic-modal hidden" role="dialog" aria-modal="true" aria-label="收買貓咪">
+      <div class="cosmetic-dialog">
+        <div class="gameover-titlebar">
+          <span class="gameover-titlebar-text">🐱 收買貓咪 <span id="cat-shop-owned-count">1/5</span></span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="modal-fish-pill">🐟 <span id="cat-shop-fish-count">0</span></span>
+            <button id="btn-close-cat-shop" class="pixel-btn pixel-btn-white icon-sq-btn" type="button" aria-label="關閉">✕</button>
+          </div>
+        </div>
+        <div class="cat-shop-body">
+          <div id="cat-shop-owned-strip" class="cat-shop-owned-strip">✓ 已收買：Milo</div>
+          <div id="cat-shop-list" class="cat-shop-list"></div>
         </div>
       </div>
     </div>
@@ -374,10 +407,13 @@
     <!-- =================================================================
          MODAL: WARDROBE STUDIO (20 Items + Live Showcase + LV.3 Max)
          ================================================================= -->
-    <div id="wardrobe-modal" class="cosmetic-modal hidden" role="dialog" aria-modal="true" aria-label="衣櫃">
+    <div id="wardrobe-modal" class="cosmetic-modal hidden" role="dialog" aria-modal="true" aria-label="更換外觀">
       <div class="cosmetic-dialog">
         <div class="gameover-titlebar">
-          <span class="gameover-titlebar-text">👗 <span id="wardrobe-collection-count">0/20</span></span>
+          <span class="gameover-titlebar-text titlebar-with-sprite">
+            <canvas data-sprite-icon="icon_wardrobe" data-sprite-scale="1"></canvas>
+            <span>更換外觀 <span id="wardrobe-collection-count">0/20</span></span>
+          </span>
           <div style="display:flex;align-items:center;gap:6px;">
             <span class="modal-fish-pill">🐟 <span id="wardrobe-fish-count">0</span></span>
             <button id="btn-close-wardrobe" class="pixel-btn pixel-btn-white icon-sq-btn" type="button" aria-label="關閉">✕</button>
@@ -481,7 +517,10 @@
               <button id="btn-gacha-again-multi" class="pixel-btn pixel-btn-gold" type="button">✨ ×5 (98🐟)</button>
             </div>
             <div class="gacha-btn-row">
-              <button id="btn-gacha-open-wardrobe" class="pixel-btn pixel-btn-white" type="button">👗 衣櫃</button>
+              <button id="btn-gacha-open-wardrobe" class="pixel-btn pixel-btn-white btn-with-sprite" type="button">
+                <canvas data-sprite-icon="icon_wardrobe" data-sprite-scale="1"></canvas>
+                <span>更換外觀</span>
+              </button>
               <button id="btn-gacha-return" class="pixel-btn pixel-btn-white" type="button">✕</button>
             </div>
           </div>
@@ -499,10 +538,10 @@
           <button id="btn-close-jpg" class="pixel-btn pixel-btn-white icon-sq-btn" type="button" aria-label="關閉">✕</button>
         </div>
         <div class="jpg-body">
-          <img id="jpg-preview-img" class="jpg-preview-img" alt="Luna & Milo 戰績圖片" />
+          <img id="jpg-preview-img" class="jpg-preview-img" alt="罐罐大作戰 戰績圖片" />
           <div class="jpg-tip">📱 長按圖片亦可直接儲存分享！</div>
           <div class="gameover-action-row">
-            <a id="btn-download-jpg" class="pixel-btn pixel-btn-pink" href="#" download="luna-milo-score.jpg">⬇ JPG</a>
+            <a id="btn-download-jpg" class="pixel-btn pixel-btn-pink" href="#" download="can-catch-score.jpg">⬇ JPG</a>
             <button id="btn-native-share-jpg" class="pixel-btn pixel-btn-white" type="button">📤 分享</button>
           </div>
         </div>
@@ -512,11 +551,11 @@
     <div id="pixel-toast" class="hidden" role="status" aria-live="polite">已複製！</div>
   </main>
 
-  <script src="js/sprites.js?v=9"></script>
-  <script src="js/audio.js?v=9"></script>
-  <script src="js/storage.js?v=9"></script>
-  <script src="js/qrcode.js?v=9"></script>
-  <script src="js/cosmetics_ui.js?v=9"></script>
-  <script src="js/game.js?v=9"></script>
+  <script src="js/sprites.js?v=10"></script>
+  <script src="js/audio.js?v=10"></script>
+  <script src="js/storage.js?v=10"></script>
+  <script src="js/qrcode.js?v=10"></script>
+  <script src="js/cosmetics_ui.js?v=10"></script>
+  <script src="js/game.js?v=10"></script>
 </body>
 </html>

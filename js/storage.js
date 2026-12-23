@@ -28,7 +28,7 @@
     'LV.3 MAX 傳說覺醒：彩虹結界＋星芒羽翼'
   ];
 
-  // 5 Unlockable Cats (Milo is default starter)
+  // 5 Unlockable Cats (ascending price; Milo starter, Luna most expensive!)
   const CATS = [
     {
       id: 'milo',
@@ -41,22 +41,12 @@
       turboShort: '⚡ 閃電暴走'
     },
     {
-      id: 'luna',
-      name: 'Luna',
-      breed: '灰白虎斑美短',
-      color: '#FF5BB2',
-      cost: 45,
-      passive: '爆發高移速，跑耐會氣喘・吸力 +25%',
-      turboName: '黑洞大吸力！',
-      turboShort: '⚡ 黑洞吸力'
-    },
-    {
       id: 'shadow',
       name: 'Kuro',
       breed: '幸運黑貓',
       color: '#334155',
       cost: 75,
-      passive: '22% 暗影閃避陷阱・金罐頭 UP',
+      passive: '食 2 個金罐頭即觸發 COMBO・22% 閃避陷阱',
       turboName: '暗影無敵分身！',
       turboShort: '⚡ 暗影無敵'
     },
@@ -66,7 +56,7 @@
       breed: '短腿曼基貓',
       color: '#D97706',
       cost: 90,
-      passive: '腳短 -25% 移速・自帶彈開附近陷阱！',
+      passive: '腳短 -25% 移速・隨機彈開小陷阱',
       turboName: '彈力滾滾球！',
       turboShort: '⚡ 彈力滾球'
     },
@@ -79,6 +69,16 @@
       passive: '接食範圍 +35%・厚毛陷阱減傷 40%',
       turboName: '貓王咆哮清場！',
       turboShort: '⚡ 貓王咆哮'
+    },
+    {
+      id: 'luna',
+      name: 'Luna',
+      breed: '灰白虎斑美短',
+      color: '#FF5BB2',
+      cost: 180,
+      passive: '爆發高移速・黑洞吸力（PUSH 彈大陷阱，中招 +25% 懲罰）',
+      turboName: '黑洞大吸力！',
+      turboShort: '⚡ 黑洞吸力'
     }
   ];
 
@@ -164,6 +164,7 @@
       gachaPitySSR: 0,
       totalPulls: 0,
       hasCompletedIntroRound: false,
+      hasSeenLunaPushPrompt: false,
       muted: false,
       badges: {
         chickenStreak10: { progress: 0, target: 10, unlocked: false },
@@ -277,6 +278,7 @@
       gachaPitySSR: Math.max(0, Math.floor(Number(raw.gachaPitySSR) || 0)),
       totalPulls: Math.max(0, Math.floor(Number(raw.totalPulls) || 0)),
       hasCompletedIntroRound: Boolean(raw.hasCompletedIntroRound),
+      hasSeenLunaPushPrompt: Boolean(raw.hasSeenLunaPushPrompt),
       muted: Boolean(raw.muted),
       badges
     };
@@ -698,6 +700,13 @@
     return true;
   }
 
+  function markLunaPushPromptSeen() {
+    const state = load();
+    state.hasSeenLunaPushPrompt = true;
+    save(state);
+    return true;
+  }
+
   function setMuted(muted) {
     const state = load();
     state.muted = Boolean(muted);
@@ -744,6 +753,7 @@
     setPlayerName,
     setSelectedCat,
     markIntroRoundCompleted,
+    markLunaPushPromptSeen,
     setMuted
   };
 })(typeof window !== 'undefined' ? window : globalThis);

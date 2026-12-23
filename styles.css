@@ -966,16 +966,16 @@ canvas {
   font-size: 14px;
   font-weight: 900;
   white-space: nowrap;
-  animation: bannerPop 1.2s ease forwards;
+  animation: bannerPop 2.45s ease forwards;
 }
 
 .flash-banner.pink { background: var(--y2k-pink); color: #FFFFFF; text-shadow: 2px 2px 0 var(--y2k-ink); }
 
 @keyframes bannerPop {
   0% { opacity: 0; transform: translate(-50%, -50%) scale(0.45); }
-  18% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
-  30% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  78% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  12% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+  18% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  85% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   100% { opacity: 0; transform: translate(-50%, -62%) scale(0.95); }
 }
 
@@ -2182,10 +2182,10 @@ canvas {
 }
 
 .intro-trap-effect {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 900;
   color: #1A1A1A;
-  line-height: 1.3;
+  line-height: 1.35;
   white-space: normal;
 }
 
@@ -2340,21 +2340,426 @@ canvas {
   font-size: 14.5px;
 }
 
+/* =================================================================
+   v10 罐罐大作戰 — 2.5× Hero Cat, Cat Shop Modal, Luna PUSH, Stage Clear 2×2
+   ================================================================= */
+.cat-hero-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 12px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 3.5px solid var(--y2k-ink);
+  box-shadow: 4px 4px 0 var(--y2k-ink);
+  flex: 1;
+  min-height: 0;
+  justify-content: center;
+}
+
+.hero-cat-stage {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #DDE2FF 0%, #FFF1B5 68%, #DCFCE7 100%);
+  border: 2.5px solid var(--y2k-ink);
+  box-shadow: inset 0 -4px 0 rgba(152, 193, 165, 0.55);
+  padding: 8px 6px 4px;
+  min-height: 208px;
+}
+
+#preview-active-cat {
+  width: 200px;
+  height: 194px;
+  display: block;
+}
+
+.hero-wardrobe-btn {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 4;
+  padding: 4px 7px;
+  gap: 4px;
+  font-size: 10.5px;
+  line-height: 1;
+  border-width: 2.5px;
+  box-shadow: 2.5px 2.5px 0 var(--y2k-ink);
+  min-height: 30px;
+}
+
+.hero-wardrobe-btn canvas,
+.titlebar-with-sprite canvas,
+.btn-with-sprite canvas,
+#btn-welcome-gacha canvas {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.hero-wardrobe-count {
+  background: var(--y2k-butter);
+  border: 1.5px solid var(--y2k-ink);
+  padding: 1px 4px;
+  font-size: 9px;
+  font-weight: 900;
+  color: var(--y2k-ink);
+}
+
+.hero-mood-badge {
+  top: 8px;
+  right: 8px;
+  left: auto;
+  z-index: 4;
+  font-size: 10px;
+  padding: 2px 6px;
+}
+
+.hero-cat-info {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+}
+
+.hero-name-row {
+  justify-content: center;
+  gap: 8px;
+}
+
+.hero-name-row .featured-cat-name {
+  font-size: clamp(24px, 7vw, 30px);
+  line-height: 1.1;
+  color: var(--y2k-ink);
+}
+
+.hero-name-row .featured-cat-breed {
+  font-size: 16px;
+  padding: 3px 10px;
+  border-width: 2px;
+  background: #FFF9D6;
+  color: var(--y2k-ink);
+}
+
+/* Skill description font size intentionally kept unchanged (10.5px / 9.5px) */
+.cat-hero-card .featured-cat-passive {
+  width: 100%;
+  font-size: 10.5px;
+  padding: 4px 8px;
+}
+
+.hero-tag-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.hero-tag-row .cat-turbo-tag {
+  width: auto;
+  font-size: 9.5px;
+  padding: 3px 8px;
+}
+
+.home-feature-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+}
+
+.home-feature-card {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 6px;
+  min-height: 68px;
+  width: 100%;
+  text-align: center;
+}
+
+.home-feature-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.home-feature-top canvas {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.home-feature-title {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--y2k-ink);
+  white-space: nowrap;
+}
+
+.home-feature-sub {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #44403C;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1.5px solid var(--y2k-ink);
+  padding: 1px 6px;
+}
+
+/* Cat Shop Modal (收買貓咪) */
+#cat-shop-modal { z-index: 54; }
+
+.cat-shop-body {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cat-shop-owned-strip {
+  background: #ECFCCB;
+  border: 2.5px solid var(--y2k-ink);
+  box-shadow: 2px 2px 0 var(--y2k-ink);
+  padding: 6px 8px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #14532D;
+  text-align: center;
+}
+
+.cat-shop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cat-shop-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  background: #FFFFFF;
+  border: 2.5px solid var(--y2k-ink);
+  box-shadow: 3px 3px 0 var(--y2k-ink);
+}
+
+.cat-shop-row.equipped {
+  background: #FFF9D6;
+  border-color: var(--y2k-pink);
+  box-shadow: 3px 3px 0 var(--y2k-ink);
+}
+
+.cat-shop-row.owned {
+  background: #F0FDF4;
+}
+
+.cat-shop-row.locked {
+  background: #F3F4F6;
+}
+
+.cat-shop-row.locked canvas {
+  filter: grayscale(0.75) opacity(0.78);
+}
+
+.cat-shop-avatar {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #DDE2FF 0%, #FFF1B5 100%);
+  border: 2px solid var(--y2k-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cat-shop-avatar canvas {
+  width: 46px;
+  height: 46px;
+}
+
+.cat-shop-row-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cat-shop-row-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.cat-shop-row-name {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--y2k-ink);
+}
+
+.cat-shop-row-breed {
+  font-size: 9.5px;
+  font-weight: 900;
+  background: #FFFDF0;
+  border: 1.5px solid var(--y2k-ink);
+  padding: 0 5px;
+  color: #374151;
+}
+
+.cat-shop-row-passive {
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #334155;
+}
+
+.cat-shop-row-action {
+  flex-shrink: 0;
+  min-width: 78px;
+  min-height: 36px;
+  padding: 4px 6px;
+  font-size: 10.5px;
+  box-shadow: 2px 2px 0 var(--y2k-ink);
+  border-width: 2.5px;
+  white-space: nowrap;
+}
+
+.cat-shop-row-action:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Luna Centered Giant-Trap PUSH Button */
+.luna-push-btn {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 36;
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FFE875 0%, #FF5BB2 62%, #E11D48 100%);
+  border: 5px solid var(--y2k-ink);
+  box-shadow: 0 6px 0 var(--y2k-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  touch-action: manipulation;
+  color: #FFFFFF;
+  text-shadow: 2px 2px 0 var(--y2k-ink);
+  animation: lunaPushPulse 0.36s steps(2) infinite;
+}
+
+.luna-push-btn:active {
+  animation: none;
+  transform: translate(-50%, -46%) scale(0.94);
+  box-shadow: 0 2px 0 var(--y2k-ink);
+}
+
+.luna-push-title {
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.luna-push-sub {
+  background: #1A1A1A;
+  color: #FFD93D;
+  padding: 2px 6px;
+  font-size: 9.5px;
+  font-weight: 900;
+  border-radius: 4px;
+  text-shadow: none;
+  white-space: nowrap;
+}
+
+@keyframes lunaPushPulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.09); border-color: #FFD93D; }
+}
+
+/* Stage Clear 2×2 Big-Icon Layout (Icon >= 2× Label Text!) */
+.gameover-row-2col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+}
+
+.go-big-icon-btn {
+  width: 100%;
+  min-height: 62px;
+  padding: 7px 6px;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.go-btn-icon {
+  width: 26px;
+  height: 26px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.go-btn-label {
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.titlebar-with-sprite,
+.btn-with-sprite {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cat-hero-card .equipped-skill-strip {
+  width: auto;
+  max-width: 100%;
+}
+
 @media (max-height: 700px) {
   #start-screen { padding: 6px 10px 8px; }
   .start-content { gap: 5px; }
-  .game-title { font-size: 16px; }
-  .featured-cat-left { width: 76px; height: 70px; }
-  .roster-card { min-height: 58px; padding: 3px 1px; }
-  .roster-card canvas { width: 32px; height: 30px; }
+  .game-title { font-size: 18px; }
+  .cat-hero-card { padding: 6px 8px 8px; gap: 5px; }
+  .hero-cat-stage { min-height: 168px; padding: 4px 4px 2px; }
+  #preview-active-cat { width: 162px; height: 158px; }
+  .hero-name-row .featured-cat-name { font-size: 22px; }
+  .hero-name-row .featured-cat-breed { font-size: 14px; }
+  .home-feature-card { min-height: 58px; padding: 5px 4px; }
+  .home-feature-top canvas { width: 26px; height: 26px; }
   .intro-start-btn { width: 134px; height: 134px; }
   .turbo-meter-rail { height: 174px; }
   .turbo-btn { width: 84px; height: 84px; }
+  .luna-push-btn { width: 102px; height: 102px; }
   .tamagotchi-pad { height: 78px; padding: 6px 16px 8px; }
   .tama-btn { width: 56px; height: 56px; }
   .tama-arrow { font-size: 22px; }
   #btn-start { min-height: 46px; font-size: 16px; }
   .gameover-body { padding: 8px 10px 10px; gap: 5px; }
-  #btn-replay { min-height: 44px; font-size: 15px; }
+  .go-big-icon-btn { min-height: 54px; padding: 5px 4px; }
   .wardrobe-grid-scroll { max-height: 138px; }
 }
