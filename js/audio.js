@@ -1,31 +1,35 @@
 /* ==========================================================================
-   Luna & Milo's Snack Catch — Pure Web Audio API 8-bit Music & SFX Engine (v3)
-   Fixes async AudioContext unlock race, adds DynamicsCompressor mastering,
-   boosts chiptune BGM/SFX audibility, and exposes getDebugStatus().
-   Zero external mp3 files.
+   Luna & Milo's Snack Catch v4 — Mobile-Bulletproof Audio Engine
+   - Synthesizes real 16-bit PCM WAV chiptune loops in memory (zero mp3 404s)
+   - Plays BGM via ONE blessed HTML5 <audio loop playsinline> element so iOS
+     Safari / IG / Threads WebViews play music even with physical silent mode
+     or strict ambient-session restrictions, using navigator.audioSession when
+     supported.
+   - Modulates tempo + pitch live via playbackRate (preservesPitch = false)
+     during Fever / Rush / Turbo / Final Sprint without breaking unlock!
+   - Keeps Web Audio API for crisp low-latency SFX (handling suspended AND
+     iOS 'interrupted' states).
    ========================================================================== */
 (function (global) {
   'use strict';
 
+  // Request media playback session on iOS 17+ so audio bypasses Silent Switch
+  try {
+    if (global.navigator && global.navigator.audioSession) {
+      global.navigator.audioSession.type = 'playback';
+    }
+  } catch (_e) {}
+
   // Pentatonic scale: Do - Re - Mi - Sol - La across 2 octaves
   const PENTATONIC = [
-    523.25, // C5 (Do)
-    587.33, // D5 (Re)
-    659.25, // E5 (Mi)
-    783.99, // G5 (Sol)
-    880.00, // A5 (La)
-    1046.50, // C6 (Do)
-    1174.66, // D6 (Re)
-    1318.51, // E6 (Mi)
-    1567.98, // G6 (Sol)
-    1760.00  // A6 (La)
+    523.25, 587.33, 659.25, 783.99, 880.00,
+    1046.50, 1174.66, 1318.51, 1567.98, 1760.00
   ];
 
-  // 32-step cheerful Y2K arcade cat theme (MIDI note numbers, 0 = rest)
+  // 32-step Y2K arcade cat theme (MIDI note numbers, 0 = rest)
   const TRACKS = {
     menu: {
       bpm: 114,
-      transpose: 0,
       lead: [
         72, 0, 76, 0, 79, 0, 76, 79,
         81, 0, 79, 0, 76, 0, 72, 0,
@@ -44,12 +48,11 @@
         50, 0, 0, 0, 55, 0, 0, 0,
         48, 0, 55, 0, 48, 0, 0, 0
       ],
-      hat: [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0],
-      kick: [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]
+      hat:  [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
+      kick: [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0, 1,0,0,0]
     },
-    normal: {
+    play: {
       bpm: 136,
-      transpose: 0,
       lead: [
         72, 76, 79, 0, 84, 0, 79, 76,
         74, 77, 81, 0, 79, 77, 76, 0,
@@ -68,56 +71,8 @@
         48, 0, 48, 52, 53, 0, 53, 57,
         50, 0, 55, 0, 48, 55, 48, 0
       ],
-      hat: [1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1],
-      kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0]
-    },
-    hype: {
-      bpm: 156,
-      transpose: 0,
-      lead: [
-        84, 79, 81, 84, 88, 0, 84, 81,
-        86, 81, 84, 86, 83, 79, 77, 79,
-        84, 79, 81, 84, 88, 91, 88, 84,
-        86, 84, 81, 79, 84, 0, 88, 0
-      ],
-      arp: [
-        72, 76, 79, 84, 72, 76, 79, 84,
-        74, 77, 81, 86, 71, 74, 79, 83,
-        72, 76, 79, 84, 77, 81, 84, 89,
-        74, 77, 79, 83, 72, 76, 79, 84
-      ],
-      bass: [
-        48, 60, 48, 60, 52, 64, 55, 67,
-        50, 62, 50, 62, 55, 67, 50, 62,
-        48, 60, 52, 64, 53, 65, 53, 65,
-        50, 62, 55, 67, 48, 60, 55, 67
-      ],
-      hat: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-      kick: [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0]
-    },
-    sprint: {
-      bpm: 168,
-      transpose: 2,
-      lead: [
-        84, 79, 81, 84, 88, 0, 84, 81,
-        86, 81, 84, 86, 83, 79, 77, 79,
-        84, 79, 81, 84, 88, 91, 88, 84,
-        86, 84, 81, 79, 84, 86, 88, 0
-      ],
-      arp: [
-        72, 76, 79, 84, 72, 76, 79, 84,
-        74, 77, 81, 86, 71, 74, 79, 83,
-        72, 76, 79, 84, 77, 81, 84, 89,
-        74, 77, 79, 83, 72, 76, 79, 84
-      ],
-      bass: [
-        48, 60, 48, 60, 52, 64, 55, 67,
-        50, 62, 50, 62, 55, 67, 50, 62,
-        48, 60, 52, 64, 53, 65, 53, 65,
-        50, 62, 55, 67, 48, 60, 55, 67
-      ],
-      hat: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-      kick: [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1]
+      hat:  [1,1,1,0, 1,1,1,0, 1,1,1,0, 1,1,1,1, 1,1,1,0, 1,1,1,0, 1,1,1,0, 1,1,1,1],
+      kick: [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,1,0, 1,0,0,0, 1,0,0,0, 1,0,1,0, 1,0,1,0]
     }
   };
 
@@ -125,19 +80,246 @@
     return 440 * Math.pow(2, (note - 69) / 12);
   }
 
-  let audioCtx = null;
-  let compressor = null;
-  let bgmGain = null;
-  let sfxGain = null;
-  let noiseBuf = null;
+  function writeAscii(view, offset, str) {
+    for (let i = 0; i < str.length; i++) {
+      view.setUint8(offset + i, str.charCodeAt(i));
+    }
+  }
+
+  // Synthesize a seamless 22050 Hz 16-bit mono PCM WAV ArrayBuffer for a track
+  function synthesizeTrackPcmWav(trackKey) {
+    const track = TRACKS[trackKey] || TRACKS.play;
+    const isMenu = trackKey === 'menu';
+    const sampleRate = 22050;
+    const stepDur = (60 / track.bpm) / 2; // 8th-note steps
+    const totalSteps = 32;
+    const totalDur = stepDur * totalSteps;
+    const numSamples = Math.floor(sampleRate * totalDur);
+    const mix = new Float32Array(numSamples);
+
+    const addTone = (type, freq, startSec, durSec, peak) => {
+      const startIdx = Math.floor(startSec * sampleRate);
+      const len = Math.floor(durSec * sampleRate);
+      const attack = Math.max(1, Math.floor(0.005 * sampleRate));
+      const invSR = 1 / sampleRate;
+      let phase = 0;
+      for (let n = 0; n < len; n++) {
+        const idx = startIdx + n;
+        if (idx >= numSamples) break;
+        const env = n < attack
+          ? (n / attack)
+          : Math.pow(1 - (n - attack) / Math.max(1, len - attack), 1.6);
+        phase += freq * invSR;
+        const frac = phase - Math.floor(phase);
+        let w = 0;
+        if (type === 'square') {
+          w = frac < 0.5 ? 1 : -1;
+        } else if (type === 'triangle') {
+          w = 1 - 4 * Math.abs(Math.round(frac - 0.25) - (frac - 0.25));
+        } else {
+          w = Math.sin(frac * Math.PI * 2);
+        }
+        mix[idx] += w * peak * env;
+      }
+    };
+
+    const addKick = (startSec, peak) => {
+      const startIdx = Math.floor(startSec * sampleRate);
+      const len = Math.floor(0.11 * sampleRate);
+      const invSR = 1 / sampleRate;
+      let phase = 0;
+      for (let n = 0; n < len; n++) {
+        const idx = startIdx + n;
+        if (idx >= numSamples) break;
+        const t = n / len;
+        const freq = 150 * Math.pow(42 / 150, t);
+        phase += freq * invSR;
+        const env = Math.pow(1 - t, 1.8);
+        mix[idx] += Math.sin(phase * Math.PI * 2) * peak * env;
+      }
+    };
+
+    const addHat = (startSec, peak) => {
+      const startIdx = Math.floor(startSec * sampleRate);
+      const len = Math.floor(0.036 * sampleRate);
+      let prev = 0;
+      // Deterministic PRNG so WAV output is identical and reproducible
+      let seed = 1337 + startIdx;
+      for (let n = 0; n < len; n++) {
+        const idx = startIdx + n;
+        if (idx >= numSamples) break;
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        const white = (seed / 2147483648) - 1;
+        const hp = white - prev;
+        prev = white * 0.6;
+        const env = Math.pow(1 - n / len, 2.2);
+        mix[idx] += hp * peak * env;
+      }
+    };
+
+    for (let i = 0; i < totalSteps; i++) {
+      const st = i * stepDur;
+      if (track.lead[i] > 0) {
+        addTone('square', midiToFreq(track.lead[i]), st, stepDur * 0.85, isMenu ? 0.24 : 0.30);
+      }
+      if (track.arp[i] > 0) {
+        addTone(isMenu ? 'triangle' : 'square', midiToFreq(track.arp[i]), st, stepDur * 0.62, isMenu ? 0.14 : 0.15);
+      }
+      if (track.bass[i] > 0) {
+        addTone('triangle', midiToFreq(track.bass[i]), st, stepDur * 1.12, isMenu ? 0.30 : 0.36);
+      }
+      if (track.kick[i]) {
+        addKick(st, isMenu ? 0.32 : 0.44);
+      }
+      if (track.hat[i]) {
+        addHat(st, isMenu ? 0.08 : 0.12);
+      }
+    }
+
+    // Soft-clip & normalize peak to ~76% full scale for loud, warm mobile sound
+    let maxAbs = 0.001;
+    for (let i = 0; i < numSamples; i++) {
+      const s = Math.tanh(mix[i] * 1.25);
+      mix[i] = s;
+      const a = Math.abs(s);
+      if (a > maxAbs) maxAbs = a;
+    }
+    const norm = 0.76 / maxAbs;
+
+    const dataBytes = numSamples * 2;
+    const buffer = new ArrayBuffer(44 + dataBytes);
+    const view = new DataView(buffer);
+    writeAscii(view, 0, 'RIFF');
+    view.setUint32(4, 36 + dataBytes, true);
+    writeAscii(view, 8, 'WAVE');
+    writeAscii(view, 12, 'fmt ');
+    view.setUint32(16, 16, true); // PCM chunk size
+    view.setUint16(20, 1, true);  // AudioFormat = PCM
+    view.setUint16(22, 1, true);  // Mono
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true); // ByteRate
+    view.setUint16(32, 2, true);  // BlockAlign
+    view.setUint16(34, 16, true); // BitsPerSample
+    writeAscii(view, 36, 'data');
+    view.setUint32(40, dataBytes, true);
+
+    for (let i = 0; i < numSamples; i++) {
+      const val = Math.max(-1, Math.min(1, mix[i] * norm));
+      view.setInt16(44 + i * 2, Math.round(val * 32767), true);
+    }
+
+    return buffer;
+  }
+
+  // Runtime state
   let muted = false;
-  let bgmMode = 'off';
   let desiredBgmMode = 'menu';
-  let schedulerId = null;
-  let nextStepTime = 0;
-  let currentStep = 0;
-  let stepsScheduled = 0;
+  let bgmMode = 'off';
+  let bgmAudio = null;
+  let currentTrackKey = null;
+  const wavUrls = { menu: null, play: null };
+
+  // Web Audio API (for ultra-responsive SFX)
+  let audioCtx = null;
+  let sfxGain = null;
   let silentUnlocked = false;
+
+  function arrayBufferToBase64(buf) {
+    const bytes = new Uint8Array(buf);
+    let bin = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    if (typeof btoa === 'function') return btoa(bin);
+    if (typeof Buffer !== 'undefined') return Buffer.from(buf).toString('base64');
+    return '';
+  }
+
+  function ensureWavUrl(trackKey) {
+    const key = trackKey === 'menu' ? 'menu' : 'play';
+    if (wavUrls[key]) return wavUrls[key];
+    try {
+      const buf = synthesizeTrackPcmWav(key);
+      if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
+        wavUrls[key] = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+      } else {
+        const b64 = arrayBufferToBase64(buf);
+        if (b64) wavUrls[key] = `data:audio/wav;base64,${b64}`;
+      }
+    } catch (_e) {
+      try {
+        const buf = synthesizeTrackPcmWav(key);
+        const b64 = arrayBufferToBase64(buf);
+        if (b64) wavUrls[key] = `data:audio/wav;base64,${b64}`;
+      } catch (_err) {
+        return null;
+      }
+    }
+    return wavUrls[key];
+  }
+
+  function ensureBgmAudio() {
+    if (bgmAudio) return bgmAudio;
+    if (typeof document === 'undefined' || !document.createElement) return null;
+    try {
+      const a = document.createElement('audio');
+      a.loop = true;
+      a.preload = 'auto';
+      a.setAttribute('playsinline', '');
+      a.setAttribute('webkit-playsinline', '');
+      a.playsInline = true;
+      a.volume = muted ? 0 : 0.72;
+      a.preservesPitch = false;
+      a.webkitPreservesPitch = false;
+      a.mozPreservesPitch = false;
+      bgmAudio = a;
+    } catch (_e) {
+      return null;
+    }
+    return bgmAudio;
+  }
+
+  function applyAudioMode(targetMode, forcePlay) {
+    if (muted || targetMode === 'off') {
+      bgmMode = 'off';
+      if (bgmAudio) {
+        try { bgmAudio.pause(); } catch (_e) {}
+      }
+      return;
+    }
+
+    const a = ensureBgmAudio();
+    if (!a) return;
+
+    const wantTrack = targetMode === 'menu' ? 'menu' : 'play';
+    const wantRate = targetMode === 'sprint' ? 1.26 : (targetMode === 'hype' ? 1.14 : 1.0);
+    const trackChanged = currentTrackKey !== wantTrack;
+
+    if (trackChanged) {
+      const url = ensureWavUrl(wantTrack);
+      if (url) {
+        currentTrackKey = wantTrack;
+        a.src = url;
+      }
+    }
+
+    a.volume = 0.72;
+    a.preservesPitch = false;
+    a.webkitPreservesPitch = false;
+    a.mozPreservesPitch = false;
+    if (Math.abs((a.playbackRate || 1) - wantRate) > 0.01) {
+      try { a.playbackRate = wantRate; } catch (_e) {}
+    }
+
+    bgmMode = targetMode;
+    if (a.paused || trackChanged || (forcePlay && !currentTrackKey)) {
+      try {
+        const p = a.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch (_e) {}
+    }
+  }
 
   function ensureContext() {
     if (audioCtx) return audioCtx;
@@ -145,93 +327,65 @@
     if (!Ctx) return null;
     try {
       audioCtx = new Ctx();
-
-      // Master dynamics compressor so loud chiptune channels stay punchy without clipping
-      if (audioCtx.createDynamicsCompressor) {
-        compressor = audioCtx.createDynamicsCompressor();
-        compressor.threshold.value = -14;
-        compressor.knee.value = 18;
-        compressor.ratio.value = 6;
-        compressor.attack.value = 0.005;
-        compressor.release.value = 0.12;
-        compressor.connect(audioCtx.destination);
-      } else {
-        compressor = audioCtx.destination;
-      }
-
-      bgmGain = audioCtx.createGain();
-      bgmGain.gain.value = muted ? 0.0001 : 0.85;
-      bgmGain.connect(compressor);
-
       sfxGain = audioCtx.createGain();
-      sfxGain.gain.value = muted ? 0.0001 : 1.0;
-      sfxGain.connect(compressor);
-
-      // Reusable short white-noise buffer for hi-hats & bursts
-      const sampleRate = audioCtx.sampleRate || 44100;
-      const len = Math.max(1, Math.floor(sampleRate * 0.16));
-      noiseBuf = audioCtx.createBuffer(1, len, sampleRate);
-      const data = noiseBuf.getChannelData(0);
-      for (let i = 0; i < len; i++) {
-        data[i] = Math.random() * 2 - 1;
-      }
-
-      audioCtx.onstatechange = () => {
-        if (audioCtx && audioCtx.state === 'running' && !muted && desiredBgmMode !== 'off') {
-          startSequencer(desiredBgmMode);
-        }
-      };
+      sfxGain.gain.value = muted ? 0.0001 : 0.95;
+      sfxGain.connect(audioCtx.destination);
     } catch (_e) {
       return null;
     }
     return audioCtx;
   }
 
-  function playSilentUnlockBuffer(ctx) {
-    if (silentUnlocked) return;
+  function unlock(nextMode) {
+    if (typeof nextMode === 'string') {
+      desiredBgmMode = nextMode;
+    }
     try {
-      const buf = ctx.createBuffer(1, 1, 22050);
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      src.connect(ctx.destination);
-      src.start(0);
-      silentUnlocked = true;
+      if (global.navigator && global.navigator.audioSession) {
+        global.navigator.audioSession.type = 'playback';
+      }
     } catch (_e) {}
-  }
 
-  function unlock() {
+    // 1. Unlock Web Audio SFX (handling both 'suspended' and iOS 'interrupted')
     const ctx = ensureContext();
-    if (!ctx) return;
-    playSilentUnlockBuffer(ctx);
+    if (ctx) {
+      if (!silentUnlocked) {
+        try {
+          const buf = ctx.createBuffer(1, 1, 22050);
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(ctx.destination);
+          src.start(0);
+          silentUnlocked = true;
+        } catch (_e) {}
+      }
+      if (ctx.state !== 'running' && ctx.resume) {
+        try { ctx.resume().catch(() => {}); } catch (_e) {}
+      }
+    }
 
-    if (ctx.state === 'suspended' && ctx.resume) {
-      ctx.resume().then(() => {
-        if (!muted && desiredBgmMode !== 'off' && audioCtx && audioCtx.state === 'running') {
-          startSequencer(desiredBgmMode);
-        }
-      }).catch(() => {});
-    } else if (ctx.state === 'running' && !muted && desiredBgmMode !== 'off') {
-      startSequencer(desiredBgmMode);
+    // 2. Synchronously play blessed HTML5 <audio> inside the user gesture!
+    if (!muted && desiredBgmMode !== 'off') {
+      applyAudioMode(desiredBgmMode, true);
     }
   }
 
   function setMuted(nextMuted) {
     muted = Boolean(nextMuted);
-    if (audioCtx) {
-      const t = audioCtx.currentTime;
-      if (bgmGain) {
-        bgmGain.gain.cancelScheduledValues(t);
-        bgmGain.gain.setTargetAtTime(muted ? 0.0001 : 0.85, t, 0.02);
-      }
-      if (sfxGain) {
-        sfxGain.gain.cancelScheduledValues(t);
-        sfxGain.gain.setTargetAtTime(muted ? 0.0001 : 1.0, t, 0.02);
+    if (bgmAudio) {
+      bgmAudio.volume = muted ? 0 : 0.72;
+      if (muted) {
+        try { bgmAudio.pause(); } catch (_e) {}
+        bgmMode = 'off';
       }
     }
-    if (muted) {
-      stopSequencer();
-    } else if (desiredBgmMode !== 'off' && audioCtx && audioCtx.state === 'running') {
-      startSequencer(desiredBgmMode);
+    if (audioCtx && sfxGain) {
+      try {
+        sfxGain.gain.setTargetAtTime(muted ? 0.0001 : 0.95, audioCtx.currentTime, 0.02);
+      } catch (_e) {}
+    }
+    if (!muted && desiredBgmMode !== 'off') {
+      applyAudioMode(desiredBgmMode, true);
     }
   }
 
@@ -239,134 +393,37 @@
     return muted;
   }
 
-  function scheduleBgmTone(type, freq, startTime, duration, peakGain) {
-    if (!audioCtx || !bgmGain || muted) return;
-    const osc = audioCtx.createOscillator();
-    const amp = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, startTime);
-    amp.gain.setValueAtTime(0.0001, startTime);
-    amp.gain.linearRampToValueAtTime(peakGain, startTime + 0.006);
-    amp.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-    osc.connect(amp);
-    amp.connect(bgmGain);
-    osc.start(startTime);
-    osc.stop(startTime + duration + 0.015);
-  }
-
-  function scheduleKick(startTime, peakGain) {
-    if (!audioCtx || !bgmGain || muted) return;
-    const osc = audioCtx.createOscillator();
-    const amp = audioCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(150, startTime);
-    osc.frequency.exponentialRampToValueAtTime(42, startTime + 0.095);
-    amp.gain.setValueAtTime(peakGain, startTime);
-    amp.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.11);
-    osc.connect(amp);
-    amp.connect(bgmGain);
-    osc.start(startTime);
-    osc.stop(startTime + 0.12);
-  }
-
-  function scheduleHat(startTime, peakGain) {
-    if (!audioCtx || !bgmGain || !noiseBuf || muted) return;
-    const src = audioCtx.createBufferSource();
-    src.buffer = noiseBuf;
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'highpass';
-    filter.frequency.value = 6000;
-    const amp = audioCtx.createGain();
-    amp.gain.setValueAtTime(peakGain, startTime);
-    amp.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.036);
-    src.connect(filter);
-    filter.connect(amp);
-    amp.connect(bgmGain);
-    src.start(startTime);
-    src.stop(startTime + 0.045);
-  }
-
-  function scheduleTick() {
-    if (muted || !audioCtx || audioCtx.state !== 'running' || bgmMode === 'off') return;
-    const track = TRACKS[bgmMode] || TRACKS.normal;
-    const stepDur = (60 / track.bpm) / 2;
-
-    if (nextStepTime < audioCtx.currentTime - 0.08) {
-      nextStepTime = audioCtx.currentTime + 0.02;
-    }
-
-    while (nextStepTime < audioCtx.currentTime + 0.14) {
-      const i = currentStep % 32;
-      const tr = track.transpose || 0;
-      const isMenu = bgmMode === 'menu';
-      const isHype = bgmMode === 'hype' || bgmMode === 'sprint';
-
-      const leadNote = track.lead[i];
-      if (leadNote > 0) {
-        scheduleBgmTone('square', midiToFreq(leadNote + tr), nextStepTime, stepDur * 0.88, isMenu ? 0.085 : 0.115);
-      }
-      const arpNote = track.arp[i];
-      if (arpNote > 0) {
-        scheduleBgmTone(isHype ? 'square' : 'triangle', midiToFreq(arpNote + tr), nextStepTime, stepDur * 0.65, isMenu ? 0.045 : 0.062);
-      }
-      const bassNote = track.bass[i];
-      if (bassNote > 0) {
-        scheduleBgmTone('triangle', midiToFreq(bassNote + tr), nextStepTime, stepDur * 1.15, isMenu ? 0.11 : 0.15);
-      }
-      if (track.kick[i]) {
-        scheduleKick(nextStepTime, isMenu ? 0.16 : 0.24);
-      }
-      if (track.hat[i]) {
-        scheduleHat(nextStepTime, isMenu ? 0.032 : (isHype ? 0.055 : 0.042));
-      }
-
-      nextStepTime += stepDur;
-      currentStep = (currentStep + 1) % 32;
-      stepsScheduled += 1;
-    }
-  }
-
-  function startSequencer(mode) {
-    // Guard BEFORE modifying bgmMode so suspended AudioContext never locks out future retries
-    if (muted || !audioCtx || audioCtx.state !== 'running') return;
-    bgmMode = TRACKS[mode] ? mode : 'normal';
-    if (!schedulerId) {
-      nextStepTime = audioCtx.currentTime + 0.02;
-      scheduleTick(); // Immediate 0ms first beat
-      schedulerId = setInterval(scheduleTick, 35);
-    }
-  }
-
-  function stopSequencer() {
-    bgmMode = 'off';
-    if (schedulerId) {
-      clearInterval(schedulerId);
-      schedulerId = null;
-    }
-  }
-
   function setBgmMode(mode) {
     desiredBgmMode = mode || 'off';
     if (desiredBgmMode === 'off' || muted) {
-      stopSequencer();
+      bgmMode = 'off';
+      if (bgmAudio) {
+        try { bgmAudio.pause(); } catch (_e) {}
+      }
       return;
     }
-    if (!TRACKS[desiredBgmMode]) desiredBgmMode = 'normal';
-    if (audioCtx && audioCtx.state === 'running') {
-      startSequencer(desiredBgmMode);
+    // Only auto-invoke play if the blessed element already has started or during transitions
+    if (bgmAudio && currentTrackKey) {
+      applyAudioMode(desiredBgmMode, false);
     }
   }
 
-  if (typeof document !== 'undefined') {
+  if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
-        stopSequencer();
-      } else if (!muted && desiredBgmMode !== 'off' && audioCtx && audioCtx.state === 'running') {
-        startSequencer(desiredBgmMode);
+        if (bgmAudio) {
+          try { bgmAudio.pause(); } catch (_e) {}
+        }
+      } else if (!muted && desiredBgmMode !== 'off' && bgmAudio && currentTrackKey) {
+        try {
+          const p = bgmAudio.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (_e) {}
       }
     });
   }
 
+  // --- Low-latency Web Audio SFX ---
   function scheduleSfxTone(ctx, opts) {
     const start = ctx.currentTime + (opts.delay || 0);
     const duration = opts.duration || 0.08;
@@ -391,7 +448,7 @@
     if (muted) return;
     const ctx = ensureContext();
     if (!ctx) return;
-    if (ctx.state === 'suspended' && ctx.resume) {
+    if (ctx.state !== 'running' && ctx.resume) {
       ctx.resume().then(() => {
         if (!muted && ctx.state === 'running') scheduleSfxTone(ctx, opts);
       }).catch(() => {});
@@ -400,26 +457,26 @@
     if (ctx.state === 'running') scheduleSfxTone(ctx, opts);
   }
 
-  function noiseBurst({ duration = 0.12, gain = 0.14, delay = 0 }) {
+  function noiseBurst({ duration = 0.12, gain = 0.16, delay = 0 }) {
     if (muted) return;
     const ctx = ensureContext();
     if (!ctx || ctx.state !== 'running') return;
-    const sampleRate = ctx.sampleRate || 44100;
-    const bufferSize = Math.max(1, Math.floor(sampleRate * duration));
-    const buffer = ctx.createBuffer(1, bufferSize, sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+    const sr = ctx.sampleRate || 44100;
+    const len = Math.max(1, Math.floor(sr * duration));
+    const buf = ctx.createBuffer(1, len, sr);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      d[i] = (Math.random() * 2 - 1) * (1 - i / len);
     }
     const src = ctx.createBufferSource();
-    src.buffer = buffer;
+    src.buffer = buf;
     const amp = ctx.createGain();
-    const start = ctx.currentTime + delay;
-    amp.gain.setValueAtTime(gain, start);
-    amp.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    const st = ctx.currentTime + delay;
+    amp.gain.setValueAtTime(gain, st);
+    amp.gain.exponentialRampToValueAtTime(0.0001, st + duration);
     src.connect(amp);
     amp.connect(sfxGain || ctx.destination);
-    src.start(start);
+    src.start(st);
   }
 
   function playCatch(combo) {
@@ -432,8 +489,7 @@
   }
 
   function playGoldenRush() {
-    const notes = [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.51, 1567.98];
-    notes.forEach((f, i) => {
+    [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.51, 1567.98].forEach((f, i) => {
       tone({ type: 'square', freq: f, duration: 0.095, gain: 0.15, delay: i * 0.042 });
       tone({ type: 'triangle', freq: f * 2, duration: 0.085, gain: 0.09, delay: i * 0.042 + 0.01 });
     });
@@ -482,13 +538,20 @@
     tone({ type: 'sine', freq: 240, endFreq: 110, duration: 0.2, gain: 0.16, delay: 0.06 });
   }
 
-  function playTick(urgent) {
-    tone({
-      type: 'square',
-      freq: urgent ? 1174.66 : 880.0,
-      duration: 0.045,
-      gain: urgent ? 0.14 : 0.095
+  function playBombExplode() {
+    tone({ type: 'sawtooth', freq: 140, endFreq: 38, duration: 0.42, gain: 0.26 });
+    tone({ type: 'square', freq: 95, endFreq: 32, duration: 0.35, gain: 0.22, delay: 0.03 });
+    noiseBurst({ duration: 0.34, gain: 0.24 });
+  }
+
+  function playReverseCurse() {
+    [620, 460, 580, 320, 420, 210].forEach((f, i) => {
+      tone({ type: 'triangle', freq: f, endFreq: f * 0.85, duration: 0.08, gain: 0.18, delay: i * 0.045 });
     });
+  }
+
+  function playTick(urgent) {
+    tone({ type: 'square', freq: urgent ? 1174.66 : 880.0, duration: 0.045, gain: urgent ? 0.14 : 0.095 });
   }
 
   function playClick() {
@@ -515,18 +578,20 @@
 
   function getDebugStatus() {
     return {
-      hasContext: Boolean(audioCtx),
-      state: audioCtx ? audioCtx.state : 'none',
-      muted,
+      wavMenuReady: Boolean(wavUrls.menu),
+      wavPlayReady: Boolean(wavUrls.play),
+      bgmPaused: bgmAudio ? bgmAudio.paused : true,
+      bgmPlaybackRate: bgmAudio ? bgmAudio.playbackRate : 1,
       bgmMode,
       desiredBgmMode,
-      schedulerRunning: Boolean(schedulerId),
-      stepsScheduled
+      muted,
+      ctxState: audioCtx ? audioCtx.state : 'none'
     };
   }
 
   global.RetroAudio = {
     PENTATONIC,
+    synthesizeTrackPcmWav,
     unlock,
     setMuted,
     isMuted,
@@ -543,6 +608,8 @@
     playZapHazard,
     playHazardHard,
     playHazardSlow,
+    playBombExplode,
+    playReverseCurse,
     playTick,
     playClick,
     playUnlock,

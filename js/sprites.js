@@ -55,7 +55,10 @@
     'r': '#C9184A', // Cape deep shade
     'p': '#7C86FF', // Hoodie periwinkle
     't': '#5A65EA', // Hoodie shade
-    'u': '#A5B4FC'  // Hoodie highlight
+    'u': '#A5B4FC', // Hoodie highlight
+
+    // Extra hazard accents
+    'v': '#FF2E63'  // Danger bright red (bomb mark / chili pepper)
   };
 
   // Cat sprites: 18 x 18
@@ -461,6 +464,46 @@
     '.KKKKKKKKKKKKKK.'
   ];
 
+  // Pixel Bomb (major hazard -80+, drains Turbo, stuns; immune to Rush/Turbo!)
+  const ITEM_BOMB = [
+    '..........WSO...',
+    '.........OSOS...',
+    '........KK.O....',
+    '......KKKKKK....',
+    '....KKddddddKK..',
+    '...KdGGddddddKK.',
+    '..KdGWKKdKKKddK.',
+    '..KdGKKvvvvKKdK.',
+    '..KdKKvvWWvvKKK.',
+    '..KdKKvvWWvvKKK.',
+    '..KKdKKvvvvKKKK.',
+    '...KKddKKKKKKK..',
+    '....KKKKKKKKK...',
+    '.....KKKKKKK....',
+    '................',
+    '................'
+  ];
+
+  // Blazing Chili Pepper (aimed fast-dive hazard -35, short stun)
+  const ITEM_CHILI = [
+    '..........KKK...',
+    '.........KEEVK..',
+    '........KVVKK...',
+    '.......KKEEVK...',
+    '......KvvvrrK...',
+    '.....KvvWWvrrK..',
+    '....KvvWvvvrrK..',
+    '...KvvWvvvrrK...',
+    '...KvvWvvrrK....',
+    '..KvvvWvvrrK....',
+    '..KvvvvrrKK.....',
+    '..KvvvrrK.......',
+    '...KvvrrK.......',
+    '...KvrrK........',
+    '....KKK.........',
+    '................'
+  ];
+
   // Align Luna's idle/run frames cleanly
   const RAW_GRIDS = {
     luna_idle_0: fixMouth(LUNA_IDLE_0),
@@ -487,6 +530,8 @@
     item_onion: ITEM_ONION,
     item_chocolate: ITEM_CHOCOLATE,
     item_hairball: ITEM_HAIRBALL,
+    item_bomb: ITEM_BOMB,
+    item_chili: ITEM_CHILI,
     icon_heart: ICON_HEART,
     icon_fish: ICON_FISH,
     icon_star: ICON_STAR,

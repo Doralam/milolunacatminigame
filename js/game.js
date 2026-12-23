@@ -1,18 +1,22 @@
 /* ==========================================================================
-   Luna & Milo's Snack Catch v2 — Core Game Engine & UI Controller
-   Features: Adaptive 8-bit BGM, Combo Time & Exaggerated VFX, 3-Phase
-   Difficulty, Turbo Active Skills, Outfits + Headwear, Player Name & Guide
+   Luna & Milo's Snack Catch v4 — Mobile-Only Core Game Engine
+   Features: Bulletproof HTML5 PCM WAV BGM, 5-Trap Challenge (Onion Stun,
+   Reverse Chocolate, Hairball Slow, Bomb, Aimed Chili), Combo Food Flood
+   with sneaky traps, Turbo Active Skills, Outfits + Headwear, Icon-First UI
    ========================================================================== */
 (function (global) {
   'use strict';
 
   const ROUND_DURATION = 45.0;
   const BASE_FEVER_THRESHOLD = 10;
-  const BASE_RUSH_DURATION = 3.0;
+  const BASE_RUSH_DURATION = 2.5;
   const SPRINT_THRESHOLD = 10.0;
-  const SLOW_DURATION = 1.5;
-  const DIZZY_DURATION = 1.05;
-  const TURBO_DURATION = 5.0;
+  const SLOW_DURATION = 2.2;
+  const STUN_ONION_DURATION = 0.65;
+  const STUN_CHILI_DURATION = 0.40;
+  const STUN_BOMB_DURATION = 0.70;
+  const REVERSE_DURATION = 1.80;
+  const TURBO_DURATION = 4.0;
   const COMBO_TIME_BASE = 3.0;
   const COMBO_TIME_BOOST = 3.8;
   const COMBO_MILESTONES = {
@@ -33,7 +37,7 @@
       keySpeed: 540,
       dragLerp: 0.35,
       comboExtraMult: 0,
-      turboName: '超級零食大吸力！'
+      turboName: '黑洞大吸力！'
     },
     milo: {
       id: 'milo',
@@ -42,28 +46,34 @@
       keySpeed: 700,
       dragLerp: 0.55,
       comboExtraMult: 0.5,
-      turboName: '閃電分身暴走 ×3！'
+      turboName: '閃電暴走 ×2.5！'
     }
   };
 
   // Daily Moods auto-rotated deterministically by local calendar date
   const DAILY_MOODS = [
-    { id: 'luna_salmon', text: '今日 Luna 特別鍾意三文魚（三文魚分數 ×1.5）', targetCat: 'luna', salmonMult: 1.5 },
-    { id: 'milo_chicken', text: '今日 Milo 瘋狂愛上雞肉乾（雞肉乾分數 ×1.5）', targetCat: 'milo', chickenMult: 1.5 },
+    { id: 'luna_salmon', text: '今日 Luna 特別鍾意三文魚（三文魚 ×1.5）', targetCat: 'luna', salmonMult: 1.5 },
+    { id: 'milo_chicken', text: '今日 Milo 瘋狂愛上雞肉乾（雞肉乾 ×1.5）', targetCat: 'milo', chickenMult: 1.5 },
     { id: 'both_golden', text: '今日雙貓許願金罐頭（金罐頭機率 UP!）', targetCat: 'both', goldenChanceBonus: 0.05 },
-    { id: 'luna_fever', text: '今日 Luna 胃口大開（Fever 門檻降至 Combo ×8）', targetCat: 'luna', feverThreshold: 8 },
-    { id: 'milo_rush', text: '今日 Milo 活力爆棚（貓薄荷狂熱延長至 4 秒）', targetCat: 'milo', rushDuration: 4.0 },
-    { id: 'both_happy', text: '今日主子心情超好（全零食分數 +20%）', targetCat: 'both', allSnackMult: 1.2 }
+    { id: 'luna_fever', text: '今日 Luna 胃口大開（Fever 門檻 ×8）', targetCat: 'luna', feverThreshold: 8 },
+    { id: 'milo_rush', text: '今日 Milo 活力爆棚（狂熱延長至 3.5 秒）', targetCat: 'milo', rushDuration: 3.5 },
+    { id: 'both_happy', text: '今日主子心情超好（全零食 +20%）', targetCat: 'both', allSnackMult: 1.2 }
   ];
 
   const ITEM_DEFS = {
-    chicken: { key: 'chicken', sprite: 'item_chicken', baseScore: 10, kind: 'snack', speedMin: 165, speedMax: 230, turboGain: 12 },
-    salmon: { key: 'salmon', sprite: 'item_salmon', baseScore: 20, kind: 'snack', speedMin: 200, speedMax: 270, turboGain: 18 },
-    golden: { key: 'golden', sprite: 'item_golden', baseScore: 100, kind: 'golden', speedMin: 185, speedMax: 245, turboGain: 35 },
-    onion: { key: 'onion', sprite: 'item_onion', baseScore: -10, kind: 'hard', speedMin: 185, speedMax: 255, turboGain: 0 },
-    chocolate: { key: 'chocolate', sprite: 'item_chocolate', baseScore: -10, kind: 'hard', speedMin: 190, speedMax: 260, turboGain: 0 },
-    hairball: { key: 'hairball', sprite: 'item_hairball', baseScore: -5, kind: 'slow', speedMin: 155, speedMax: 220, turboGain: 0 }
+    chicken: { key: 'chicken', sprite: 'item_chicken', baseScore: 10, kind: 'snack', speedMin: 165, speedMax: 230, turboGain: 9 },
+    salmon: { key: 'salmon', sprite: 'item_salmon', baseScore: 20, kind: 'snack', speedMin: 200, speedMax: 270, turboGain: 14 },
+    golden: { key: 'golden', sprite: 'item_golden', baseScore: 100, kind: 'golden', speedMin: 185, speedMax: 245, turboGain: 26 },
+    onion: { key: 'onion', sprite: 'item_onion', baseScore: -25, kind: 'onion', speedMin: 190, speedMax: 260, turboGain: 0 },
+    chocolate: { key: 'chocolate', sprite: 'item_chocolate', baseScore: -30, kind: 'reverse', speedMin: 195, speedMax: 265, turboGain: 0 },
+    hairball: { key: 'hairball', sprite: 'item_hairball', baseScore: -15, kind: 'slow', speedMin: 160, speedMax: 225, turboGain: 0 },
+    bomb: { key: 'bomb', sprite: 'item_bomb', baseScore: -80, kind: 'bomb', speedMin: 205, speedMax: 275, turboGain: 0 },
+    chili: { key: 'chili', sprite: 'item_chili', baseScore: -35, kind: 'chili', speedMin: 235, speedMax: 295, turboGain: 0 }
   };
+
+  function isHazardDef(def) {
+    return def && def.kind !== 'snack' && def.kind !== 'golden';
+  }
 
   function getKofiUrl() {
     if (typeof KOFI_URL !== 'undefined' && KOFI_URL) return KOFI_URL;
@@ -139,6 +149,7 @@
     el.canvas = document.getElementById('game-canvas');
     el.ctx = el.canvas ? el.canvas.getContext('2d') : null;
     el.sprintBorder = document.getElementById('sprint-border');
+    el.reverseBorder = document.getElementById('reverse-border');
     el.dragHint = document.getElementById('drag-hint');
 
     el.hudScore = document.getElementById('hud-score');
@@ -190,6 +201,7 @@
   let previewOutfitId = null;
   let previewOutfitTimer = 0;
   let toastTimer = null;
+  let dragHintTimer = null;
   let lastFrameTime = 0;
   let animTime = 0;
   let previewFrameAcc = 0;
@@ -205,12 +217,15 @@
   let combo = 0;
   let comboTimer = 0;
   let comboFloodTimer = 0;
+  let comboFloodBurstCount = 0;
   let comboMaxTime = COMBO_TIME_BASE;
   let isFever = false;
   let currentChickenStreak = 0;
   let maxChickenStreak = 0;
   let rushTimer = 0;
   let slowTimer = 0;
+  let stunTimer = 0;
+  let reverseTimer = 0;
   let dizzyTimer = 0;
   let happyTimer = 0;
   let shakeTimer = 0;
@@ -522,8 +537,8 @@
     }
     if (el.btnWelcomeSubmit) {
       el.btnWelcomeSubmit.textContent = state.playerName
-        ? '✓ 儲存並返回遊戲'
-        : '▶ 確認姓名，去揀貓貓！';
+        ? '✓ 儲存並返回'
+        : '▶ 確認開始！';
     }
     el.welcomeModal.classList.remove('hidden');
     setTimeout(() => {
@@ -544,7 +559,7 @@
     if (el.welcomeForm) {
       el.welcomeForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        RetroAudio.unlock();
+        RetroAudio.unlock(mode === 'playing' ? getDesiredPlayBgm() : 'menu');
         const raw = el.inputPlayerName ? el.inputPlayerName.value : '';
         const ok = GameStorage.setPlayerName(raw);
         if (!ok) {
@@ -718,11 +733,12 @@
 
     if (el.btnStart) {
       el.btnStart.addEventListener('click', () => {
-        RetroAudio.unlock();
         if (!GameStorage.getState().playerName) {
+          RetroAudio.unlock('menu');
           openWelcomeModal(false);
           return;
         }
+        RetroAudio.unlock('normal');
         RetroAudio.playClick();
         startGame();
       });
@@ -730,8 +746,8 @@
 
     if (el.btnMute) {
       el.btnMute.addEventListener('click', () => {
-        RetroAudio.unlock();
         const next = !RetroAudio.isMuted();
+        RetroAudio.unlock(mode === 'playing' ? getDesiredPlayBgm() : 'menu');
         RetroAudio.setMuted(next);
         GameStorage.setMuted(next);
         renderMuteIcon();
@@ -765,7 +781,7 @@
 
     if (el.btnReplay) {
       el.btnReplay.addEventListener('click', () => {
-        RetroAudio.unlock();
+        RetroAudio.unlock('normal');
         RetroAudio.playClick();
         startGame();
       });
@@ -773,7 +789,7 @@
 
     if (el.btnBackMenu) {
       el.btnBackMenu.addEventListener('click', () => {
-        RetroAudio.unlock();
+        RetroAudio.unlock('menu');
         RetroAudio.playClick();
         showStartScreen();
       });
@@ -823,11 +839,11 @@
   }
 
   function bindControls() {
-    const unlockOnce = () => {
-      RetroAudio.unlock();
-      if (!RetroAudio.isMuted()) {
-        RetroAudio.setBgmMode(mode === 'playing' ? getDesiredPlayBgm() : 'menu');
+    const unlockOnce = (e) => {
+      if (e && e.target && e.target.closest && e.target.closest('#btn-start, #btn-replay, #btn-back-menu, #btn-mute')) {
+        return;
       }
+      RetroAudio.unlock(mode === 'playing' ? getDesiredPlayBgm() : 'menu');
     };
     window.addEventListener('pointerdown', unlockOnce, { passive: true });
     window.addEventListener('touchstart', unlockOnce, { passive: true });
@@ -848,6 +864,7 @@
         triggerTurbo();
       } else if ((e.code === 'Enter' || e.code === 'Space') && mode === 'gameover') {
         e.preventDefault();
+        RetroAudio.unlock('normal');
         startGame();
       }
     });
@@ -857,13 +874,16 @@
     });
 
     const setTargetFromClientX = (clientX) => {
-      if (!el.canvas) return;
+      if (!el.canvas || stunTimer > 0) return;
       const rect = el.canvas.getBoundingClientRect();
-      catTargetX = clamp(clientX - rect.left, 34, viewW - 34);
+      const rawX = clientX - rect.left;
+      const mappedX = reverseTimer > 0 ? (viewW - rawX) : rawX;
+      catTargetX = clamp(mappedX, 34, viewW - 34);
     };
 
     if (el.canvas) {
       el.canvas.addEventListener('pointerdown', (e) => {
+        RetroAudio.unlock(mode === 'playing' ? getDesiredPlayBgm() : 'menu');
         if (mode !== 'playing') return;
         pointerDragging = true;
         hideDragHintSoon();
@@ -872,6 +892,15 @@
           try { el.canvas.setPointerCapture(e.pointerId); } catch (_err) {}
         }
       });
+
+      el.canvas.addEventListener('touchstart', (e) => {
+        RetroAudio.unlock(mode === 'playing' ? getDesiredPlayBgm() : 'menu');
+        if (mode === 'playing' && e.touches && e.touches[0]) {
+          pointerDragging = true;
+          hideDragHintSoon();
+          setTargetFromClientX(e.touches[0].clientX);
+        }
+      }, { passive: true });
 
       el.canvas.addEventListener('pointermove', (e) => {
         if (mode !== 'playing' || !pointerDragging) return;
@@ -913,10 +942,13 @@
     previewAccTimer = 0;
     previewOutfitId = null;
     previewOutfitTimer = 0;
+    reverseTimer = 0;
+    stunTimer = 0;
     el.startScreen.classList.remove('hidden');
     el.gameScreen.classList.add('hidden');
     el.gameoverModal.classList.add('hidden');
-    el.sprintBorder.classList.remove('sprint-active');
+    if (el.sprintBorder) el.sprintBorder.classList.remove('sprint-active');
+    if (el.reverseBorder) el.reverseBorder.classList.remove('reverse-active');
     RetroAudio.setBgmMode('menu');
     syncStartScreenUI();
     updatePreviewCanvases();
@@ -938,12 +970,15 @@
     combo = 0;
     comboTimer = 0;
     comboFloodTimer = 0;
+    comboFloodBurstCount = 0;
     comboMaxTime = COMBO_TIME_BASE;
     isFever = false;
     currentChickenStreak = 0;
     maxChickenStreak = 0;
     rushTimer = 0;
     slowTimer = 0;
+    stunTimer = 0;
+    reverseTimer = 0;
     dizzyTimer = 0;
     happyTimer = 0;
     shakeTimer = 0;
@@ -980,7 +1015,8 @@
     el.gameoverModal.classList.add('hidden');
     closeWelcomeModal();
     el.gameScreen.classList.remove('hidden');
-    el.sprintBorder.classList.remove('sprint-active');
+    if (el.sprintBorder) el.sprintBorder.classList.remove('sprint-active');
+    if (el.reverseBorder) el.reverseBorder.classList.remove('reverse-active');
     resizeCanvas();
 
     catX = viewW / 2;
@@ -989,9 +1025,10 @@
     RetroAudio.setBgmMode('normal');
 
     dragHintShown = true;
+    if (dragHintTimer) clearTimeout(dragHintTimer);
     if (el.dragHint) {
       el.dragHint.style.opacity = '1';
-      setTimeout(() => {
+      dragHintTimer = setTimeout(() => {
         if (mode === 'playing' && el.dragHint) {
           el.dragHint.style.opacity = '0';
         }
@@ -1014,7 +1051,10 @@
     turboActiveTimer = TURBO_DURATION;
     turboBonusSpawnTimer = 0.15;
     slowTimer = 0;
+    stunTimer = 0;
+    reverseTimer = 0;
     dizzyTimer = 0;
+    if (el.reverseBorder) el.reverseBorder.classList.remove('reverse-active');
     hitStopTimer = 0.055;
     screenFlashAlpha = 0.58;
     screenFlashColor = state.selectedCat === 'luna' ? '#FF5BB2' : '#B8F566';
@@ -1045,47 +1085,91 @@
     return mood.rushDuration || BASE_RUSH_DURATION;
   }
 
-  function getDifficultyParams() {
-    const progress = clamp((ROUND_DURATION - timeLeft) / ROUND_DURATION, 0, 1);
-    const intensity = Math.pow(progress, 1.25);
-    const difficultyPct = Math.round(10 + intensity * 60); // 10% -> 70%
+  function lerp(a, b, t) {
+    return a + (b - a) * clamp(t, 0, 1);
+  }
 
+  function getDifficultyParams() {
     let level = 1;
     if (timeLeft <= 10) level = 5;
     else if (timeLeft <= 18) level = 4;
     else if (timeLeft <= 26) level = 3;
     else if (timeLeft <= 34) level = 2;
 
-    if (timeLeft <= SPRINT_THRESHOLD) {
-      const sp = clamp((SPRINT_THRESHOLD - timeLeft) / SPRINT_THRESHOLD, 0, 1);
+    if (timeLeft > 30) {
+      // Phase 1: 45s -> 30s (34% -> 45% hazards, 0.62s -> 0.44s, 1.20x -> 1.60x)
+      const p = (45 - timeLeft) / 15;
       return {
-        level: 5,
-        difficultyPct: Math.max(60, difficultyPct),
-        interval: 0.22 - sp * 0.04,       // 0.22s -> 0.18s
-        speedMult: 2.35 + sp * 0.30,      // 2.35x -> 2.65x
-        hazardProb: 0.38 + sp * 0.02,     // 38% -> 40%
-        doubleWaveChance: 0.65 + sp * 0.05,
-        tripleWaveChance: 0.28 + sp * 0.07,
-        swayMult: 2.0 + sp * 0.25,
-        goldenProb: 0.18
+        level,
+        difficultyPct: Math.round(lerp(25, 45, p)),
+        interval: lerp(0.62, 0.44, p),
+        speedMult: lerp(1.20, 1.60, p),
+        hazardProb: lerp(0.34, 0.45, p),
+        doubleWaveChance: lerp(0.25, 0.45, p),
+        tripleWaveChance: lerp(0.00, 0.14, p),
+        swayMult: lerp(1.0, 1.45, p),
+        goldenProb: 0.10
       };
     }
 
+    if (timeLeft > 15) {
+      // Phase 2: 30s -> 15s (45% -> 54% hazards, 0.44s -> 0.28s, 1.60x -> 2.15x)
+      const p = (30 - timeLeft) / 15;
+      return {
+        level,
+        difficultyPct: Math.round(lerp(45, 58, p)),
+        interval: lerp(0.44, 0.28, p),
+        speedMult: lerp(1.60, 2.15, p),
+        hazardProb: lerp(0.45, 0.54, p),
+        doubleWaveChance: lerp(0.45, 0.60, p),
+        tripleWaveChance: lerp(0.14, 0.28, p),
+        swayMult: lerp(1.45, 1.9, p),
+        goldenProb: 0.12
+      };
+    }
+
+    // Phase 3: 15s -> 0s (56% -> 62% hazards, 0.24s -> 0.17s, 2.35x -> 2.75x)
+    const p = (15 - timeLeft) / 15;
     return {
-      level,
-      difficultyPct,
-      interval: 0.72 - intensity * 0.50,        // 0.72s -> ~0.22s
-      speedMult: 1.15 + intensity * 1.20,       // 1.15x -> ~2.35x
-      hazardProb: 0.22 + intensity * 0.16,      // 22% -> ~38%
-      doubleWaveChance: 0.12 + intensity * 0.53,
-      tripleWaveChance: Math.max(0, (intensity - 0.25) * 0.42),
-      swayMult: 1.0 + intensity * 1.0,
-      goldenProb: 0.10 + intensity * 0.03
+      level: timeLeft <= 10 ? 5 : 4,
+      difficultyPct: Math.round(lerp(60, 70, p)),
+      interval: lerp(0.24, 0.17, p),
+      speedMult: lerp(2.35, 2.75, p),
+      hazardProb: lerp(0.56, 0.62, p),
+      doubleWaveChance: lerp(0.62, 0.54, p),
+      tripleWaveChance: lerp(0.30, 0.42, p),
+      swayMult: lerp(1.95, 2.25, p),
+      goldenProb: 0.15
     };
+  }
+
+  function pickHazardType() {
+    const hr = Math.random();
+    if (timeLeft <= 15) {
+      if (hr < 0.28) return 'bomb';
+      if (hr < 0.54) return 'chili';
+      if (hr < 0.74) return 'chocolate';
+      if (hr < 0.88) return 'onion';
+      return 'hairball';
+    }
+    if (timeLeft <= 30) {
+      if (hr < 0.22) return 'bomb';
+      if (hr < 0.44) return 'chili';
+      if (hr < 0.64) return 'chocolate';
+      if (hr < 0.82) return 'onion';
+      return 'hairball';
+    }
+    if (hr < 0.14) return 'bomb';
+    if (hr < 0.26) return 'chili';
+    if (hr < 0.48) return 'chocolate';
+    if (hr < 0.78) return 'onion';
+    return 'hairball';
   }
 
   function pickItemType(diff) {
     if (rushTimer > 0) {
+      // Even during Catnip Rush, bombs can still ambush you!
+      if (Math.random() < 0.16) return 'bomb';
       return Math.random() < 0.85 ? 'salmon' : 'golden';
     }
     let goldenProb = diff.goldenProb + (mood.goldenChanceBonus || 0);
@@ -1093,19 +1177,16 @@
 
     const r = Math.random();
     if (r < goldenProb) {
-      goldenCooldown = 5.0;
+      goldenCooldown = 5.5;
       return 'golden';
     }
     const rem = (r - goldenProb) / (1 - goldenProb);
     const hazProb = diff.hazardProb;
     if (rem < hazProb) {
-      const hr = Math.random();
-      if (hr < 0.36) return 'onion';
-      if (hr < 0.70) return 'chocolate';
-      return 'hairball';
+      return pickHazardType();
     }
     const sr = (rem - hazProb) / (1 - hazProb);
-    return sr < 0.64 ? 'chicken' : 'salmon';
+    return sr < 0.62 ? 'chicken' : 'salmon';
   }
 
   function getLaneX(laneIndex, laneCount) {
@@ -1123,22 +1204,29 @@
     const scale = 2.6;
     const size = 16 * scale;
     const margin = 28;
+    const isChili = type === 'chili';
     const x = typeof forcedX === 'number'
       ? clamp(forcedX, margin, viewW - margin)
-      : margin + Math.random() * Math.max(40, viewW - margin * 2);
-    const isHazard = def.kind === 'hard' || def.kind === 'slow';
-    const diveBoost = (def.kind === 'hard' && timeLeft <= 30) ? 1.22 : 1.0;
+      : (isChili
+        ? clamp(catX + (Math.random() - 0.5) * 18, margin, viewW - margin)
+        : margin + Math.random() * Math.max(40, viewW - margin * 2));
+    const isHazard = isHazardDef(def);
+    const diveBoost = isChili ? 1.45 : ((type === 'onion' || type === 'chocolate' || type === 'bomb') && timeLeft <= 30 ? 1.18 : 1.0);
     const speedScale = (opts && opts.speedScale) ? opts.speedScale : 1.0;
     const baseSpeed = (def.speedMin + Math.random() * (def.speedMax - def.speedMin)) * diveBoost * speedScale;
     const wobbleAmp = type === 'hairball'
       ? Math.min(40, 20 * diff.swayMult)
-      : (isHazard ? Math.min(26, 13 * diff.swayMult) : (type === 'golden' ? 8 : 5));
+      : (isChili ? 3 : (isHazard ? Math.min(26, 13 * diff.swayMult) : (type === 'golden' ? 8 : 5)));
+
+    // Give aimed chili a brief 0.35s top-screen target lock lead time!
+    const fallSpeedMult = (rushTimer > 0 ? 0.72 : 1.0) * diff.speedMult;
+    const lockLeadY = isChili ? (baseSpeed * fallSpeedMult * 0.35) : 0;
 
     items.push({
       type,
       def,
       x,
-      y: -size * 0.8 - (forcedDelayY || 0),
+      y: -size * 0.8 - (forcedDelayY || 0) - lockLeadY,
       size,
       scale,
       baseSpeed,
@@ -1147,8 +1235,10 @@
       isBonusRain: Boolean(opts && opts.isBonusRain)
     });
 
-    if (isHazard && (timeLeft <= 35 || baseSpeed > 220)) {
-      warnings.push({ x, life: 0.34, maxLife: 0.34 });
+    if (isChili) {
+      warnings.push({ x, life: 0.35, maxLife: 0.35, kind: 'lock' });
+    } else if (isHazard && (type === 'bomb' || timeLeft <= 35 || baseSpeed > 220)) {
+      warnings.push({ x, life: 0.34, maxLife: 0.34, kind: type === 'bomb' ? 'bomb' : 'warn' });
     }
   }
 
@@ -1252,7 +1342,7 @@
     const baseMult = isFever ? 2.0 : 1.0;
     const miloBonus = (catStats.comboExtraMult > 0 && combo >= 2) ? catStats.comboExtraMult : 0;
     const turboScoreMult = turboActiveTimer > 0
-      ? (state.selectedCat === 'milo' ? 3.0 : 1.5)
+      ? (state.selectedCat === 'milo' ? 2.5 : 1.5)
       : 1.0;
     const totalMult = (baseMult + miloBonus) * turboScoreMult;
 
@@ -1265,7 +1355,7 @@
     if (turboCharge >= 100 && !turboReadyNotified) {
       turboReadyNotified = true;
       RetroAudio.playTurboReady();
-      showToast('⚡ 滿氣啦！撳技能掣 / Space 發動絕招！', 2600);
+      showToast('⚡ 滿氣啦！撳右下角絕招掣！', 2200);
     }
   }
 
@@ -1308,7 +1398,7 @@
         spawnBurst(catX, getFloorY() - 36, ['#FF5BB2', '#FFD93D', '#B8F566', '#9EA6FF'], 16, true);
         spawnSnackCurtain(combo >= 15 ? 8 : 6);
         if (combo === 10) {
-          showFlashBanner('🍗 全屏零食雨！FOOD STORM! 🍣', 'pink');
+          showFlashBanner('🍗 全屏零食雨！小心陷阱！', 'pink');
         }
       } else if (combo >= 3) {
         comboSlamText = `${combo} HIT!`;
@@ -1330,9 +1420,9 @@
         spawnShockwave(item.x, item.y, '#FFD93D', 110);
         spawnBurst(item.x, item.y, ['#FFD93D', '#FF5BB2', '#B8F566', '#FFFFFF'], 18, true);
 
-        // Convert existing hazards into salmon!
+        // Convert existing non-bomb hazards into salmon (BOMBS STAY LETHAL!)
         items.forEach((other) => {
-          if (other !== item && (other.def.kind === 'hard' || other.def.kind === 'slow')) {
+          if (other !== item && isHazardDef(other.def) && other.type !== 'bomb') {
             other.type = 'salmon';
             other.def = ITEM_DEFS.salmon;
             spawnBurst(other.x, other.y, ['#B8F566', '#FFD93D'], 5, false);
@@ -1365,8 +1455,8 @@
       return;
     }
 
-    // Milo Turbo Skill grants full hazard immunity + ZAP bonus!
-    if (turboActiveTimer > 0 && state.selectedCat === 'milo') {
+    // Milo Turbo Skill slices non-bomb hazards for +15 ZAP (BOMBS remain lethal!)
+    if (turboActiveTimer > 0 && state.selectedCat === 'milo' && type !== 'bomb') {
       score += 15;
       RetroAudio.playZapHazard();
       vibrate(20);
@@ -1376,15 +1466,89 @@
       return;
     }
 
-    // Hard hazard (onion / chocolate)
-    if (item.def.kind === 'hard') {
-      score = Math.max(0, score - 10);
+    // Bomb (massive penalty, drains 35% Turbo, 0.7s stun — ALWAYS lethal!)
+    if (type === 'bomb') {
+      const penalty = Math.max(80, Math.round(score * 0.15));
+      score = Math.max(0, score - penalty);
       combo = 0;
       comboTimer = 0;
       isFever = false;
       currentChickenStreak = 0;
-      dizzyTimer = DIZZY_DURATION;
-      shakeTimer = 0.3;
+      turboCharge = Math.max(0, turboCharge - 35);
+      if (turboCharge < 100) turboReadyNotified = false;
+      stunTimer = STUN_BOMB_DURATION;
+      dizzyTimer = STUN_BOMB_DURATION;
+      shakeTimer = 0.42;
+      shakeIntensity = 15;
+      screenFlashAlpha = 0.65;
+      screenFlashColor = '#FF2E63';
+      catPose = 'dizzy';
+      catScaleX = 1.42;
+      catScaleY = 0.62;
+      RetroAudio.playBombExplode();
+      vibrate([60, 30, 80]);
+      spawnPopup(item.x, item.y - 16, `💥 BOOM! -${penalty}`, '#FF2E63', true);
+      spawnShockwave(item.x, item.y, '#FF2E63', 115);
+      spawnBurst(item.x, item.y, ['#FF2E63', '#FFD93D', '#1A1A1A', '#FF9F43'], 18, false);
+      return;
+    }
+
+    // Aimed Blazing Chili (-35, 0.4s stun)
+    if (type === 'chili') {
+      score = Math.max(0, score - 35);
+      combo = 0;
+      comboTimer = 0;
+      isFever = false;
+      currentChickenStreak = 0;
+      stunTimer = STUN_CHILI_DURATION;
+      dizzyTimer = STUN_CHILI_DURATION;
+      shakeTimer = 0.28;
+      shakeIntensity = 11;
+      screenFlashAlpha = 0.42;
+      screenFlashColor = '#FF6B00';
+      catPose = 'dizzy';
+      catScaleX = 0.78;
+      catScaleY = 1.28;
+      RetroAudio.playHazardHard();
+      vibrate([45, 20, 45]);
+      spawnPopup(item.x, item.y - 12, '🔥 -35', '#FF2E63', true);
+      spawnShockwave(item.x, item.y, '#FF6B00', 76);
+      spawnBurst(item.x, item.y, ['#FF2E63', '#FF9F43', '#FFD93D'], 12, false);
+      return;
+    }
+
+    // Reverse Chocolate (-30, inverts Left/Right controls for 1.8s!)
+    if (type === 'chocolate') {
+      score = Math.max(0, score - 30);
+      combo = 0;
+      comboTimer = 0;
+      isFever = false;
+      currentChickenStreak = 0;
+      reverseTimer = REVERSE_DURATION;
+      shakeTimer = 0.30;
+      shakeIntensity = 9;
+      screenFlashAlpha = 0.38;
+      screenFlashColor = '#7C3AED';
+      catScaleX = 0.84;
+      catScaleY = 1.20;
+      RetroAudio.playReverseCurse();
+      vibrate([30, 25, 30, 25]);
+      spawnPopup(item.x, item.y - 12, '?! 反向! -30', '#7C3AED', true);
+      spawnShockwave(item.x, item.y, '#7C3AED', 80);
+      spawnBurst(item.x, item.y, ['#7C3AED', '#FF5BB2', '#1A1A1A'], 12, false);
+      return;
+    }
+
+    // Onion (-25, 0.65s stun + X_X)
+    if (type === 'onion') {
+      score = Math.max(0, score - 25);
+      combo = 0;
+      comboTimer = 0;
+      isFever = false;
+      currentChickenStreak = 0;
+      stunTimer = STUN_ONION_DURATION;
+      dizzyTimer = STUN_ONION_DURATION;
+      shakeTimer = 0.30;
       shakeIntensity = 10;
       screenFlashAlpha = 0.35;
       screenFlashColor = '#E11D48';
@@ -1393,26 +1557,26 @@
       catScaleY = 1.24;
       RetroAudio.playHazardHard();
       vibrate([35, 25, 45]);
-      spawnPopup(item.x, item.y - 10, '-10 X_X', '#E11D48', true);
+      spawnPopup(item.x, item.y - 10, '-25 X_X', '#E11D48', true);
       spawnShockwave(item.x, item.y, '#E11D48', 65);
       spawnBurst(item.x, item.y, ['#8E44AD', '#1A1A1A', '#FF6F7D'], 11, false);
       return;
     }
 
-    // Soft hazard (hairball)
-    if (item.def.kind === 'slow') {
-      score = Math.max(0, score - 5);
+    // Soft hazard (hairball: -15, heavy 55% slow for 2.2s)
+    if (type === 'hairball') {
+      score = Math.max(0, score - 15);
       combo = 0;
       comboTimer = 0;
       isFever = false;
       currentChickenStreak = 0;
       slowTimer = SLOW_DURATION;
-      shakeTimer = 0.18;
-      shakeIntensity = 6;
+      shakeTimer = 0.22;
+      shakeIntensity = 7;
       RetroAudio.playHazardSlow();
-      vibrate(35);
-      spawnPopup(item.x, item.y - 10, '-5 減速!', '#6D28D9', false);
-      spawnBurst(item.x, item.y, ['#9B8FA8', '#C4B5FD', '#FFFFFF'], 8, false);
+      vibrate(40);
+      spawnPopup(item.x, item.y - 10, '-15 減速!', '#6D28D9', false);
+      spawnBurst(item.x, item.y, ['#9B8FA8', '#C4B5FD', '#FFFFFF'], 9, false);
     }
   }
 
@@ -1449,31 +1613,34 @@
     if (el.sprintBorder) {
       el.sprintBorder.classList.toggle('sprint-active', urgent && mode === 'playing');
     }
+    if (el.reverseBorder) {
+      el.reverseBorder.classList.toggle('reverse-active', reverseTimer > 0 && mode === 'playing');
+    }
 
-    // Turbo Button UI
+    // Mobile-only Turbo Button UI
     if (el.btnTurbo) {
       const isReady = turboCharge >= 100 && turboActiveTimer <= 0;
       const isActive = turboActiveTimer > 0;
       el.btnTurbo.classList.toggle('ready', isReady);
       el.btnTurbo.classList.toggle('active', isActive);
-      el.btnTurbo.setAttribute('aria-disabled', (isReady) ? 'false' : 'true');
+      el.btnTurbo.setAttribute('aria-disabled', isReady ? 'false' : 'true');
 
       if (isActive) {
         if (el.turboFill) el.turboFill.style.width = `${(turboActiveTimer / TURBO_DURATION) * 100}%`;
         if (el.turboLabel) el.turboLabel.textContent = `★ 絕招 ${turboActiveTimer.toFixed(1)}s`;
         if (el.turboSub) {
           const catId = GameStorage.getState().selectedCat;
-          el.turboSub.textContent = catId === 'luna' ? '零食大吸力中!' : '閃電暴走 ×3!';
+          el.turboSub.textContent = catId === 'luna' ? '黑洞吸力中!' : '暴走×2.5!';
         }
       } else if (isReady) {
         if (el.turboFill) el.turboFill.style.width = '100%';
         if (el.turboLabel) el.turboLabel.textContent = '⚡ 發動技能!';
-        if (el.turboSub) el.turboSub.textContent = '撳我 / Space';
+        if (el.turboSub) el.turboSub.textContent = '撳我發動!';
       } else {
         const pctTurbo = Math.floor(turboCharge);
         if (el.turboFill) el.turboFill.style.width = `${pctTurbo}%`;
         if (el.turboLabel) el.turboLabel.textContent = `⚡ TURBO ${pctTurbo}%`;
-        if (el.turboSub) el.turboSub.textContent = '接零食儲氣';
+        if (el.turboSub) el.turboSub.textContent = '儲滿撳掣';
       }
     }
 
@@ -1482,8 +1649,14 @@
       const diff = getDifficultyParams();
       const chips = [];
       chips.push(`<span class="status-chip" style="background:${diff.level >= 5 ? '#FF2E63;color:#FFFFFF' : (diff.level >= 3 ? '#FFD93D;color:#1A1A1A' : '#FFFFFF;color:#1A1A1A')}">LV.${diff.level} ${diff.difficultyPct}%</span>`);
+      if (reverseTimer > 0) {
+        chips.push(`<span class="status-chip status-chip-reverse">混亂反向 ${reverseTimer.toFixed(1)}s</span>`);
+      }
+      if (stunTimer > 0) {
+        chips.push(`<span class="status-chip" style="background:#FF2E63;color:#FFFFFF">暈眩 ${stunTimer.toFixed(1)}s</span>`);
+      }
       if (turboActiveTimer > 0) {
-        chips.push(`<span class="status-chip status-chip-turbo">⚡ ${state.selectedCat === 'luna' ? '大吸力' : '暴走×3'} ${turboActiveTimer.toFixed(1)}s</span>`);
+        chips.push(`<span class="status-chip status-chip-turbo">⚡ ${state.selectedCat === 'luna' ? '大吸力' : '暴走×2.5'} ${turboActiveTimer.toFixed(1)}s</span>`);
       }
       if (rushTimer > 0) {
         chips.push(`<span class="status-chip status-chip-rush">★ 狂熱 ${rushTimer.toFixed(1)}s</span>`);
@@ -1553,6 +1726,8 @@
     if (rushTimer > 0) rushTimer = Math.max(0, rushTimer - dt);
     if (turboActiveTimer > 0) turboActiveTimer = Math.max(0, turboActiveTimer - dt);
     if (slowTimer > 0) slowTimer = Math.max(0, slowTimer - dt);
+    if (stunTimer > 0) stunTimer = Math.max(0, stunTimer - dt);
+    if (reverseTimer > 0) reverseTimer = Math.max(0, reverseTimer - dt);
     if (dizzyTimer > 0) dizzyTimer = Math.max(0, dizzyTimer - dt);
     if (happyTimer > 0) happyTimer = Math.max(0, happyTimer - dt);
     if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
@@ -1567,18 +1742,23 @@
     catScaleX += (1 - catScaleX) * Math.min(1, dt * 14);
     catScaleY += (1 - catScaleY) * Math.min(1, dt * 14);
 
-    // Move cat smoothly
+    // Move cat smoothly (frozen while stunned; inverted while reverse-cursed!)
     const prevX = catX;
-    const speedFactor = (slowTimer > 0 ? 0.55 : 1.0) * (turboActiveTimer > 0 && state.selectedCat === 'milo' ? 1.5 : 1.0);
-    const keyMove = (keysHeld.right ? 1 : 0) - (keysHeld.left ? 1 : 0);
-    if (keyMove !== 0) {
-      pointerDragging = false;
-      hideDragHintSoon();
-      catX += keyMove * catStats.keySpeed * speedFactor * dt;
+    if (stunTimer <= 0) {
+      const speedFactor = (slowTimer > 0 ? 0.45 : 1.0) * (turboActiveTimer > 0 && state.selectedCat === 'milo' ? 1.45 : 1.0);
+      const rawKeyMove = (keysHeld.right ? 1 : 0) - (keysHeld.left ? 1 : 0);
+      const keyMove = reverseTimer > 0 ? -rawKeyMove : rawKeyMove;
+      if (keyMove !== 0) {
+        pointerDragging = false;
+        hideDragHintSoon();
+        catX += keyMove * catStats.keySpeed * speedFactor * dt;
+        catTargetX = catX;
+      } else if (pointerDragging) {
+        const lerpAmt = 1 - Math.pow(1 - Math.min(0.85, catStats.dragLerp * speedFactor), dt * 60);
+        catX += (catTargetX - catX) * lerpAmt;
+      }
+    } else {
       catTargetX = catX;
-    } else if (pointerDragging) {
-      const lerpAmt = 1 - Math.pow(1 - Math.min(0.85, catStats.dragLerp * speedFactor), dt * 60);
-      catX += (catTargetX - catX) * lerpAmt;
     }
     catX = clamp(catX, 34, viewW - 34);
     const vx = (catX - prevX) / Math.max(dt, 0.001);
@@ -1603,7 +1783,7 @@
     }
 
     // Cat pose selection
-    if (dizzyTimer > 0) {
+    if (dizzyTimer > 0 || stunTimer > 0) {
       catPose = 'dizzy';
     } else if (happyTimer > 0) {
       catPose = 'happy';
@@ -1618,7 +1798,7 @@
       catPose = Math.floor(animTime * 2.5) % 2 === 0 ? 'idle_0' : 'idle_1';
     }
 
-    // Escalating 10% -> 70% wave spawning with 5-lane fair safe corridors
+    // Escalating 5-trap wave spawning (max 3 hazards in 5 lanes so 2 lanes stay navigable)
     const diff = getDifficultyParams();
     let interval = diff.interval;
     if (rushTimer > 0) interval = 0.24;
@@ -1643,44 +1823,51 @@
       let hazardsInWave = 0;
       for (let w = 0; w < waveCount; w++) {
         let t = pickItemType(diff);
-        const isH = ITEM_DEFS[t].kind === 'hard' || ITEM_DEFS[t].kind === 'slow';
-        if (isH && hazardsInWave >= 2) {
-          t = Math.random() < 0.65 ? 'chicken' : 'salmon';
+        const isH = isHazardDef(ITEM_DEFS[t]);
+        if (isH && hazardsInWave >= 3) {
+          t = Math.random() < 0.62 ? 'chicken' : 'salmon';
         } else if (isH) {
           hazardsInWave += 1;
         }
-        spawnItem(t, getLaneX(lanes[w % lanes.length], 5), w * (28 + Math.random() * 26));
+        const laneX = t === 'chili' ? undefined : getLaneX(lanes[w % lanes.length], 5);
+        spawnItem(t, laneX, w * (28 + Math.random() * 26));
       }
 
       spawnTimer = interval * (0.85 + Math.random() * 0.28);
     }
 
-    // Combo Screen-Filling Food Flood!
+    // Combo Screen-Filling Food Flood — WITH sneaky traps mixed in every other burst!
     if (combo >= 3 && items.length < MAX_ITEMS) {
       comboFloodTimer -= dt;
       if (comboFloodTimer <= 0) {
+        comboFloodBurstCount += 1;
         let floodCount = 1 + (Math.random() < 0.5 ? 1 : 0);
         let floodInterval = 0.48;
         if (combo >= 10) {
           floodCount = 3 + (Math.random() < 0.5 ? 1 : 0);
-          floodInterval = 0.22;
+          floodInterval = 0.24;
         } else if (combo >= 6) {
           floodCount = 2 + (Math.random() < 0.5 ? 1 : 0);
-          floodInterval = 0.34;
+          floodInterval = 0.36;
         }
         const fLanes = [0, 1, 2, 3, 4];
         for (let i = fLanes.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           const tmp = fLanes[i]; fLanes[i] = fLanes[j]; fLanes[j] = tmp;
         }
+        const mixSneakyTrap = rushTimer <= 0 && comboFloodBurstCount % 2 === 0;
+        const sneakyPool = ['bomb', 'chili', 'onion', 'chocolate'];
         for (let k = 0; k < floodCount; k++) {
           if (items.length >= MAX_ITEMS) break;
           let stype = Math.random() < 0.58 ? 'chicken' : 'salmon';
-          if (combo >= 10 && k === 0 && goldenCooldown <= 0 && Math.random() < 0.14) {
+          if (mixSneakyTrap && k === floodCount - 1) {
+            stype = sneakyPool[Math.floor(Math.random() * sneakyPool.length)];
+          } else if (combo >= 10 && k === 0 && goldenCooldown <= 0 && Math.random() < 0.14) {
             stype = 'golden';
-            goldenCooldown = 4.5;
+            goldenCooldown = 5.0;
           }
-          spawnItem(stype, getLaneX(fLanes[k % fLanes.length], 5), k * 24, { isBonusRain: true, speedScale: 0.90 });
+          const fx = stype === 'chili' ? undefined : getLaneX(fLanes[k % fLanes.length], 5);
+          spawnItem(stype, fx, k * 24, { isBonusRain: true, speedScale: 0.90 });
         }
         comboFloodTimer = floodInterval;
       }
@@ -1701,7 +1888,7 @@
     const catRect = getCatRect();
     const baseCatchHalfW = 24;
     const snackCatchHalfW = baseCatchHalfW * catStats.snackHitboxMult;
-    const hazardCatchHalfW = 19; // Always fair, Luna magnet NEVER enlarges hazard hits!
+    const hazardCatchHalfW = 22; // Tighter 22px half-width for sharper dodging!
     const catchTop = catRect.drawY + 6;
     const catchBottom = catRect.footY - 2;
     const floorY = getFloorY();
@@ -1714,18 +1901,18 @@
       it.wobblePhase += dt * 3.1;
       let drawX = it.x + Math.sin(it.wobblePhase) * it.wobbleAmp;
 
-      const isHazard = it.def.kind === 'hard' || it.def.kind === 'slow';
+      const isHazard = isHazardDef(it.def);
 
-      // Luna Turbo Active Skill: pull ALL good snacks + zap nearby hazards!
+      // Luna Turbo Active Skill: pull ALL good snacks + zap non-bomb hazards within 85px!
       if (turboActiveTimer > 0 && state.selectedCat === 'luna') {
         if (!isHazard && it.y > 10) {
           const dxPull = catRect.cx - it.x;
           it.x += dxPull * Math.min(1, dt * 7.2);
           it.y += (floorY - 24 - it.y) * Math.min(1, dt * 2.2);
           drawX = it.x;
-        } else if (isHazard) {
+        } else if (isHazard && it.type !== 'bomb') {
           const dist = Math.hypot(drawX - catRect.cx, it.y - (floorY - 28));
-          if (dist < 110) {
+          if (dist < 85) {
             score += 10;
             RetroAudio.playZapHazard();
             spawnPopup(drawX, it.y, 'ZAP +10', '#FF5BB2', false);
@@ -1814,7 +2001,7 @@
 
     ctx.save();
     if (shakeTimer > 0) {
-      const mag = shakeIntensity * (shakeTimer / 0.3);
+      const mag = shakeIntensity * Math.min(1.1, shakeTimer / 0.3);
       ctx.translate(
         Math.round((Math.random() * 2 - 1) * mag),
         Math.round((Math.random() * 2 - 1) * mag)
@@ -1908,22 +2095,47 @@
       }
     }
 
-    // Top-screen red "!" hazard preview warnings
+    // Top-screen hazard preview warnings & aimed chili target locks
     warnings.forEach((w) => {
-      const blink = Math.sin(animTime * 30) > -0.2;
+      const blink = Math.sin(animTime * 34) > -0.25;
       if (!blink) return;
-      const wx = Math.round(clamp(w.x, 20, viewW - 20));
-      const wy = 92;
-      ctx.fillStyle = '#E11D48';
-      ctx.fillRect(wx - 9, wy - 9, 18, 18);
-      ctx.strokeStyle = '#1A1A1A';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(wx - 9, wy - 9, 18, 18);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = '900 12px monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('!', wx, wy + 1);
+      const wx = Math.round(clamp(w.x, 22, viewW - 22));
+      const wy = 94;
+      if (w.kind === 'lock') {
+        // Aimed Chili laser target lock line + pulsing crosshair
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 46, 99, 0.42)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(wx, wy + 12);
+        ctx.lineTo(wx, floorY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        ctx.fillStyle = '#FF2E63';
+        ctx.fillRect(wx - 11, wy - 11, 22, 22);
+        ctx.strokeStyle = '#FFD93D';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(wx - 11, wy - 11, 22, 22);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '900 13px monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('!', wx, wy + 1);
+      } else {
+        ctx.fillStyle = w.kind === 'bomb' ? '#1A1A1A' : '#E11D48';
+        ctx.fillRect(wx - 9, wy - 9, 18, 18);
+        ctx.strokeStyle = w.kind === 'bomb' ? '#FF2E63' : '#1A1A1A';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(wx - 9, wy - 9, 18, 18);
+        ctx.fillStyle = w.kind === 'bomb' ? '#FFD93D' : '#FFFFFF';
+        ctx.font = '900 12px monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('!', wx, wy + 1);
+      }
     });
 
     // Giant central Combo Slam graphic (behind items so gameplay stays clear)
@@ -1957,20 +2169,36 @@
           const ang = animTime * 6 + (k * Math.PI * 2) / 3;
           PixelSprites.draw(ctx, 'icon_star', dx + Math.cos(ang) * 25 - 4, dy + Math.sin(ang) * 21 - 4, 1, false);
         }
-      } else if (it.def.kind === 'hard' || it.def.kind === 'slow') {
-        // Subtle hazard halo + crisp red "!" warning pip right above
-        ctx.fillStyle = it.def.kind === 'hard' ? 'rgba(225, 29, 72, 0.2)' : 'rgba(124, 58, 237, 0.2)';
-        ctx.fillRect(drawX - 2, drawY - 2, it.size + 4, it.size + 4);
-        ctx.fillStyle = it.def.kind === 'hard' ? '#E11D48' : '#7C3AED';
-        ctx.fillRect(dx - 6, drawY - 12, 12, 10);
-        ctx.strokeStyle = '#1A1A1A';
+      } else if (isHazardDef(it.def)) {
+        const isBomb = it.type === 'bomb';
+        const isChili = it.type === 'chili';
+        const isReverse = it.type === 'chocolate';
+        const isSlow = it.type === 'hairball';
+
+        // Distinct hazard halo + crisp danger pip right above
+        if (isBomb) {
+          const pulse = 0.28 + Math.sin(animTime * 22) * 0.14;
+          ctx.fillStyle = `rgba(255, 46, 99, ${pulse.toFixed(2)})`;
+          ctx.fillRect(drawX - 4, drawY - 4, it.size + 8, it.size + 8);
+        } else if (isChili) {
+          ctx.fillStyle = 'rgba(255, 107, 0, 0.28)';
+          ctx.fillRect(drawX - 2, drawY - 6, it.size + 4, it.size + 8);
+        } else {
+          ctx.fillStyle = isReverse ? 'rgba(124, 58, 237, 0.24)' : (isSlow ? 'rgba(139, 92, 246, 0.20)' : 'rgba(225, 29, 72, 0.20)');
+          ctx.fillRect(drawX - 2, drawY - 2, it.size + 4, it.size + 4);
+        }
+
+        const pipW = isReverse ? 14 : 12;
+        ctx.fillStyle = isBomb ? '#1A1A1A' : (isChili ? '#FF2E63' : (isReverse || isSlow ? '#7C3AED' : '#E11D48'));
+        ctx.fillRect(dx - pipW / 2, drawY - 12, pipW, 10);
+        ctx.strokeStyle = isBomb ? '#FFD93D' : '#1A1A1A';
         ctx.lineWidth = 1.5;
-        ctx.strokeRect(dx - 6, drawY - 12, 12, 10);
-        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeRect(dx - pipW / 2, drawY - 12, pipW, 10);
+        ctx.fillStyle = isBomb ? '#FFD93D' : '#FFFFFF';
         ctx.font = '900 8px monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('!', dx, drawY - 7);
+        ctx.fillText(isReverse ? '?' : '!', dx, drawY - 7);
       }
 
       PixelSprites.draw(ctx, it.def.sprite, drawX, drawY, it.scale, false);
@@ -2029,7 +2257,7 @@
         ctx.strokeStyle = 'rgba(255, 91, 178, 0.4)';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(Math.round(catRect.cx), Math.round(catRect.drawY + catRect.drawH * 0.5), 110, 0, Math.PI * 2);
+        ctx.arc(Math.round(catRect.cx), Math.round(catRect.drawY + catRect.drawH * 0.5), 85, 0, Math.PI * 2);
         ctx.stroke();
       }
       ctx.restore();
@@ -2051,6 +2279,10 @@
       ctx.fillStyle = 'rgba(139, 92, 246, 0.24)';
       ctx.fillRect(Math.round(catRect.drawX - 4), Math.round(catRect.drawY + 6), Math.round(catRect.drawW + 8), Math.round(catRect.drawH - 6));
     }
+    if (reverseTimer > 0) {
+      ctx.fillStyle = 'rgba(124, 58, 237, 0.22)';
+      ctx.fillRect(Math.round(catRect.drawX - 6), Math.round(catRect.drawY + 2), Math.round(catRect.drawW + 12), Math.round(catRect.drawH));
+    }
 
     // Apply squash-and-stretch spring centered at cat's feet
     ctx.save();
@@ -2069,8 +2301,8 @@
     );
     ctx.restore();
 
-    // Dizzy speech bubble "X_X" + orbiting pixel stars
-    if (dizzyTimer > 0) {
+    // Dizzy speech bubble "X_X" OR Reverse curse bubble "?! 反向!"
+    if (dizzyTimer > 0 || stunTimer > 0) {
       for (let k = 0; k < 3; k++) {
         const ang = animTime * 9 + (k * Math.PI * 2) / 3;
         PixelSprites.draw(ctx, 'icon_star', catRect.cx + Math.cos(ang) * 26 - 4, catRect.drawY - 6 + Math.sin(ang) * 7, 1, false);
@@ -2095,6 +2327,27 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('X_X', Math.round(catRect.cx), by + 12);
+    } else if (reverseTimer > 0) {
+      const bx = Math.round(catRect.cx - 34);
+      const by = Math.round(catRect.drawY - 34);
+      ctx.fillStyle = '#7C3AED';
+      ctx.fillRect(bx, by, 68, 22);
+      ctx.strokeStyle = '#1A1A1A';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(bx, by, 68, 22);
+      ctx.fillStyle = '#7C3AED';
+      ctx.fillRect(Math.round(catRect.cx - 4), by + 20, 8, 5);
+      ctx.strokeStyle = '#1A1A1A';
+      ctx.beginPath();
+      ctx.moveTo(Math.round(catRect.cx - 5), by + 22);
+      ctx.lineTo(Math.round(catRect.cx), by + 27);
+      ctx.lineTo(Math.round(catRect.cx + 5), by + 22);
+      ctx.stroke();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 11px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('?! 反向!', Math.round(catRect.cx), by + 11);
     }
 
     // 7. Particles
@@ -2145,7 +2398,10 @@
   function endRound() {
     mode = 'gameover';
     pointerDragging = false;
-    el.sprintBorder.classList.remove('sprint-active');
+    reverseTimer = 0;
+    stunTimer = 0;
+    if (el.sprintBorder) el.sprintBorder.classList.remove('sprint-active');
+    if (el.reverseBorder) el.reverseBorder.classList.remove('reverse-active');
     RetroAudio.setBgmMode('menu');
 
     const state = GameStorage.getState();
@@ -2314,9 +2570,13 @@
         turboActiveTimer,
         rushTimer,
         slowTimer,
+        stunTimer,
+        reverseTimer,
         dizzyTimer,
         catX,
+        itemsCount: items.length,
         bgmMode: RetroAudio.getBgmMode(),
+        audio: RetroAudio.getDebugStatus ? RetroAudio.getDebugStatus() : null,
         storage: GameStorage.getState()
       }),
       finishRound: (opts) => {
