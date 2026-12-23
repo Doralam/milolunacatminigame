@@ -163,6 +163,7 @@
       outfitLevels: {},
       gachaPitySSR: 0,
       totalPulls: 0,
+      hasCompletedIntroRound: false,
       muted: false,
       badges: {
         chickenStreak10: { progress: 0, target: 10, unlocked: false },
@@ -275,6 +276,7 @@
       outfitLevels,
       gachaPitySSR: Math.max(0, Math.floor(Number(raw.gachaPitySSR) || 0)),
       totalPulls: Math.max(0, Math.floor(Number(raw.totalPulls) || 0)),
+      hasCompletedIntroRound: Boolean(raw.hasCompletedIntroRound),
       muted: Boolean(raw.muted),
       badges
     };
@@ -689,6 +691,13 @@
     return true;
   }
 
+  function markIntroRoundCompleted() {
+    const state = load();
+    state.hasCompletedIntroRound = true;
+    save(state);
+    return true;
+  }
+
   function setMuted(muted) {
     const state = load();
     state.muted = Boolean(muted);
@@ -734,6 +743,7 @@
     equipOutfit,
     setPlayerName,
     setSelectedCat,
+    markIntroRoundCompleted,
     setMuted
   };
 })(typeof window !== 'undefined' ? window : globalThis);

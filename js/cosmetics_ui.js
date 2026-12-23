@@ -224,21 +224,21 @@
 
     if (el.btnInspectorEquip) {
       el.btnInspectorEquip.classList.toggle('hidden', !owned);
-      el.btnInspectorEquip.textContent = isEquipped ? '除下' : '✓ 穿戴';
+      el.btnInspectorEquip.textContent = isEquipped ? '✕ 除下' : '✓ 穿戴';
       el.btnInspectorEquip.className = owned
-        ? `pixel-btn ${isEquipped ? 'pixel-btn-white' : 'pixel-btn-lime'} inspector-btn`
+        ? `pixel-btn ${isEquipped ? 'pixel-btn-white' : 'pixel-btn-pink'} inspector-btn`
         : 'hidden';
     }
 
     if (el.btnInspectorUpgrade) {
       if (owned && nextCost !== null) {
         el.btnInspectorUpgrade.classList.remove('hidden');
-        el.btnInspectorUpgrade.textContent = `⬆ 升 LV.${lv + 1} (${nextCost}🐟)`;
+        el.btnInspectorUpgrade.textContent = `⬆ LV.${lv + 1} (${nextCost}🐟)`;
         el.btnInspectorUpgrade.disabled = state.totalFish < nextCost;
         el.btnInspectorUpgrade.className = `pixel-btn ${state.totalFish >= nextCost ? 'pixel-btn-gold' : 'pixel-btn-white'} inspector-btn`;
       } else if (owned && lv >= GameStorage.MAX_COSMETIC_LEVEL) {
         el.btnInspectorUpgrade.classList.remove('hidden');
-        el.btnInspectorUpgrade.textContent = `★ MAX LV.${GameStorage.MAX_COSMETIC_LEVEL}`;
+        el.btnInspectorUpgrade.textContent = `★ MAX`;
         el.btnInspectorUpgrade.disabled = true;
         el.btnInspectorUpgrade.className = 'pixel-btn pixel-btn-white inspector-btn';
       } else {
@@ -481,19 +481,19 @@
         : `距離必中 SSR 仲差 ${rem} 抽`;
     }
     if (el.btnGachaSingle) {
-      el.btnGachaSingle.textContent = `🎲 單抽 (${singleCost}🐟)`;
+      el.btnGachaSingle.textContent = `🎲 ${singleCost}🐟`;
       el.btnGachaSingle.disabled = state.totalFish < singleCost;
     }
     if (el.btnGachaMulti) {
-      el.btnGachaMulti.textContent = `✨ 五連抽 (${multiCost}🐟・保底SR+)`;
+      el.btnGachaMulti.textContent = `✨ ×5 (${multiCost}🐟)`;
       el.btnGachaMulti.disabled = state.totalFish < multiCost;
     }
     if (el.btnGachaAgainSingle) {
-      el.btnGachaAgainSingle.textContent = `🎲 再抽 (${singleCost}🐟)`;
+      el.btnGachaAgainSingle.textContent = `🎲 ${singleCost}🐟`;
       el.btnGachaAgainSingle.disabled = state.totalFish < singleCost;
     }
     if (el.btnGachaAgainMulti) {
-      el.btnGachaAgainMulti.textContent = `✨ 五連 (${multiCost}🐟)`;
+      el.btnGachaAgainMulti.textContent = `✨ ×5 (${multiCost}🐟)`;
       el.btnGachaAgainMulti.disabled = state.totalFish < multiCost;
     }
   }
@@ -897,34 +897,63 @@
     // Stats strip
     const chips = [
       { label: `MAX COMBO ×${maxCombo}`, bg: '#FFFDF0' },
-      { label: `+${earnedFish} 小魚乾`, bg: '#DCFCE7' }
+      { label: `+${earnedFish} 小魚乾`, bg: '#FFF1B5' }
     ];
     chips.forEach((ch, idx) => {
       const rx = idx === 0 ? 116 : 374;
       ctx.fillStyle = ch.bg;
-      ctx.fillRect(rx, 728, 230, 48);
+      ctx.fillRect(rx, 708, 230, 46);
       ctx.strokeStyle = '#1A1A1A';
       ctx.lineWidth = 4;
-      ctx.strokeRect(rx, 728, 230, 48);
+      ctx.strokeRect(rx, 708, 230, 46);
       ctx.font = '900 20px "Noto Sans TC", sans-serif';
       ctx.fillStyle = '#1A1A1A';
-      ctx.fillText(ch.label, rx + 115, 753);
+      ctx.fillText(ch.label, rx + 115, 732);
     });
 
-    // 6. Footer Challenge Link
+    // 6. Footer Challenge Panel with Scannable QR Code (zero username/URL text!)
+    let shareUrl = 'https://doralam.github.io/milolunacatminigame/';
+    try {
+      if (
+        global.location &&
+        /^https?:\/\//.test(global.location.href) &&
+        !/localhost|127\.0\.0\.1/.test(global.location.href)
+      ) {
+        shareUrl = `${global.location.origin}${global.location.pathname}`;
+      }
+    } catch (_e) {}
+
     ctx.fillStyle = '#1A1A1A';
-    ctx.fillRect(80, 816, W - 160, 86);
+    ctx.fillRect(62, 782, 608, 144);
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(74, 810, W - 160, 86);
+    ctx.fillRect(56, 776, 608, 144);
     ctx.strokeStyle = '#1A1A1A';
     ctx.lineWidth = 5;
-    ctx.strokeRect(74, 810, W - 160, 86);
-    ctx.font = '900 26px "Noto Sans TC", sans-serif';
+    ctx.strokeRect(56, 776, 608, 144);
+
+    ctx.save();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = '900 32px "Noto Sans TC", sans-serif';
     ctx.fillStyle = '#FF5BB2';
-    ctx.fillText('夠膽就破我紀錄！', W / 2, 839);
-    ctx.font = '900 18px "Noto Sans TC", sans-serif';
+    ctx.fillText('夠膽就破我紀錄！', 84, 824);
+    ctx.font = '900 22px "Noto Sans TC", sans-serif';
     ctx.fillStyle = '#1A1A1A';
-    ctx.fillText('doralam.github.io/milolunacatminigame', W / 2, 874);
+    ctx.fillText('📱 掃描右邊 QR Code', 84, 864);
+    ctx.font = '800 20px "Noto Sans TC", sans-serif';
+    ctx.fillStyle = '#57534E';
+    ctx.fillText('即刻免費開玩！', 84, 896);
+    ctx.restore();
+
+    // Pure white 128x128 QR code frame with crisp black border
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(516, 784, 128, 128);
+    ctx.strokeStyle = '#1A1A1A';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(516, 784, 128, 128);
+    if (global.PixelQRCode && global.PixelQRCode.drawToCanvas) {
+      global.PixelQRCode.drawToCanvas(ctx, shareUrl, 520, 788, 120, { color: '#1A1A1A', pad: 16 });
+    }
 
     return c.toDataURL('image/jpeg', 0.92);
   }
