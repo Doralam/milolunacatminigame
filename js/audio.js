@@ -840,10 +840,46 @@
     if (ctx.state === 'running') scheduleSfxTone(ctx, opts);
   }
 
-  function noiseBurst({ duration = 0.12, gain = 0.24, delay = 0 }) {
+  let duckTimer = null;
+
+  function duckBgm(factor, durationMs) {
     if (muted) return;
-    const ctx = ensureContext();
-    if (!ctx || ctx.state !== 'running') return;
+    const f = Math.max(0.15, Math.min(1, Number(factor) || 0.36));
+    const ms = Math.max(120, Math.min(1200, Number(durationMs) || 320));
+    const htmlEl = typeof document !== 'undefined' && document.getElementById
+      ? document.getElementById(activeHtmlTrack === 'play' ? 'bgm-play-audio' : 'bgm-menu-audio')
+      : null;
+    if (htmlEl && activeEngine === 'html5') {
+      try { htmlEl.volume = 0.78 * f; } catch (_e) {}
+    }
+    if (audioCtx && bgmGain && bgmGain.gain) {
+      try {
+        if (typeof bgmGain.gain.setTargetAtTime === 'function') {
+          bgmGain.gain.setTargetAtTime(0.58 * f, audioCtx.currentTime || 0, 0.015);
+        } else {
+          bgmGain.gain.value = 0.58 * f;
+        }
+      } catch (_e) {}
+    }
+    if (duckTimer) clearTimeout(duckTimer);
+    duckTimer = setTimeout(() => {
+      duckTimer = null;
+      if (htmlEl && !muted) {
+        try { htmlEl.volume = 0.78; } catch (_e) {}
+      }
+      if (audioCtx && bgmGain && bgmGain.gain) {
+        try {
+          if (typeof bgmGain.gain.setTargetAtTime === 'function') {
+            bgmGain.gain.setTargetAtTime(0.58, audioCtx.currentTime || 0, 0.04);
+          } else {
+            bgmGain.gain.value = 0.58;
+          }
+        } catch (_e) {}
+      }
+    }, ms);
+  }
+
+  function scheduleNoiseBurst(ctx, { duration = 0.12, gain = 0.28, delay = 0 }) {
     const sr = ctx.sampleRate || 44100;
     const len = Math.max(1, Math.floor(sr * duration));
     const buf = ctx.createBuffer(1, len, sr);
@@ -860,6 +896,22 @@
     src.connect(amp);
     amp.connect(sfxGain || masterGain || ctx.destination);
     src.start(st);
+  }
+
+  function noiseBurst(opts) {
+    if (muted) return;
+    const cfg = opts || {};
+    const ctx = ensureContext();
+    if (!ctx) return;
+    if (ctx.state !== 'running' && typeof ctx.resume === 'function') {
+      try {
+        ctx.resume().then(() => {
+          if (!muted && ctx.state === 'running') scheduleNoiseBurst(ctx, cfg);
+        }).catch(() => {});
+      } catch (_e) {}
+      return;
+    }
+    if (ctx.state === 'running') scheduleNoiseBurst(ctx, cfg);
   }
 
   function playSoundCheck() {
@@ -913,30 +965,57 @@
   }
 
   function playZapHazard() {
-    tone({ type: 'sawtooth', freq: 920, endFreq: 320, duration: 0.075, gain: 0.22 });
-    noiseBurst({ duration: 0.05, gain: 0.14 });
+    tone({ type: 'sawtooth', freq: 980, endFreq: 360, duration: 0.08, gain: 0.28 });
+    noiseBurst({ duration: 0.055, gain: 0.18 });
   }
 
+  // Loud, phone-speaker punchy trap SFX with BGM ducking!
   function playHazardHard() {
-    tone({ type: 'sawtooth', freq: 210, endFreq: 78, duration: 0.24, gain: 0.30 });
-    noiseBurst({ duration: 0.14, gain: 0.22 });
+    duckBgm(0.35, 320);
+    tone({ type: 'square', freq: 640, endFreq: 180, duration: 0.22, gain: 0.44 });
+    tone({ type: 'sawtooth', freq: 320, endFreq: 95, duration: 0.26, gain: 0.38, delay: 0.02 });
+    noiseBurst({ duration: 0.18, gain: 0.34 });
   }
 
   function playHazardSlow() {
-    tone({ type: 'triangle', freq: 330, endFreq: 155, duration: 0.19, gain: 0.28 });
-    tone({ type: 'sine', freq: 240, endFreq: 110, duration: 0.2, gain: 0.22, delay: 0.06 });
+    duckBgm(0.38, 300);
+    tone({ type: 'square', freq: 580, endFreq: 220, duration: 0.20, gain: 0.40 });
+    tone({ type: 'triangle', freq: 420, endFreq: 150, duration: 0.22, gain: 0.34, delay: 0.07 });
+    noiseBurst({ duration: 0.10, gain: 0.22 });
   }
 
   function playBombExplode() {
-    tone({ type: 'sawtooth', freq: 140, endFreq: 38, duration: 0.42, gain: 0.36 });
-    tone({ type: 'square', freq: 95, endFreq: 32, duration: 0.35, gain: 0.30, delay: 0.03 });
-    noiseBurst({ duration: 0.34, gain: 0.32 });
+    duckBgm(0.28, 420);
+    tone({ type: 'square', freq: 960, endFreq: 160, duration: 0.20, gain: 0.48 });
+    tone({ type: 'sawtooth', freq: 480, endFreq: 90, duration: 0.36, gain: 0.46, delay: 0.02 });
+    tone({ type: 'square', freq: 140, endFreq: 42, duration: 0.38, gain: 0.38, delay: 0.04 });
+    noiseBurst({ duration: 0.36, gain: 0.42 });
   }
 
   function playReverseCurse() {
-    [620, 460, 580, 320, 420, 210].forEach((f, i) => {
-      tone({ type: 'triangle', freq: f, endFreq: f * 0.85, duration: 0.08, gain: 0.26, delay: i * 0.045 });
+    duckBgm(0.36, 360);
+    [820, 520, 740, 380, 620, 260].forEach((f, i) => {
+      tone({ type: 'square', freq: f, endFreq: f * 0.85, duration: 0.085, gain: 0.38, delay: i * 0.045 });
     });
+    noiseBurst({ duration: 0.09, gain: 0.24 });
+  }
+
+  function playTrapHit(type) {
+    if (type === 'bomb') { playBombExplode(); return; }
+    if (type === 'chocolate') { playReverseCurse(); return; }
+    if (type === 'hairball') { playHazardSlow(); return; }
+    playHazardHard();
+  }
+
+  function playShieldBlock() {
+    [880.0, 1318.51, 1760.0].forEach((f, i) => {
+      tone({ type: 'triangle', freq: f, endFreq: f * 1.04, duration: 0.11, gain: 0.34, delay: i * 0.04 });
+    });
+  }
+
+  function playTrapBounce() {
+    tone({ type: 'square', freq: 380, endFreq: 760, duration: 0.10, gain: 0.32 });
+    tone({ type: 'triangle', freq: 540, endFreq: 980, duration: 0.09, gain: 0.26, delay: 0.03 });
   }
 
   function playTick(urgent) {
@@ -1007,7 +1086,7 @@
       ? document.getElementById(activeHtmlTrack === 'play' ? 'bgm-play-audio' : 'bgm-menu-audio')
       : null;
     return {
-      version: 5,
+      version: 7,
       engine: activeEngine,
       muted,
       bgmMode,
@@ -1034,6 +1113,7 @@
     setBgmMode,
     getBgmMode: () => bgmMode,
     getDebugStatus,
+    duckBgm,
     playSoundCheck,
     playCatch,
     playGoldenRush,
@@ -1047,6 +1127,9 @@
     playHazardSlow,
     playBombExplode,
     playReverseCurse,
+    playTrapHit,
+    playShieldBlock,
+    playTrapBounce,
     playTick,
     playClick,
     playUnlock,

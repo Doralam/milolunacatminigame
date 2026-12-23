@@ -1,5 +1,6 @@
 /* ==========================================================================
-   Luna & Milo's Snack Catch v6 — Wardrobe Studio, Blind-Box Gacha & JPG Card
+   Luna & Milo's Snack Catch v7 — Wardrobe Studio, Blind-Box Gacha & JPG Card
+   Supports 5 unlockable cats, +50% prices, MAX LV.3, and SR/SSR skill tags.
    Self-contained UI controller attaching global.CosmeticsUI
    ========================================================================== */
 (function (global) {
@@ -35,8 +36,7 @@
     el.btnCloseWardrobe = document.getElementById('btn-close-wardrobe');
     el.wardrobeFish = document.getElementById('wardrobe-fish-count');
     el.wardrobeCollection = document.getElementById('wardrobe-collection-count');
-    el.wardrobeCatLuna = document.getElementById('wardrobe-cat-luna');
-    el.wardrobeCatMilo = document.getElementById('wardrobe-cat-milo');
+    el.wardrobeCatToggle = document.getElementById('wardrobe-cat-toggle');
     el.wardrobeShowcase = document.getElementById('wardrobe-showcase');
     el.wardrobeSparkle = document.getElementById('wardrobe-sparkle-overlay');
     el.eqHeadText = document.getElementById('wardrobe-eq-head-text');
@@ -48,6 +48,7 @@
     el.inspectorName = document.getElementById('inspector-name');
     el.inspectorStars = document.getElementById('inspector-stars');
     el.inspectorDesc = document.getElementById('inspector-desc');
+    el.inspectorSkill = document.getElementById('inspector-skill');
     el.inspectorTier = document.getElementById('inspector-tier');
     el.inspectorNext = document.getElementById('inspector-next');
     el.btnInspectorEquip = document.getElementById('btn-inspector-equip');
@@ -100,8 +101,8 @@
   }
 
   function starsText(lv) {
-    const safe = Math.max(0, Math.min(5, lv || 0));
-    return '★'.repeat(safe) + '☆'.repeat(5 - safe);
+    const safe = Math.max(0, Math.min(3, lv || 0));
+    return '★'.repeat(safe) + '☆'.repeat(3 - safe);
   }
 
   function notifyChange() {
@@ -192,10 +193,22 @@
       el.inspectorStars.textContent = owned ? `LV.${lv} ${starsText(lv)}` : '未解鎖（試戴預覽中）';
     }
     if (el.inspectorDesc) el.inspectorDesc.textContent = item.desc;
+    if (el.inspectorSkill) {
+      const skillText = GameStorage.formatCosmeticSkill
+        ? GameStorage.formatCosmeticSkill(item, owned ? lv : 1)
+        : '';
+      if (skillText) {
+        el.inspectorSkill.className = `inspector-skill skill-${item.rarity.toLowerCase()}`;
+        el.inspectorSkill.textContent = `⚡ 技能：${skillText}`;
+      } else {
+        el.inspectorSkill.className = 'inspector-skill skill-none';
+        el.inspectorSkill.textContent = '無額外技能（純外觀）';
+      }
+    }
     if (el.inspectorTier) {
       el.inspectorTier.textContent = owned
         ? `目前效果：${GameStorage.LEVEL_TIERS[lv]}`
-        : `滿級預覽：${GameStorage.LEVEL_TIERS[5]}`;
+        : `滿級預覽：${GameStorage.LEVEL_TIERS[GameStorage.MAX_COSMETIC_LEVEL]}`;
     }
 
     const nextCost = owned ? GameStorage.getUpgradeCost(item.category, item.id) : null;
@@ -225,7 +238,7 @@
         el.btnInspectorUpgrade.className = `pixel-btn ${state.totalFish >= nextCost ? 'pixel-btn-gold' : 'pixel-btn-white'} inspector-btn`;
       } else if (owned && lv >= GameStorage.MAX_COSMETIC_LEVEL) {
         el.btnInspectorUpgrade.classList.remove('hidden');
-        el.btnInspectorUpgrade.textContent = '★ MAX LV.5';
+        el.btnInspectorUpgrade.textContent = `★ MAX LV.${GameStorage.MAX_COSMETIC_LEVEL}`;
         el.btnInspectorUpgrade.disabled = true;
         el.btnInspectorUpgrade.className = 'pixel-btn pixel-btn-white inspector-btn';
       } else {
@@ -244,8 +257,29 @@
 
     if (el.wardrobeFish) el.wardrobeFish.textContent = String(state.totalFish);
     if (el.wardrobeCollection) el.wardrobeCollection.textContent = `${col.ownedCount}/${col.totalCount}`;
-    if (el.wardrobeCatLuna) el.wardrobeCatLuna.classList.toggle('active', state.selectedCat === 'luna');
-    if (el.wardrobeCatMilo) el.wardrobeCatMilo.classList.toggle('active', state.selectedCat === 'milo');
+
+    if (el.wardrobeCatToggle) {
+      el.wardrobeCatToggle.innerHTML = '';
+      const unlocked = Array.isArray(state.unlockedCats) && state.unlockedCats.length
+        ? state.unlockedCats
+        : ['milo'];
+      unlocked.forEach((id) => {
+        const catObj = GameStorage.getCatById ? GameStorage.getCatById(id) : { id, name: id };
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `cat-mini-btn${state.selectedCat === id ? ' active' : ''}`;
+        btn.textContent = catObj.name;
+        btn.setAttribute('aria-label', `切換預覽貓咪 ${catObj.name}`);
+        btn.addEventListener('click', () => {
+          RetroAudio.unlock();
+          RetroAudio.playClick();
+          GameStorage.setSelectedCat(id);
+          renderWardrobe();
+          notifyChange();
+        });
+        el.wardrobeCatToggle.appendChild(btn);
+      });
+    }
 
     if (el.wardrobeTabHead) {
       el.wardrobeTabHead.textContent = `頭飾 (${col.headwearOwned}/${col.headwearTotal})`;
@@ -292,6 +326,13 @@
         rBadge.className = `w-rarity-tag rarity-${item.rarity.toLowerCase()}`;
         rBadge.textContent = item.rarity;
         btn.appendChild(rBadge);
+
+        if (item.skill) {
+          const skDot = document.createElement('span');
+          skDot.className = `w-skill-dot${equipped ? ' shifted' : ''}`;
+          skDot.textContent = '⚡';
+          btn.appendChild(skDot);
+        }
 
         if (equipped) {
           const eqTag = document.createElement('span');
@@ -429,6 +470,8 @@
   function updateGachaHeader() {
     const state = GameStorage.getState();
     const col = GameStorage.getCollectionStats();
+    const singleCost = GameStorage.GACHA_COST_SINGLE;
+    const multiCost = GameStorage.GACHA_COST_MULTI;
     if (el.gachaFish) el.gachaFish.textContent = String(state.totalFish);
     if (el.gachaCollection) el.gachaCollection.textContent = `${col.ownedCount}/${col.totalCount}`;
     const rem = Math.max(0, GameStorage.SSR_PITY_LIMIT - state.gachaPitySSR);
@@ -437,10 +480,22 @@
         ? '★ 下一抽必中 SSR！'
         : `距離必中 SSR 仲差 ${rem} 抽`;
     }
-    if (el.btnGachaSingle) el.btnGachaSingle.disabled = state.totalFish < GameStorage.GACHA_COST_SINGLE;
-    if (el.btnGachaMulti) el.btnGachaMulti.disabled = state.totalFish < GameStorage.GACHA_COST_MULTI;
-    if (el.btnGachaAgainSingle) el.btnGachaAgainSingle.disabled = state.totalFish < GameStorage.GACHA_COST_SINGLE;
-    if (el.btnGachaAgainMulti) el.btnGachaAgainMulti.disabled = state.totalFish < GameStorage.GACHA_COST_MULTI;
+    if (el.btnGachaSingle) {
+      el.btnGachaSingle.textContent = `🎲 單抽 (${singleCost}🐟)`;
+      el.btnGachaSingle.disabled = state.totalFish < singleCost;
+    }
+    if (el.btnGachaMulti) {
+      el.btnGachaMulti.textContent = `✨ 五連抽 (${multiCost}🐟・保底SR+)`;
+      el.btnGachaMulti.disabled = state.totalFish < multiCost;
+    }
+    if (el.btnGachaAgainSingle) {
+      el.btnGachaAgainSingle.textContent = `🎲 再抽 (${singleCost}🐟)`;
+      el.btnGachaAgainSingle.disabled = state.totalFish < singleCost;
+    }
+    if (el.btnGachaAgainMulti) {
+      el.btnGachaAgainMulti.textContent = `✨ 五連 (${multiCost}🐟)`;
+      el.btnGachaAgainMulti.disabled = state.totalFish < multiCost;
+    }
   }
 
   function setGachaStage(nextStage) {
@@ -487,6 +542,8 @@
         const cctx = catC.getContext('2d');
         cctx.imageSmoothingEnabled = false;
         const st = GameStorage.getState();
+        const eqAccItem = st.equippedAccessory ? GameStorage.getAccessoryById(st.equippedAccessory) : null;
+        const eqOutItem = st.equippedOutfit ? GameStorage.getOutfitById(st.equippedOutfit) : null;
         PixelSprites.drawCatWithAccessory(
           cctx,
           st.selectedCat,
@@ -500,8 +557,8 @@
           {
             accLevel: isOut ? GameStorage.getCosmeticLevel('headwear', st.equippedAccessory) : r.newLevel,
             outfitLevel: isOut ? r.newLevel : GameStorage.getCosmeticLevel('outfit', st.equippedOutfit),
-            accRarity: isOut ? 'R' : r.rarity,
-            outfitRarity: isOut ? r.rarity : 'R',
+            accRarity: isOut ? (eqAccItem ? eqAccItem.rarity : 'R') : r.rarity,
+            outfitRarity: isOut ? r.rarity : (eqOutItem ? eqOutItem.rarity : 'R'),
             time: lastAnimTime
           }
         );
@@ -515,14 +572,25 @@
         const catTag = document.createElement('div');
         catTag.className = 'gacha-item-cat';
         catTag.textContent = `${isOut ? '服裝' : '頭飾'} • ${r.item.desc}`;
+        info.appendChild(nm);
+        info.appendChild(catTag);
+
+        const skillLabel = GameStorage.formatCosmeticSkill
+          ? GameStorage.formatCosmeticSkill(r.item, r.newLevel)
+          : '';
+        if (skillLabel) {
+          const skPill = document.createElement('div');
+          skPill.className = `gacha-skill-pill skill-${r.rarity.toLowerCase()}`;
+          skPill.textContent = `⚡ ${skillLabel}`;
+          info.appendChild(skPill);
+        }
+
         const outPill = document.createElement('div');
         outPill.className = `gacha-outcome outcome-${r.outcome}`;
         if (r.outcome === 'new') outPill.textContent = '✨ NEW! 新解鎖 LV.1';
         else if (r.outcome === 'level_up') outPill.textContent = `⬆ 重複自動升 LV.${r.oldLevel} → LV.${r.newLevel}!`;
         else outPill.textContent = `🐟 滿級回饋 +${r.refund} 小魚乾`;
 
-        info.appendChild(nm);
-        info.appendChild(catTag);
         info.appendChild(outPill);
         row.appendChild(info);
         el.gachaSingleReveal.appendChild(row);
@@ -542,11 +610,24 @@
           const card = document.createElement('button');
           card.type = 'button';
           card.className = `gacha-mini-card rarity-border-${r.rarity.toLowerCase()}`;
+          const miniSkill = GameStorage.formatCosmeticSkill
+            ? GameStorage.formatCosmeticSkill(r.item, r.newLevel)
+            : '';
+          if (miniSkill) {
+            card.setAttribute('title', `${r.item.name}｜${miniSkill}`);
+          }
 
           const rt = document.createElement('span');
           rt.className = `w-rarity-tag rarity-${r.rarity.toLowerCase()}`;
           rt.textContent = r.rarity;
           card.appendChild(rt);
+
+          if (miniSkill) {
+            const skDot = document.createElement('span');
+            skDot.className = 'w-skill-dot';
+            skDot.textContent = '⚡';
+            card.appendChild(skDot);
+          }
 
           const ic = document.createElement('canvas');
           PixelSprites.drawCosmeticIcon(ic, r.item.sprite, 2, r.newLevel, r.rarity);
@@ -570,7 +651,7 @@
             if (r.item.category === 'outfit') GameStorage.equipOutfit(r.item.id);
             else GameStorage.equipAccessory(r.item.id);
             notifyChange();
-            toast(`已穿戴「${r.item.name}」!`, 1600);
+            toast(miniSkill ? `已穿戴「${r.item.name}」(${miniSkill})` : `已穿戴「${r.item.name}」!`, 2000);
           });
 
           el.gachaMultiReveal.appendChild(card);
@@ -637,8 +718,9 @@
   // --- Shareable Result JPG Card (720x960 Portrait Y2K Pixel Card) ---
   function generateShareJpg(summary) {
     const state = GameStorage.getState();
-    const catId = (summary && summary.catId) || state.selectedCat || 'luna';
-    const catName = (summary && summary.catName) || (catId === 'milo' ? 'Milo' : 'Luna');
+    const catId = (summary && summary.catId) || state.selectedCat || 'milo';
+    const catObj = GameStorage.getCatById ? GameStorage.getCatById(catId) : { name: 'Milo' };
+    const catName = (summary && summary.catName) || catObj.name;
     const playerName = (summary && summary.playerName) || state.playerName || '玩家';
     const score = Math.max(0, Math.floor((summary && summary.score) || 0));
     const rankTitle = (summary && summary.rankTitle) || GameStorage.getRankTitle(score);
@@ -886,24 +968,6 @@
         RetroAudio.unlock();
         RetroAudio.playClick();
         closeWardrobe();
-      });
-    }
-    if (el.wardrobeCatLuna) {
-      el.wardrobeCatLuna.addEventListener('click', () => {
-        RetroAudio.unlock();
-        RetroAudio.playClick();
-        GameStorage.setSelectedCat('luna');
-        renderWardrobe();
-        notifyChange();
-      });
-    }
-    if (el.wardrobeCatMilo) {
-      el.wardrobeCatMilo.addEventListener('click', () => {
-        RetroAudio.unlock();
-        RetroAudio.playClick();
-        GameStorage.setSelectedCat('milo');
-        renderWardrobe();
-        notifyChange();
       });
     }
     if (el.wardrobeTabHead) {

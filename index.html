@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 
   <script>
     // =====================================================================
@@ -27,8 +27,8 @@
 <body>
   <!-- Mobile-first full-height game shell -->
   <main id="app-shell" role="application" aria-label="Luna and Milo's Snack Catch">
-    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=6" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
-    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=6" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=7" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=7" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
 
     <!-- Persistent Top-Right Help & Sound Toggle Buttons -->
     <div class="top-right-controls">
@@ -69,49 +69,48 @@
         <!-- Clean Title -->
         <div class="game-title-wrap">
           <h1 class="game-title">Luna &amp; Milo's<br />Snack Catch</h1>
-          <span class="version-badge">v6</span>
+          <span class="version-badge">v7</span>
         </div>
 
         <!-- Compact Daily Mood Pill -->
         <div class="mood-banner" role="status">
           <span class="mood-tag">Mood</span>
-          <span id="mood-text">今日 Luna 特別鍾意三文魚 ×1.5</span>
+          <span id="mood-text">今日 Milo 瘋狂愛上雞肉乾 ×1.5</span>
         </div>
 
-        <!-- Cat Selection Cards -->
-        <div class="cat-grid" role="radiogroup" aria-label="選擇貓貓">
-          <button id="cat-card-luna" class="cat-card selected" type="button" aria-label="選擇 Luna">
-            <span class="cat-select-badge">已選</span>
-            <span id="mood-badge-luna" class="cat-mood-badge hidden">UP!</span>
-            <div class="pixel-bubble" style="width:100%;">🧲 吸力 +25%</div>
-            <div class="cat-preview-wrap">
-              <canvas id="preview-luna" width="78" height="72"></canvas>
+        <!-- v7 5-Cat Featured Card & Roster Strip -->
+        <div class="cat-roster-panel" aria-label="選擇貓貓">
+          <div id="cat-featured-card" class="cat-featured-card">
+            <span id="featured-mood-badge" class="cat-mood-badge hidden">UP!</span>
+            <div class="featured-cat-left">
+              <canvas id="preview-active-cat" width="92" height="86"></canvas>
             </div>
-            <span class="font-pixel" style="font-size:12px;color:#FF5BB2;">Luna</span>
-            <span class="cat-turbo-tag luna">⚡ 黑洞吸力</span>
-          </button>
-
-          <button id="cat-card-milo" class="cat-card" type="button" aria-label="選擇 Milo">
-            <span class="cat-select-badge">已選</span>
-            <span id="mood-badge-milo" class="cat-mood-badge hidden">UP!</span>
-            <div class="pixel-bubble" style="width:100%;">⚡ 靈敏 +0.5×</div>
-            <div class="cat-preview-wrap">
-              <canvas id="preview-milo" width="78" height="72"></canvas>
+            <div class="featured-cat-right">
+              <div class="featured-name-row">
+                <span id="featured-cat-name" class="font-pixel featured-cat-name">Milo</span>
+                <span id="featured-cat-breed" class="featured-cat-breed">橘貓</span>
+              </div>
+              <div id="featured-cat-passive" class="featured-cat-passive">愈食愈肥（尾段移速 -15%）・Combo +0.5×</div>
+              <div class="featured-bottom-row">
+                <span id="featured-cat-turbo" class="cat-turbo-tag milo">⚡ 閃電暴走</span>
+                <button id="btn-buy-cat" class="pixel-btn pixel-btn-gold buy-cat-btn hidden" type="button">🐟 購買 45</button>
+                <span id="featured-cat-status" class="featured-cat-status">✓ 使用中</span>
+              </div>
             </div>
-            <span class="font-pixel" style="font-size:12px;color:#E66B2C;">Milo</span>
-            <span class="cat-turbo-tag milo">⚡ 閃電暴走</span>
-          </button>
+          </div>
+          <div id="cat-roster-strip" class="cat-roster-strip" role="radiogroup" aria-label="五隻貓咪名冊"></div>
         </div>
 
-        <!-- v6 Wardrobe & Blind-Box Gacha Bar -->
+        <!-- v7 Wardrobe & Blind-Box Gacha Bar -->
         <div class="wardrobe-gacha-bar" aria-label="衣櫃與扭蛋盲盒">
           <div id="start-equipped-summary" class="equipped-summary-strip">頭飾：無 ｜ 服裝：無</div>
+          <div id="start-skill-summary" class="equipped-skill-strip hidden"></div>
           <div class="wg-btn-row">
             <button id="btn-open-wardrobe" class="pixel-btn pixel-btn-white wg-btn" type="button">
               👗 衣櫃 (<span id="start-collection-count">0/20</span>)
             </button>
             <button id="btn-open-gacha" class="pixel-btn pixel-btn-gold wg-btn" type="button">
-              🎰 扭蛋盲盒 (15🐟)
+              🎰 扭蛋盲盒 (23🐟)
             </button>
           </div>
         </div>
@@ -178,12 +177,12 @@
         <div id="hud-status-strip" class="hud-status-strip"></div>
       </div>
 
-      <!-- Right-thumb Mobile Turbo Button -->
+      <!-- Right-thumb Circular Turbo Orb -->
       <button id="btn-turbo" class="turbo-btn" type="button" aria-label="發動貓咪 Turbo 技能" aria-disabled="true">
-        <div id="turbo-fill" class="turbo-fill" style="width:0%;"></div>
+        <div id="turbo-fill" class="turbo-fill" style="height:0%;"></div>
         <div class="turbo-content">
-          <span id="turbo-label" class="turbo-label">⚡ TURBO 0%</span>
-          <span id="turbo-sub" class="turbo-sub">儲滿撳掣</span>
+          <span id="turbo-label" class="turbo-label">⚡</span>
+          <span id="turbo-sub" class="turbo-sub">0%</span>
         </div>
       </button>
 
@@ -196,7 +195,7 @@
     <div id="welcome-modal" class="hidden" role="dialog" aria-modal="true" aria-label="輸入玩家名">
       <div class="welcome-dialog">
         <div class="welcome-titlebar">
-          <span class="gameover-titlebar-text">WELCOME! v6</span>
+          <span class="gameover-titlebar-text">WELCOME! v7</span>
           <button id="btn-close-welcome" class="pixel-btn pixel-btn-white hidden" type="button" style="padding:2px 8px;font-size:10px;box-shadow:2px 2px 0 #1A1A1A;">✕</button>
         </div>
 
@@ -342,10 +341,7 @@
             <div class="wardrobe-showcase-box">
               <canvas id="wardrobe-showcase" width="120" height="112"></canvas>
               <div id="wardrobe-sparkle-overlay" class="wardrobe-sparkle hidden">✨ LV.2!</div>
-              <div class="wardrobe-cat-toggle">
-                <button id="wardrobe-cat-luna" class="cat-mini-btn active" type="button">Luna</button>
-                <button id="wardrobe-cat-milo" class="cat-mini-btn" type="button">Milo</button>
-              </div>
+              <div id="wardrobe-cat-toggle" class="wardrobe-cat-toggle"></div>
             </div>
             <div class="wardrobe-eq-col">
               <div class="eq-chip">
@@ -367,17 +363,18 @@
                   <span id="inspector-rarity" class="rarity-pill rarity-r">R</span>
                   <span id="inspector-name" class="inspector-name">粉紅蝴蝶結</span>
                 </div>
-                <div id="inspector-stars" class="inspector-stars">LV.1 ★☆☆☆☆</div>
+                <div id="inspector-stars" class="inspector-stars">LV.1 ★☆☆</div>
                 <div id="inspector-desc" class="inspector-desc">經典可愛千禧蝴蝶結</div>
               </div>
             </div>
+            <div id="inspector-skill" class="inspector-skill skill-none">無額外技能（純外觀）</div>
             <div class="inspector-tier-row">
-              <span id="inspector-tier">目前效果：基礎像素外型</span>
-              <span id="inspector-next" class="inspector-next">下級：LV.2 像素閃光特效</span>
+              <span id="inspector-tier">目前效果：LV.1 基礎像素外型</span>
+              <span id="inspector-next" class="inspector-next">下級：LV.2 華麗進化：放大光邊＋寶石雙翼</span>
             </div>
             <div class="inspector-actions">
               <button id="btn-inspector-equip" class="pixel-btn pixel-btn-lime inspector-btn" type="button">✓ 穿戴</button>
-              <button id="btn-inspector-upgrade" class="pixel-btn pixel-btn-gold inspector-btn" type="button">⬆ 升 LV.2 (10🐟)</button>
+              <button id="btn-inspector-upgrade" class="pixel-btn pixel-btn-gold inspector-btn" type="button">⬆ 升 LV.2 (15🐟)</button>
               <button id="btn-inspector-gacha" class="pixel-btn pixel-btn-pink inspector-btn hidden" type="button">🎰 去抽扭蛋盲盒</button>
             </div>
           </div>
@@ -415,10 +412,10 @@
 
           <div id="gacha-idle-stage" class="gacha-stage">
             <canvas id="gacha-capsule-canvas" width="132" height="122"></canvas>
-            <p class="gacha-hint-text">重複抽中自動升 LV 變得更華麗！LV.5 滿級退回小魚乾！</p>
+            <p class="gacha-hint-text">重複抽中自動升 LV 變得超華麗！LV.3 滿級退回小魚乾！SR+ 自帶實戰技能！</p>
             <div class="gacha-btn-row">
-              <button id="btn-gacha-single" class="pixel-btn pixel-btn-gold" type="button">🎲 單抽 (15🐟)</button>
-              <button id="btn-gacha-multi" class="pixel-btn pixel-btn-pink" type="button">✨ 五連抽 (65🐟・保底SR+)</button>
+              <button id="btn-gacha-single" class="pixel-btn pixel-btn-gold" type="button">🎲 單抽 (23🐟)</button>
+              <button id="btn-gacha-multi" class="pixel-btn pixel-btn-pink" type="button">✨ 五連抽 (98🐟・保底SR+)</button>
             </div>
           </div>
 
@@ -432,8 +429,8 @@
             <div id="gacha-multi-reveal" class="gacha-multi-grid hidden"></div>
             <button id="btn-gacha-equip-now" class="pixel-btn pixel-btn-lime hidden" type="button" style="width:100%;">✓ 立即穿戴</button>
             <div class="gacha-btn-row">
-              <button id="btn-gacha-again-single" class="pixel-btn pixel-btn-gold" type="button">🎲 再抽 (15🐟)</button>
-              <button id="btn-gacha-again-multi" class="pixel-btn pixel-btn-pink" type="button">✨ 五連 (65🐟)</button>
+              <button id="btn-gacha-again-single" class="pixel-btn pixel-btn-gold" type="button">🎲 再抽 (23🐟)</button>
+              <button id="btn-gacha-again-multi" class="pixel-btn pixel-btn-pink" type="button">✨ 五連 (98🐟)</button>
             </div>
             <div class="gacha-btn-row">
               <button id="btn-gacha-open-wardrobe" class="pixel-btn pixel-btn-white" type="button">👗 打開衣櫃</button>
@@ -467,10 +464,10 @@
     <div id="pixel-toast" class="hidden" role="status" aria-live="polite">已複製！</div>
   </main>
 
-  <script src="js/sprites.js?v=6"></script>
-  <script src="js/audio.js?v=6"></script>
-  <script src="js/storage.js?v=6"></script>
-  <script src="js/cosmetics_ui.js?v=6"></script>
-  <script src="js/game.js?v=6"></script>
+  <script src="js/sprites.js?v=7"></script>
+  <script src="js/audio.js?v=7"></script>
+  <script src="js/storage.js?v=7"></script>
+  <script src="js/cosmetics_ui.js?v=7"></script>
+  <script src="js/game.js?v=7"></script>
 </body>
 </html>

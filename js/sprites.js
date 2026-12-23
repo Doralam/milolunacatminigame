@@ -68,7 +68,15 @@
     'e': '#FEF08A', // Pale starlight
     'n': '#1E3A8A', // Denim navy
     'o': '#F97316', // Warm orange
-    'w': '#E0F2FE'  // Ice-white angel wing
+    'w': '#E0F2FE', // Ice-white angel wing
+
+    // v7 new cat breeds (Black cat Kuro & Maine Coon Leon)
+    'k': '#2A2D3E', // Black cat dark charcoal coat
+    'z': '#434861', // Black cat fur sheen
+    'y': '#FFE066', // Black cat glowing golden eyes
+    'm': '#8D6E63', // Maine Coon warm taupe coat
+    'q': '#5D4037', // Maine Coon dark mocha stripe
+    'j': '#BCAAA4'  // Maine Coon light fur highlight
   };
 
   // Cat sprites: 18 x 18
@@ -216,6 +224,175 @@
   const MILO_RUN_1 = toMilo(fixMouth(LUNA_RUN_1));
   const MILO_HAPPY = toMilo(LUNA_HAPPY);
   const MILO_DIZZY = toMilo(LUNA_DIZZY);
+
+  // Kuro (Lucky Black Cat): sleek charcoal/slate coat with glowing golden eyes!
+  const toShadow = (rows, isDizzy) => rows.map((r, rowIdx) => {
+    let out = r
+      .replaceAll('G', 'k')
+      .replaceAll('D', 'z')
+      .replaceAll('L', 'z');
+    // Glowing golden eyes on eye rows (avoid touching chest/muzzle cream)
+    if (!isDizzy && rowIdx >= 5 && rowIdx <= 8) {
+      out = out.replaceAll('KWKK', 'KyKK');
+    }
+    return out;
+  });
+  const SHADOW_IDLE_0 = toShadow(fixMouth(LUNA_IDLE_0), false);
+  const SHADOW_IDLE_1 = toShadow(fixMouth(LUNA_IDLE_1), false);
+  const SHADOW_RUN_0 = toShadow(fixMouth(LUNA_RUN_0), false);
+  const SHADOW_RUN_1 = toShadow(fixMouth(LUNA_RUN_1), false);
+  const SHADOW_HAPPY = toShadow(LUNA_HAPPY, false);
+  const SHADOW_DIZZY = toShadow(LUNA_DIZZY, true);
+
+  // Leon (Majestic Maine Coon): tall lynx ear tufts + fluffy cream mane + taupe tabby
+  const toMaine = (rows, shiftDown) => rows.map((r, rowIdx) => {
+    const baseIdx = rowIdx - (shiftDown ? 1 : 0);
+    let out = r
+      .replaceAll('G', 'm')
+      .replaceAll('D', 'q')
+      .replaceAll('L', 'j')
+      .replaceAll('WWWWWW', 'CCCCCC');
+    // Fluffy lynx ear tufts on top corners
+    if (baseIdx === 0) {
+      out = 'KKK' + out.slice(3, 15) + 'KKK';
+    } else if (baseIdx === 1) {
+      out = 'Kq' + out.slice(2, 16) + 'qK';
+    }
+    // Wide royal fluffy cream mane on torso
+    if (baseIdx >= 10 && baseIdx <= 13) {
+      out = out.replace('mCCCCCCm', 'CCCCCCCC');
+      out = out.replace('jCCCCCCj', 'CCCCCCCC');
+    }
+    return out;
+  });
+  const MAINE_IDLE_0 = toMaine(fixMouth(LUNA_IDLE_0), false);
+  const MAINE_IDLE_1 = toMaine(fixMouth(LUNA_IDLE_1), true);
+  const MAINE_RUN_0 = toMaine(fixMouth(LUNA_RUN_0), false);
+  const MAINE_RUN_1 = toMaine(fixMouth(LUNA_RUN_1), false);
+  const MAINE_HAPPY = toMaine(LUNA_HAPPY, false);
+  const MAINE_DIZZY = toMaine(LUNA_DIZZY, false);
+
+  // Mochi (Short-legged Munchkin): cream-caramel calico drawn 2px lower with stubby legs!
+  const MUNCHKIN_IDLE_0 = [
+    '..................',
+    '..................',
+    '.KKK..........KKK.',
+    'KYPKK..KKKK..KKPYK',
+    'KYOYOKKOOOOOOKOOYK',
+    'KYYYYWYYYYYYWYYYYK',
+    'KYYYYKKYYYYKKYYYYK',
+    'KYYYKWKKYYKWKKYYYK',
+    'KYYYKKKKYYKKKKYYYK',
+    'KPPYGGWWNNWWGGYPPK',
+    '.KYYYOOWKKWOOYYYK.',
+    '.KKWWWWWWWWWWWWKK.',
+    'KOOOWWWWWWWWWWOOOK',
+    'KYYWWWWWWWWWWWWYYK',
+    'KOOOOWWWWWWWWOOOOK',
+    '.KKKWWWWWWWWWWKKK.',
+    '..KWWKK....KKWWK..',
+    '..KKKK......KKKK..'
+  ];
+  const MUNCHKIN_IDLE_1 = [
+    '..................',
+    '..................',
+    '..................',
+    '.KKK..........KKK.',
+    'KYPKK..KKKK..KKPYK',
+    'KYOYOKKOOOOOOKOOYK',
+    'KYYYYWYYYYYYWYYYYK',
+    'KYYYYKKYYYYKKYYYYK',
+    'KYYYKWKKYYKWKKYYYK',
+    'KYYYKKKKYYKKKKYYYK',
+    'KPPYGGWWNNWWGGYPPK',
+    '.KYYYOOWKKWOOYYYK.',
+    '.KKWWWWWWWWWWWWKK.',
+    'KOOOWWWWWWWWWWOOOK',
+    'KYYWWWWWWWWWWWWYYK',
+    '.KKKWWWWWWWWWWKKK.',
+    '..KWWKK....KKWWK..',
+    '..KKKK......KKKK..'
+  ];
+  const MUNCHKIN_RUN_0 = [
+    '..................',
+    '..................',
+    '.KKK..........KKK.',
+    'KYPKK..KKKK..KKPYK',
+    'KYOYOKKOOOOOOKOOYK',
+    'KYYYYWYYYYYYWYYYYK',
+    'KYYYYKKYYYYKKYYYYK',
+    'KYYYKWKKYYKWKKYYYK',
+    'KYYYKKKKYYKKKKYYYK',
+    'KPPYGGWWNNWWGGYPPK',
+    '.KYYYOOWKKWOOYYYK.',
+    '.KKWWWWWWWWWWWWKK.',
+    'KOOOWWWWWWWWWWOOOK',
+    'KYYWWWWWWWWWWWWYYK',
+    '.KKKWWWWWWWWWWKKK.',
+    '.KWWKKK....KKKWWK.',
+    '.KKKK........KKKK.',
+    '..................'
+  ];
+  const MUNCHKIN_RUN_1 = [
+    '..................',
+    '..................',
+    '.KKK..........KKK.',
+    'KYPKK..KKKK..KKPYK',
+    'KYOYOKKOOOOOOKOOYK',
+    'KYYYYWYYYYYYWYYYYK',
+    'KYYYYKKYYYYKKYYYYK',
+    'KYYYKWKKYYKWKKYYYK',
+    'KYYYKKKKYYKKKKYYYK',
+    'KPPYGGWWNNWWGGYPPK',
+    '.KYYYOOWKKWOOYYYK.',
+    '.KKWWWWWWWWWWWWKK.',
+    'KOOOWWWWWWWWWWOOOK',
+    'KYYWWWWWWWWWWWWYYK',
+    '.KKKWWWWWWWWWWKKK.',
+    '...KWWKKKKKKWWK...',
+    '...KKKK....KKKK...',
+    '..................'
+  ];
+  const MUNCHKIN_HAPPY = [
+    '..................',
+    '..................',
+    '.KKK..........KKK.',
+    'KYPKK..KKKK..KKPYK',
+    'KYOYOKKOOOOOOKOOYK',
+    'KYYYYWYYYYYYWYYYYK',
+    'KYYYYKKYYYYKKYYYYK',
+    'KYYYKYYKYYKYYKYYYK',
+    'KPPYYYYYYYYYYYYPPK',
+    'KPPPYYWWNNWWYYPPPK',
+    '.KYYYOOWKKWOOYYYK.',
+    '.KKWWWWWWWWWWWWKK.',
+    'KOOOWWWWWWWWWWOOOK',
+    'KYYWWWWWWWWWWWWYYK',
+    'KOOOOWWWWWWWWOOOOK',
+    '.KKKWWWWWWWWWWKKK.',
+    '..KWWKK....KKWWK..',
+    '..KKKK......KKKK..'
+  ];
+  const MUNCHKIN_DIZZY = [
+    '..................',
+    '..................',
+    '.KKK..........KKK.',
+    'KYPKK..KKKK..KKPYK',
+    'KYOYOKKOOOOOOKOOYK',
+    'KYYYYWYYYYYYWYYYYK',
+    'KYYKYKYYYYYYKYKYYK',
+    'KYYYKKYYYYYYKKYYYK',
+    'KYYKYKYYYYYYKYKYYK',
+    'KPPYGGWWNNWWGGYPPK',
+    '.KYYYOOWKKWOOYYYK.',
+    '.KKWWWWWWWWWWWWKK.',
+    'KOOOWWWWWWWWWWOOOK',
+    'KYYWWWWWWWWWWWWYYK',
+    'KOOOOWWWWWWWWOOOOK',
+    '.KKKWWWWWWWWWWKKK.',
+    '..KWWKK....KKWWK..',
+    '..KKKK......KKKK..'
+  ];
 
   // Accessories
   // Bow: 10 x 6 (sits near top-left ear)
@@ -679,6 +856,24 @@
     milo_run_1: MILO_RUN_1,
     milo_happy: MILO_HAPPY,
     milo_dizzy: MILO_DIZZY,
+    shadow_idle_0: SHADOW_IDLE_0,
+    shadow_idle_1: SHADOW_IDLE_1,
+    shadow_run_0: SHADOW_RUN_0,
+    shadow_run_1: SHADOW_RUN_1,
+    shadow_happy: SHADOW_HAPPY,
+    shadow_dizzy: SHADOW_DIZZY,
+    maine_idle_0: MAINE_IDLE_0,
+    maine_idle_1: MAINE_IDLE_1,
+    maine_run_0: MAINE_RUN_0,
+    maine_run_1: MAINE_RUN_1,
+    maine_happy: MAINE_HAPPY,
+    maine_dizzy: MAINE_DIZZY,
+    munchkin_idle_0: MUNCHKIN_IDLE_0,
+    munchkin_idle_1: MUNCHKIN_IDLE_1,
+    munchkin_run_0: MUNCHKIN_RUN_0,
+    munchkin_run_1: MUNCHKIN_RUN_1,
+    munchkin_happy: MUNCHKIN_HAPPY,
+    munchkin_dizzy: MUNCHKIN_DIZZY,
     acc_bow: ACC_BOW,
     acc_leaf: ACC_LEAF,
     acc_beret: ACC_BERET,
@@ -822,55 +1017,69 @@
     ctx.fillRect(px, py, Math.max(1, Math.round(sz * 0.6)), Math.max(1, Math.round(sz * 0.6)));
   }
 
+  function drawMiniWing(ctx, x, y, s, side, color, edgeColor, tall) {
+    // Crisp pixel feather-wing flare flanking headwear or torso
+    const u = Math.max(1.5, s * 0.9);
+    const dir = side; // -1 left, +1 right
+    ctx.fillStyle = edgeColor;
+    ctx.fillRect(Math.round(x), Math.round(y), Math.round(u * 2.4), Math.round(u * 1.4));
+    ctx.fillRect(Math.round(x + dir * u * 1.2), Math.round(y - u * (tall ? 2.1 : 1.3)), Math.round(u * 2.1), Math.round(u * (tall ? 2.6 : 1.8)));
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.round(x + (dir > 0 ? 0 : u * 0.4)), Math.round(y + u * 0.2), Math.round(u * 1.8), Math.round(u * 0.9));
+    ctx.fillRect(Math.round(x + dir * u * 1.4), Math.round(y - u * (tall ? 1.8 : 1.0)), Math.round(u * 1.4), Math.round(u * (tall ? 2.0 : 1.2)));
+  }
+
   function drawCatWithAccessory(ctx, catId, pose, accessoryId, x, y, scale, flipX, outfitId, opts) {
     const s = scale || 3;
     const catW = 18;
     const catH = 18;
+    const catYOff = catId === 'munchkin' ? 2 : 0;
     const cx = x + (catW * s) / 2;
-    const cy = y + (catH * s) / 2;
+    const cy = y + (catH * s) / 2 + catYOff * s * 0.5;
 
     const eff = opts || {};
-    const accLv = (accessoryId && ACC_OFFSETS[accessoryId]) ? Math.max(1, Math.min(5, Number(eff.accLevel) || 1)) : 0;
-    const outLv = (outfitId && OUTFIT_OFFSETS[outfitId]) ? Math.max(1, Math.min(5, Number(eff.outfitLevel) || 1)) : 0;
+    const accLv = (accessoryId && ACC_OFFSETS[accessoryId]) ? Math.max(1, Math.min(3, Number(eff.accLevel) || 1)) : 0;
+    const outLv = (outfitId && OUTFIT_OFFSETS[outfitId]) ? Math.max(1, Math.min(3, Number(eff.outfitLevel) || 1)) : 0;
     const accRarity = eff.accRarity || 'R';
     const outRarity = eff.outfitRarity || 'R';
     const t = Number(eff.time) || 0;
     const maxLv = Math.max(accLv, outLv);
     const topRarity = accLv >= outLv ? accRarity : outRarity;
 
-    // 1. Behind-cat aura (LV.3+) & rotating prismatic rainbow halo ring (LV.5)
-    if (maxLv >= 3) {
+    // 1. Behind-cat aura (LV.2+) & rotating prismatic rainbow halo ring + beams (LV.3 MAX)
+    if (maxLv >= 2) {
       ctx.save();
-      const auraR = (catW * s) * (maxLv >= 5 ? 0.80 : (maxLv >= 4 ? 0.72 : 0.64));
+      const auraR = (catW * s) * (maxLv >= 3 ? 0.86 : 0.68);
       const glowCol = RARITY_GLOW[topRarity] || '#38BDF8';
-      ctx.globalAlpha = maxLv >= 5 ? 0.28 : 0.22;
+      ctx.globalAlpha = maxLv >= 3 ? 0.30 : 0.22;
       ctx.fillStyle = glowCol;
       ctx.beginPath();
       ctx.arc(Math.round(cx), Math.round(cy - 1 * s), Math.round(auraR), 0, Math.PI * 2);
       ctx.fill();
 
-      if (maxLv >= 5) {
-        const ringR = auraR * 1.04;
+      if (maxLv >= 3) {
+        // Rotating 12-segment Rainbow Y2K Halo Ring
+        const ringR = auraR * 1.06;
         const segs = 12;
         for (let i = 0; i < segs; i++) {
-          const ang = t * 1.8 + (i * Math.PI * 2) / segs;
+          const ang = t * 1.9 + (i * Math.PI * 2) / segs;
           const rx = cx + Math.cos(ang) * ringR;
-          const ry = (cy - 2 * s) + Math.sin(ang) * (ringR * 0.9);
-          const dotSz = Math.max(2, Math.round(s * 1.25));
-          ctx.globalAlpha = 0.85;
+          const ry = (cy - 2 * s) + Math.sin(ang) * (ringR * 0.90);
+          const dotSz = Math.max(2, Math.round(s * 1.35));
+          ctx.globalAlpha = 0.9;
           ctx.fillStyle = RAINBOW_COLS[i % RAINBOW_COLS.length];
           ctx.fillRect(Math.round(rx - dotSz / 2), Math.round(ry - dotSz / 2), dotSz, dotSz);
         }
-        // 8 subtle sparkling star rays behind cat
-        ctx.globalAlpha = 0.55;
+        // 8 golden starlight beams behind cat
+        ctx.globalAlpha = 0.62;
         for (let r = 0; r < 8; r++) {
-          const ra = t * 0.9 + (r * Math.PI) / 4;
-          const x1 = cx + Math.cos(ra) * (auraR * 0.82);
-          const y1 = cy - 2 * s + Math.sin(ra) * (auraR * 0.82);
-          const x2 = cx + Math.cos(ra) * (auraR * 1.22);
-          const y2 = cy - 2 * s + Math.sin(ra) * (auraR * 1.22);
-          ctx.strokeStyle = RAINBOW_COLS[r % RAINBOW_COLS.length];
-          ctx.lineWidth = Math.max(1.5, s * 0.65);
+          const ra = t * 0.95 + (r * Math.PI) / 4;
+          const x1 = cx + Math.cos(ra) * (auraR * 0.78);
+          const y1 = cy - 2 * s + Math.sin(ra) * (auraR * 0.78);
+          const x2 = cx + Math.cos(ra) * (auraR * 1.28);
+          const y2 = cy - 2 * s + Math.sin(ra) * (auraR * 1.28);
+          ctx.strokeStyle = r % 2 === 0 ? '#FFD93D' : RAINBOW_COLS[r % RAINBOW_COLS.length];
+          ctx.lineWidth = Math.max(1.5, s * 0.72);
           ctx.beginPath();
           ctx.moveTo(Math.round(x1), Math.round(y1));
           ctx.lineTo(Math.round(x2), Math.round(y2));
@@ -885,96 +1094,128 @@
     const resolvedKey = RAW_GRIDS[key] ? key : `${catId}_idle_0`;
     draw(ctx, resolvedKey, x, y, s, flipX);
 
-    // 3. Outfit Layer + LV.2-LV.5 Visual Evolution
+    // 3. Outfit Layer + Dramatic LV.1-LV.3 Evolution
     if (outfitId && OUTFIT_OFFSETS[outfitId]) {
       const ocfg = OUTFIT_OFFSETS[outfitId];
-      let ooy = ocfg.oy;
-      if (pose === 'idle_1') ooy = ocfg.idle1Oy;
-      if (pose === 'dizzy') ooy = ocfg.dizzyOy;
+      let ooy = ocfg.oy + catYOff;
+      if (pose === 'idle_1') ooy = ocfg.idle1Oy + catYOff;
+      if (pose === 'dizzy') ooy = ocfg.dizzyOy + catYOff;
       const oSpr = getSpriteCanvas(ocfg.sprite);
       const oox = flipX ? (catW - ocfg.ox - oSpr.width) : ocfg.ox;
-      const oxPx = x + oox * s;
-      const oyPx = y + ooy * s;
-      draw(ctx, ocfg.sprite, oxPx, oyPx, s, flipX);
+      const scaleBoost = outLv >= 3 ? 1.18 : (outLv >= 2 ? 1.10 : 1.0);
+      const os = s * scaleBoost;
+      const baseW = oSpr.width * s;
+      const baseH = oSpr.height * s;
+      const ow = oSpr.width * os;
+      const oh = oSpr.height * os;
+      const oxPx = x + oox * s - (ow - baseW) / 2;
+      const oyPx = y + ooy * s - (oh - baseH) / 2;
+
+      // LV.3 MAX: twin glowing prismatic energy wing-flares behind torso!
+      if (outLv >= 3) {
+        ctx.save();
+        const flap = Math.sin(t * 7) * s * 0.8;
+        const wingCol = RAINBOW_COLS[Math.floor(t * 6) % RAINBOW_COLS.length];
+        drawMiniWing(ctx, oxPx - s * 3.8, oyPx + oh * 0.3 + flap, s * 1.15, -1, '#FFFFFF', wingCol, true);
+        drawMiniWing(ctx, oxPx + ow + s * 1.4, oyPx + oh * 0.3 + flap, s * 1.15, 1, '#FFFFFF', wingCol, true);
+        ctx.restore();
+      }
+
+      // LV.2+: crisp golden/rarity outline glow behind evolved outfit
+      if (outLv >= 2) {
+        ctx.save();
+        ctx.globalAlpha = 0.55;
+        ctx.fillStyle = outLv >= 3 ? '#FFD93D' : (RARITY_GLOW[outRarity] || '#38BDF8');
+        ctx.fillRect(Math.round(oxPx - 1), Math.round(oyPx - 1), Math.round(ow + 2), Math.round(oh + 2));
+        ctx.restore();
+      }
+
+      draw(ctx, ocfg.sprite, oxPx, oyPx, os, flipX);
 
       if (outLv >= 2) {
-        const ow = oSpr.width * s;
-        const oh = oSpr.height * s;
         const blink = Math.sin(t * 7.5);
-        const glintCol = outLv >= 5 ? RAINBOW_COLS[Math.floor(t * 6) % RAINBOW_COLS.length] : '#FFD93D';
+        const rimCol = outLv >= 3 ? RAINBOW_COLS[Math.floor(t * 7) % RAINBOW_COLS.length] : (RARITY_GLOW[outRarity] || '#FFD93D');
         ctx.save();
-        drawPixelSparkle(ctx, oxPx + ow * 0.2, oyPx + oh * 0.35 + Math.sin(t * 4) * s * 0.5, s * (blink > 0 ? 0.9 : 0.6), glintCol);
-        drawPixelSparkle(ctx, oxPx + ow * 0.82, oyPx + oh * 0.62 - Math.cos(t * 4.5) * s * 0.5, s * (blink < 0 ? 0.9 : 0.6), '#FFFFFF');
+        // Shoulder/hem shimmer & center chest jewel
+        drawPixelSparkle(ctx, oxPx + ow * 0.14, oyPx + oh * 0.25, s * (blink > 0 ? 1.05 : 0.72), '#FFD93D');
+        drawPixelSparkle(ctx, oxPx + ow * 0.86, oyPx + oh * 0.68, s * (blink < 0 ? 1.05 : 0.72), '#FFFFFF');
+        drawPixelSparkle(ctx, oxPx + ow * 0.5, oyPx + oh * 0.45, s * 1.15, rimCol);
+        // Rising golden pixel dust
+        const rise = (t * 18) % (oh + s * 4);
+        ctx.fillStyle = '#FEF08A';
+        ctx.fillRect(Math.round(oxPx + ow * 0.25), Math.round(oyPx + oh - rise), Math.max(2, s * 0.85), Math.max(2, s * 0.85));
+        ctx.fillRect(Math.round(oxPx + ow * 0.75), Math.round(oyPx + oh - ((rise + 10) % (oh + s * 4))), Math.max(2, s * 0.85), Math.max(2, s * 0.85));
+
         if (outLv >= 3) {
-          const rimCol = RARITY_GLOW[outRarity] || '#38BDF8';
-          drawPixelSparkle(ctx, oxPx - s * 0.6, oyPx + oh * 0.48, s * 0.8, rimCol);
-          drawPixelSparkle(ctx, oxPx + ow + s * 0.4, oyPx + oh * 0.48, s * 0.8, rimCol);
-        }
-        if (outLv >= 4) {
-          const pulse = 0.7 + Math.sin(t * 10) * 0.3;
-          ctx.globalAlpha = pulse;
-          drawPixelSparkle(ctx, oxPx + ow * 0.5, oyPx + oh * 0.42, s * 1.1, outRarity === 'SSR' ? '#FF5BB2' : '#FFD93D');
-          const rise = ((t * 16) % (oh + s * 4));
-          ctx.fillStyle = '#FEF08A';
-          ctx.fillRect(Math.round(oxPx + ow * 0.28), Math.round(oyPx + oh - rise), Math.max(2, s * 0.8), Math.max(2, s * 0.8));
-          ctx.fillRect(Math.round(oxPx + ow * 0.72), Math.round(oyPx + oh - ((rise + 10) % (oh + s * 4))), Math.max(2, s * 0.8), Math.max(2, s * 0.8));
-        }
-        if (outLv >= 5) {
           for (let k = 0; k < 4; k++) {
             const ang = -t * 3.2 + (k * Math.PI) / 2;
-            const sx = oxPx + ow * 0.5 + Math.cos(ang) * (ow * 0.62);
-            const sy = oyPx + oh * 0.5 + Math.sin(ang) * (oh * 0.65);
-            drawPixelSparkle(ctx, sx, sy, s * 0.75, RAINBOW_COLS[(k + Math.floor(t * 5)) % RAINBOW_COLS.length]);
+            const sx = oxPx + ow * 0.5 + Math.cos(ang) * (ow * 0.72);
+            const sy = oyPx + oh * 0.5 + Math.sin(ang) * (oh * 0.78);
+            drawPixelSparkle(ctx, sx, sy, s * 0.9, RAINBOW_COLS[(k + Math.floor(t * 6)) % RAINBOW_COLS.length]);
           }
         }
         ctx.restore();
       }
     }
 
-    // 4. Headwear Layer + LV.2-LV.5 Visual Evolution
+    // 4. Headwear Layer + Dramatic LV.1-LV.3 Evolution
     if (accessoryId && ACC_OFFSETS[accessoryId]) {
       const cfg = ACC_OFFSETS[accessoryId];
-      let oy = cfg.oy;
-      if (pose === 'idle_1') oy = cfg.idle1Oy;
-      if (pose === 'dizzy') oy = cfg.dizzyOy;
+      let oy = cfg.oy + catYOff;
+      if (pose === 'idle_1') oy = cfg.idle1Oy + catYOff;
+      if (pose === 'dizzy') oy = cfg.dizzyOy + catYOff;
       const accSpr = getSpriteCanvas(cfg.sprite);
       const ox = flipX ? (catW - cfg.ox - accSpr.width) : cfg.ox;
-      const axPx = x + ox * s;
-      const ayPx = y + oy * s;
-      draw(ctx, cfg.sprite, axPx, ayPx, s, flipX);
+      const scaleBoost = accLv >= 3 ? 1.18 : (accLv >= 2 ? 1.10 : 1.0);
+      const as = s * scaleBoost;
+      const baseW = accSpr.width * s;
+      const baseH = accSpr.height * s;
+      const aw = accSpr.width * as;
+      const ah = accSpr.height * as;
+      const axPx = x + ox * s - (aw - baseW) / 2;
+      const ayPx = y + oy * s - (ah - baseH) / 2;
+
+      // LV.2+: twin glowing pixel mini-wings/gems flanking headwear!
+      if (accLv >= 2) {
+        ctx.save();
+        const edgeCol = accLv >= 3 ? '#FFD93D' : (RARITY_GLOW[accRarity] || '#38BDF8');
+        const fillCol = accLv >= 3 ? '#FFFDF0' : '#FFFFFF';
+        drawMiniWing(ctx, axPx - s * 2.4, ayPx + ah * 0.35, s * (accLv >= 3 ? 1.05 : 0.75), -1, fillCol, edgeCol, accLv >= 3);
+        drawMiniWing(ctx, axPx + aw + s * 0.5, ayPx + ah * 0.35, s * (accLv >= 3 ? 1.05 : 0.75), 1, fillCol, edgeCol, accLv >= 3);
+        ctx.restore();
+      }
+
+      draw(ctx, cfg.sprite, axPx, ayPx, as, flipX);
 
       if (accLv >= 2) {
-        const aw = accSpr.width * s;
-        const ah = accSpr.height * s;
         const headCx = cx;
-        const headCy = y + 2 * s;
+        const headCy = y + (2 + catYOff) * s;
         ctx.save();
-        drawPixelSparkle(ctx, axPx + aw * 0.15, ayPx + ah * 0.25, s * 0.75, '#FFFFFF');
-        drawPixelSparkle(ctx, axPx + aw * 0.88, ayPx + ah * 0.35 + Math.sin(t * 6) * s * 0.4, s * 0.8, '#FFD93D');
+        drawPixelSparkle(ctx, axPx + aw * 0.12, ayPx + ah * 0.22, s * 0.9, '#FFFFFF');
+        drawPixelSparkle(ctx, axPx + aw * 0.88, ayPx + ah * 0.28 + Math.sin(t * 6) * s * 0.4, s * 0.95, '#FFD93D');
+
         if (accLv >= 3) {
-          const starCount = accLv >= 4 ? 3 : 2;
-          const orbRx = catW * s * 0.58;
-          const orbRy = s * 2.6;
-          for (let k = 0; k < starCount; k++) {
-            const ang = t * 2.6 + (k * Math.PI * 2) / starCount;
+          // Floating golden/diamond crown crest above headwear
+          const crestY = Math.round(ayPx - s * 3.2 + Math.sin(t * 5) * s * 0.5);
+          ctx.fillStyle = '#1A1A1A';
+          ctx.fillRect(Math.round(headCx - s * 1.9), Math.round(crestY - s * 1.5), Math.round(s * 3.8), Math.round(s * 3.0));
+          ctx.fillStyle = RAINBOW_COLS[Math.floor(t * 7) % RAINBOW_COLS.length];
+          ctx.fillRect(Math.round(headCx - s * 1.2), Math.round(crestY - s * 1.0), Math.round(s * 2.4), Math.round(s * 2.0));
+          drawPixelSparkle(ctx, headCx, crestY, s * 1.35, '#FFD93D');
+
+          // 3 orbiting star/heart sprites around head
+          const orbRx = catW * s * 0.64;
+          const orbRy = s * 2.8;
+          for (let k = 0; k < 3; k++) {
+            const ang = t * 2.8 + (k * Math.PI * 2) / 3;
             const sx = headCx + Math.cos(ang) * orbRx;
-            const sy = headCy - s * 4.5 + Math.sin(ang) * orbRy;
-            const useHeart = accLv >= 5 && k === 0;
-            if (useHeart) {
-              draw(ctx, 'icon_heart', sx - 5, sy - 5, Math.max(0.65, s * 0.28), false);
+            const sy = headCy - s * 4.8 + Math.sin(ang) * orbRy;
+            if (k === 0) {
+              draw(ctx, 'icon_heart', sx - 5, sy - 5, Math.max(0.7, s * 0.30), false);
             } else {
-              draw(ctx, 'icon_star', sx - 4, sy - 4, Math.max(0.7, s * 0.3), false);
+              draw(ctx, 'icon_star', sx - 4, sy - 4, Math.max(0.75, s * 0.32), false);
             }
           }
-        }
-        if (accLv >= 4) {
-          const crestY = Math.round(ayPx - s * 2.6 + Math.sin(t * 5) * s * 0.45);
-          drawPixelSparkle(ctx, headCx, crestY, s * 1.15, accLv >= 5 ? RAINBOW_COLS[Math.floor(t * 8) % RAINBOW_COLS.length] : '#FFD93D');
-        }
-        if (accLv >= 5) {
-          const glowCol = RARITY_GLOW[accRarity] || '#FF5BB2';
-          drawPixelSparkle(ctx, headCx - s * 6, ayPx - s * 1.5, s * 0.85, glowCol);
-          drawPixelSparkle(ctx, headCx + s * 6, ayPx - s * 1.5, s * 0.85, '#38BDF8');
         }
         ctx.restore();
       }
@@ -999,7 +1240,8 @@
     const spr = getSpriteCanvas(spriteKey);
     if (!spr) return;
     const s = scale || 2;
-    const pad = level && level >= 2 ? 4 : 2;
+    const lv = Math.max(0, Math.min(3, Number(level) || 0));
+    const pad = lv >= 2 ? 5 : 2;
     const w = spr.width * s + pad * 2;
     const h = spr.height * s + pad * 2;
     canvasEl.width = w;
@@ -1007,21 +1249,29 @@
     const ctx = canvasEl.getContext('2d');
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, w, h);
-    if (level && level >= 3) {
+    if (lv >= 2) {
       ctx.save();
-      ctx.globalAlpha = level >= 5 ? 0.34 : 0.22;
+      ctx.globalAlpha = lv >= 3 ? 0.38 : 0.24;
       ctx.fillStyle = RARITY_GLOW[rarity] || '#38BDF8';
       ctx.beginPath();
-      ctx.arc(w / 2, h / 2, Math.max(w, h) * 0.42, 0, Math.PI * 2);
+      ctx.arc(w / 2, h / 2, Math.max(w, h) * 0.44, 0, Math.PI * 2);
       ctx.fill();
+      if (lv >= 3) {
+        ctx.globalAlpha = 0.85;
+        ctx.strokeStyle = '#FFD93D';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(1, 1, w - 2, h - 2);
+      }
       ctx.restore();
     }
     ctx.drawImage(spr, pad, pad, spr.width * s, spr.height * s);
-    if (level && level >= 2) {
-      drawPixelSparkle(ctx, w - 5, 5, level >= 4 ? 2 : 1, level >= 5 ? '#FF5BB2' : '#FFD93D');
+    if (lv >= 2) {
+      drawPixelSparkle(ctx, w - 5, 5, 1.5, '#FFD93D');
+      drawPixelSparkle(ctx, 5, h - 5, 1.2, '#FFFFFF');
     }
-    if (level && level >= 4) {
-      drawPixelSparkle(ctx, 5, h - 5, 1.5, '#FFFFFF');
+    if (lv >= 3) {
+      drawPixelSparkle(ctx, w / 2, 4, 2, '#FF5BB2');
+      drawPixelSparkle(ctx, w - 6, h - 5, 1.5, '#38BDF8');
     }
   }
 

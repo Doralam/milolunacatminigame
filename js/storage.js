@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Luna & Milo's Snack Catch v6 — Persistent State, 20-Item Gacha & LV Upgrades
+   Luna & Milo's Snack Catch v7 — 5-Cat Roster, +50% Prices, 3-LV & Skills
    Wraps localStorage with safe in-memory fallback for WebViews / sandboxes.
    Preserves STORAGE_KEY ('luna_milo_snack_catch_v1') and migrates older saves.
    ========================================================================== */
@@ -8,73 +8,144 @@
 
   const STORAGE_KEY = 'luna_milo_snack_catch_v1';
 
-  const GACHA_COST_SINGLE = 15;
-  const GACHA_COST_MULTI = 65;
+  // +50% Gacha & Upgrade Prices, Max LV.3!
+  const GACHA_COST_SINGLE = 23;
+  const GACHA_COST_MULTI = 98;
   const GACHA_MULTI_COUNT = 5;
-  const MAX_COSMETIC_LEVEL = 5;
+  const MAX_COSMETIC_LEVEL = 3;
   const SSR_PITY_LIMIT = 15;
 
   const RARITY_CONFIG = {
-    R:   { label: 'R',   rate: 0.60, upgradeCosts: [0, 10, 20, 35, 55], maxRefund: 10 },
-    SR:  { label: 'SR',  rate: 0.30, upgradeCosts: [0, 15, 30, 50, 80], maxRefund: 20 },
-    SSR: { label: 'SSR', rate: 0.10, upgradeCosts: [0, 25, 45, 75, 120], maxRefund: 40 }
+    R:   { label: 'R',   rate: 0.60, upgradeCosts: [0, 15, 30], maxRefund: 15 },
+    SR:  { label: 'SR',  rate: 0.30, upgradeCosts: [0, 23, 45], maxRefund: 30 },
+    SSR: { label: 'SSR', rate: 0.10, upgradeCosts: [0, 38, 68], maxRefund: 60 }
   };
 
   const LEVEL_TIERS = [
     '',
-    '基礎像素外型',
-    'LV.2 像素閃光特效',
-    'LV.3 星光環繞光環',
-    'LV.4 華麗流光寶石',
-    'LV.5 MAX 傳說彩虹結界'
+    'LV.1 基礎像素外型',
+    'LV.2 華麗進化：放大光邊＋寶石雙翼',
+    'LV.3 MAX 傳說覺醒：彩虹結界＋星芒羽翼'
   ];
 
-  // 10 Headwear Items (5 R / 3 SR / 2 SSR)
+  // 5 Unlockable Cats (Milo is default starter)
+  const CATS = [
+    {
+      id: 'milo',
+      name: 'Milo',
+      breed: '橘貓',
+      color: '#E66B2C',
+      cost: 0,
+      passive: '愈食愈肥（尾段移速 -15%）・Combo +0.5×',
+      turboName: '閃電暴走 ×2.5！',
+      turboShort: '⚡ 閃電暴走'
+    },
+    {
+      id: 'luna',
+      name: 'Luna',
+      breed: '灰白虎斑美短',
+      color: '#FF5BB2',
+      cost: 45,
+      passive: '爆發高移速，跑耐會氣喘・吸力 +25%',
+      turboName: '黑洞大吸力！',
+      turboShort: '⚡ 黑洞吸力'
+    },
+    {
+      id: 'shadow',
+      name: 'Kuro',
+      breed: '幸運黑貓',
+      color: '#334155',
+      cost: 75,
+      passive: '22% 暗影閃避非炸彈陷阱・金罐頭 UP',
+      turboName: '暗影無敵分身！',
+      turboShort: '⚡ 暗影無敵'
+    },
+    {
+      id: 'munchkin',
+      name: 'Mochi',
+      breed: '短腿曼基貓',
+      color: '#D97706',
+      cost: 90,
+      passive: '腳短 -25% 移速・自帶彈開附近陷阱！',
+      turboName: '彈力滾滾球！',
+      turboShort: '⚡ 彈力滾球'
+    },
+    {
+      id: 'maine',
+      name: 'Leon',
+      breed: '威風緬因貓',
+      color: '#8D6E63',
+      cost: 110,
+      passive: '接食範圍 +35%・厚毛陷阱減傷 40%',
+      turboName: '貓王咆哮清場！',
+      turboShort: '⚡ 貓王咆哮'
+    }
+  ];
+
+  // 10 Headwear Items (5 R / 3 SR / 2 SSR — SR & SSR have gameplay skills!)
   const ACCESSORIES = [
-    { id: 'bow',        category: 'headwear', name: '粉紅蝴蝶結',   rarity: 'R',   sprite: 'acc_bow',        desc: '經典可愛千禧蝴蝶結' },
-    { id: 'leaf',       category: 'headwear', name: '貓草小嫩芽',   rarity: 'R',   sprite: 'acc_leaf',       desc: '活力滿滿頭頂貓草芽' },
-    { id: 'beret',      category: 'headwear', name: '畫家貝雷帽',   rarity: 'R',   sprite: 'acc_beret',      desc: '文青紅白奶油貝雷帽' },
-    { id: 'flower',     category: 'headwear', name: '小雛菊花飾',   rarity: 'R',   sprite: 'acc_flower',     desc: '春日清新白色小雛菊' },
-    { id: 'headphones', category: 'headwear', name: 'Y2K 潮流耳機', rarity: 'R',   sprite: 'acc_headphones', desc: '電光藍粉復古耳機' },
-    { id: 'crown',      category: 'headwear', name: '小皇冠',       rarity: 'SR',  sprite: 'acc_crown',      desc: '鑲滿寶石嘅主子皇冠' },
-    { id: 'shades',     category: 'headwear', name: 'Y2K 像素墨鏡', rarity: 'SR',  sprite: 'acc_shades',     desc: '酷炫閃綠反光墨鏡' },
-    { id: 'witch',      category: 'headwear', name: '星夜魔法帽',   rarity: 'SR',  sprite: 'acc_witch',      desc: '紫色星空魔法師尖帽' },
-    { id: 'halo',       category: 'headwear', name: '聖潔天使光環', rarity: 'SSR', sprite: 'acc_halo',       desc: '散發柔和聖光嘅雙翼環' },
-    { id: 'tiara',      category: 'headwear', name: '星空鑽石后冠', rarity: 'SSR', sprite: 'acc_tiara',      desc: '稜彩鑽石頂級皇室后冠' }
+    { id: 'bow',        category: 'headwear', name: '粉紅蝴蝶結',   rarity: 'R',   sprite: 'acc_bow',        desc: '經典可愛千禧蝴蝶結', skill: null },
+    { id: 'leaf',       category: 'headwear', name: '貓草小嫩芽',   rarity: 'R',   sprite: 'acc_leaf',       desc: '活力滿滿頭頂貓草芽', skill: null },
+    { id: 'beret',      category: 'headwear', name: '畫家貝雷帽',   rarity: 'R',   sprite: 'acc_beret',      desc: '文青紅白奶油貝雷帽', skill: null },
+    { id: 'flower',     category: 'headwear', name: '小雛菊花飾',   rarity: 'R',   sprite: 'acc_flower',     desc: '春日清新白色小雛菊', skill: null },
+    { id: 'headphones', category: 'headwear', name: 'Y2K 潮流耳機', rarity: 'R',   sprite: 'acc_headphones', desc: '電光藍粉復古耳機',   skill: null },
+    {
+      id: 'crown', category: 'headwear', name: '小皇冠', rarity: 'SR', sprite: 'acc_crown', desc: '鑲滿寶石嘅主子皇冠',
+      skill: { kind: 'scoreBoost', scoreBonusPct: [12, 18, 25] }
+    },
+    {
+      id: 'shades', category: 'headwear', name: 'Y2K 像素墨鏡', rarity: 'SR', sprite: 'acc_shades', desc: '酷炫閃綠反光墨鏡',
+      skill: { kind: 'speedBoost', speedBonusPct: [12, 18, 24] }
+    },
+    {
+      id: 'witch', category: 'headwear', name: '星夜魔法帽', rarity: 'SR', sprite: 'acc_witch', desc: '紫色星空魔法師尖帽',
+      skill: { kind: 'turboCharge', turboChargeBonusPct: [20, 30, 42] }
+    },
+    {
+      id: 'halo', category: 'headwear', name: '聖潔天使光環', rarity: 'SSR', sprite: 'acc_halo', desc: '散發柔和聖光嘅雙翼環',
+      skill: { kind: 'shieldCd', shieldIntervalSec: [9.0, 7.5, 6.0] }
+    },
+    {
+      id: 'tiara', category: 'headwear', name: '星空鑽石后冠', rarity: 'SSR', sprite: 'acc_tiara', desc: '稜彩鑽石頂級皇室后冠',
+      skill: { kind: 'scoreFish', scoreBonusPct: [22, 32, 45], bonusEndFish: [2, 3, 5] }
+    }
   ];
 
-  // 10 Outfit Items (5 R / 3 SR / 2 SSR)
+  // 10 Outfit Items (5 R / 3 SR / 2 SSR — SR & SSR have gameplay skills!)
   const OUTFITS = [
-    { id: 'sailor',   category: 'outfit', name: '粉紅水手服',   rarity: 'R',   sprite: 'outfit_sailor',   desc: '經典粉白水手領制服' },
-    { id: 'scarf',    category: 'outfit', name: '暖呼呼圍巾',   rarity: 'R',   sprite: 'outfit_scarf',    desc: '紅白條紋冬日針織頸巾' },
-    { id: 'apron',    category: 'outfit', name: '薄荷咖啡圍裙', rarity: 'R',   sprite: 'outfit_apron',    desc: '愛心點綴咖啡廳圍裙' },
-    { id: 'overalls', category: 'outfit', name: '牛仔吊帶褲',   rarity: 'R',   sprite: 'outfit_overalls', desc: '金鈕扣俏皮工裝吊帶褲' },
-    { id: 'bell',     category: 'outfit', name: '開運金鈴鐺',   rarity: 'R',   sprite: 'outfit_bell',     desc: '紅繩配響亮好運大鈴鐺' },
-    { id: 'cape',     category: 'outfit', name: '超人披風',     rarity: 'SR',  sprite: 'outfit_cape',     desc: '珊瑚紅飛揚英雄披風' },
-    { id: 'hoodie',   category: 'outfit', name: 'Y2K 潮流衛衣', rarity: 'SR',  sprite: 'outfit_hoodie',   desc: '霧藍紫星星街頭衛衣' },
-    { id: 'kimono',   category: 'outfit', name: '櫻花和服',     rarity: 'SR',  sprite: 'outfit_kimono',   desc: '粉櫻金腰帶祭典浴衣' },
-    { id: 'angel',    category: 'outfit', name: '聖潔天使翼',   rarity: 'SSR', sprite: 'outfit_angel',    desc: '蓬鬆發光冰藍羽翼裝' },
-    { id: 'galaxy',   category: 'outfit', name: '銀河偶像戰衣', rarity: 'SSR', sprite: 'outfit_galaxy',   desc: '閃耀星塵千禧舞台戰衣' }
+    { id: 'sailor',   category: 'outfit', name: '粉紅水手服',   rarity: 'R',   sprite: 'outfit_sailor',   desc: '經典粉白水手領制服',   skill: null },
+    { id: 'scarf',    category: 'outfit', name: '暖呼呼圍巾',   rarity: 'R',   sprite: 'outfit_scarf',    desc: '紅白條紋冬日針織頸巾', skill: null },
+    { id: 'apron',    category: 'outfit', name: '薄荷咖啡圍裙', rarity: 'R',   sprite: 'outfit_apron',    desc: '愛心點綴咖啡廳圍裙',   skill: null },
+    { id: 'overalls', category: 'outfit', name: '牛仔吊帶褲',   rarity: 'R',   sprite: 'outfit_overalls', desc: '金鈕扣俏皮工裝吊帶褲', skill: null },
+    { id: 'bell',     category: 'outfit', name: '開運金鈴鐺',   rarity: 'R',   sprite: 'outfit_bell',     desc: '紅繩配響亮好運大鈴鐺', skill: null },
+    {
+      id: 'cape', category: 'outfit', name: '超人披風', rarity: 'SR', sprite: 'outfit_cape', desc: '珊瑚紅飛揚英雄披風',
+      skill: { kind: 'extraHp', extraHp: [1, 2, 2], speedBonusPct: [0, 0, 10] }
+    },
+    {
+      id: 'hoodie', category: 'outfit', name: 'Y2K 潮流衛衣', rarity: 'SR', sprite: 'outfit_hoodie', desc: '霧藍紫星星街頭衛衣',
+      skill: { kind: 'shieldCd', shieldIntervalSec: [13.0, 11.0, 9.5] }
+    },
+    {
+      id: 'kimono', category: 'outfit', name: '櫻花和服', rarity: 'SR', sprite: 'outfit_kimono', desc: '粉櫻金腰帶祭典浴衣',
+      skill: { kind: 'comboGuard', comboTimeBonus: [1.0, 1.5, 2.2], hazardDmgReducePct: [30, 30, 30] }
+    },
+    {
+      id: 'angel', category: 'outfit', name: '聖潔天使翼', rarity: 'SSR', sprite: 'outfit_angel', desc: '蓬鬆發光冰藍羽翼裝',
+      skill: { kind: 'hpSpeed', extraHp: [2, 3, 4], speedBonusPct: [18, 24, 32] }
+    },
+    {
+      id: 'galaxy', category: 'outfit', name: '銀河偶像戰衣', rarity: 'SSR', sprite: 'outfit_galaxy', desc: '閃耀星塵千禧舞台戰衣',
+      skill: { kind: 'magnetTurbo', magnetBonusPct: [25, 35, 45], turboChargeBonusPct: [35, 50, 65], scoreBonusPct: [15, 15, 15] }
+    }
   ];
 
   const ALL_COSMETICS = [...ACCESSORIES, ...OUTFITS];
 
   const BADGE_META = {
-    chickenStreak10: {
-      id: 'chickenStreak10',
-      label: '連續接中 10 塊雞肉乾',
-      target: 10
-    },
-    score400: {
-      id: 'score400',
-      label: '單局達到 400 分',
-      target: 400
-    },
-    gamesPlayed5: {
-      id: 'gamesPlayed5',
-      label: '累積遊玩 5 局',
-      target: 5
-    }
+    chickenStreak10: { id: 'chickenStreak10', label: '連續接中 10 塊雞肉乾', target: 10 },
+    score400: { id: 'score400', label: '單局達到 400 分', target: 400 },
+    gamesPlayed5: { id: 'gamesPlayed5', label: '累積遊玩 5 局', target: 5 }
   };
 
   function createDefaultState() {
@@ -82,6 +153,8 @@
       playerName: '',
       highScore: 0,
       totalFish: 0,
+      unlockedCats: ['milo'],
+      selectedCat: 'milo',
       unlockedAccessories: [],
       equippedAccessory: null,
       accessoryLevels: {},
@@ -90,7 +163,6 @@
       outfitLevels: {},
       gachaPitySSR: 0,
       totalPulls: 0,
-      selectedCat: 'luna',
       muted: false,
       badges: {
         chickenStreak10: { progress: 0, target: 10, unlocked: false },
@@ -119,9 +191,7 @@
       if (typeof localStorage !== 'undefined') {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       }
-    } catch (_e) {
-      // Gracefully fall back to in-memory persistence
-    }
+    } catch (_e) {}
   }
 
   function sanitizeName(rawName) {
@@ -137,6 +207,14 @@
   function normalize(raw) {
     const def = createDefaultState();
     if (!raw || typeof raw !== 'object') return def;
+
+    const validCatIds = new Set(CATS.map((c) => c.id));
+    const unlockedCats = Array.isArray(raw.unlockedCats)
+      ? Array.from(new Set(['milo', ...raw.unlockedCats.filter((id) => validCatIds.has(id))]))
+      : ['milo'];
+    const selectedCat = raw.selectedCat && unlockedCats.includes(raw.selectedCat)
+      ? raw.selectedCat
+      : 'milo';
 
     const validAccIds = new Set(ACCESSORIES.map((a) => a.id));
     const unlockedAcc = Array.isArray(raw.unlockedAccessories)
@@ -187,6 +265,8 @@
       playerName: sanitizeName(raw.playerName),
       highScore: Math.max(0, Math.floor(Number(raw.highScore) || 0)),
       totalFish: Math.max(0, Math.floor(Number(raw.totalFish) || 0)),
+      unlockedCats,
+      selectedCat,
       unlockedAccessories: unlockedAcc,
       equippedAccessory: equippedAcc,
       accessoryLevels,
@@ -195,7 +275,6 @@
       outfitLevels,
       gachaPitySSR: Math.max(0, Math.floor(Number(raw.gachaPitySSR) || 0)),
       totalPulls: Math.max(0, Math.floor(Number(raw.totalPulls) || 0)),
-      selectedCat: raw.selectedCat === 'milo' ? 'milo' : 'luna',
       muted: Boolean(raw.muted),
       badges
     };
@@ -215,6 +294,37 @@
 
   function getState() {
     return memoryState;
+  }
+
+  function getCatById(id) {
+    return CATS.find((c) => c.id === id) || CATS[0];
+  }
+
+  function buyCat(id) {
+    const state = load();
+    const cat = CATS.find((c) => c.id === id);
+    if (!cat) return { ok: false, reason: 'not_found', missing: 0 };
+    if (state.unlockedCats.includes(id)) {
+      state.selectedCat = id;
+      save(state);
+      return { ok: true, alreadyUnlocked: true, cat, totalFish: state.totalFish };
+    }
+    if (state.totalFish < cat.cost) {
+      return { ok: false, reason: 'insufficient', missing: cat.cost - state.totalFish, cat, totalFish: state.totalFish };
+    }
+    state.totalFish -= cat.cost;
+    state.unlockedCats.push(id);
+    state.selectedCat = id;
+    save(state);
+    return { ok: true, alreadyUnlocked: false, cat, totalFish: state.totalFish };
+  }
+
+  function setSelectedCat(catId) {
+    const state = load();
+    if (!state.unlockedCats.includes(catId)) return false;
+    state.selectedCat = catId;
+    save(state);
+    return true;
   }
 
   function getRankTitle(score) {
@@ -260,14 +370,15 @@
     };
   }
 
-  function recordRoundResult({ score, maxChickenStreak }) {
+  function recordRoundResult({ score, maxChickenStreak, bonusFish }) {
     const state = load();
     const safeScore = Math.max(0, Math.floor(Number(score) || 0));
     const safeStreak = Math.max(0, Math.floor(Number(maxChickenStreak) || 0));
+    const safeBonus = Math.max(0, Math.floor(Number(bonusFish) || 0));
 
     const previousHighScore = state.highScore;
     const isNewRecord = safeScore > previousHighScore;
-    const earnedFish = computeEarnedFish(safeScore);
+    const earnedFish = computeEarnedFish(safeScore) + safeBonus;
 
     state.totalFish += earnedFish;
     if (isNewRecord) {
@@ -275,7 +386,6 @@
     }
 
     const newlyUnlockedBadges = [];
-
     const updateBadge = (key, candidateValue) => {
       const b = state.badges[key];
       const target = BADGE_META[key].target;
@@ -299,6 +409,7 @@
       newHighScore: state.highScore,
       isNewRecord,
       earnedFish,
+      bonusFish: safeBonus,
       totalFish: state.totalFish,
       newlyUnlockedBadges,
       closestBadgeHook: getClosestBadgeHook(state.badges)
@@ -326,6 +437,76 @@
     }
     if (!state.unlockedAccessories.includes(id)) return 0;
     return clampLevel(state.accessoryLevels[id] || 1);
+  }
+
+  function formatCosmeticSkill(item, level) {
+    if (!item || !item.skill) return '';
+    const idx = Math.max(0, Math.min(MAX_COSMETIC_LEVEL - 1, (Number(level) || 1) - 1));
+    const sk = item.skill;
+    const parts = [];
+    if (sk.extraHp && sk.extraHp[idx]) parts.push(`❤️ 生命 +${sk.extraHp[idx]}`);
+    if (sk.shieldIntervalSec && sk.shieldIntervalSec[idx]) parts.push(`🛡️ 每 ${sk.shieldIntervalSec[idx]} 秒護盾`);
+    if (sk.speedBonusPct && sk.speedBonusPct[idx]) parts.push(`💨 移速 +${sk.speedBonusPct[idx]}%`);
+    if (sk.scoreBonusPct && sk.scoreBonusPct[idx]) parts.push(`✨ 得分 +${sk.scoreBonusPct[idx]}%`);
+    if (sk.turboChargeBonusPct && sk.turboChargeBonusPct[idx]) parts.push(`⚡ 儲氣 +${sk.turboChargeBonusPct[idx]}%`);
+    if (sk.comboTimeBonus && sk.comboTimeBonus[idx]) parts.push(`⏱ Combo +${sk.comboTimeBonus[idx]}s`);
+    if (sk.magnetBonusPct && sk.magnetBonusPct[idx]) parts.push(`🧲 範圍 +${sk.magnetBonusPct[idx]}%`);
+    if (sk.hazardDmgReducePct && sk.hazardDmgReducePct[idx]) parts.push(`🔰 減傷 ${sk.hazardDmgReducePct[idx]}%`);
+    if (sk.bonusEndFish && sk.bonusEndFish[idx]) parts.push(`🐟 結算 +${sk.bonusEndFish[idx]}`);
+    return parts.join('・');
+  }
+
+  function getEquippedSkillSummary(stateOverride) {
+    const state = stateOverride || getState();
+    const sum = {
+      extraHp: 0,
+      speedBonusPct: 0,
+      scoreBonusPct: 0,
+      turboChargeBonusPct: 0,
+      shieldIntervalSec: 0,
+      comboTimeBonus: 0,
+      magnetBonusPct: 0,
+      hazardDmgReducePct: 0,
+      bonusEndFish: 0,
+      tags: []
+    };
+
+    const applyItem = (item, lv) => {
+      if (!item || !item.skill || lv <= 0) return;
+      const idx = Math.max(0, Math.min(MAX_COSMETIC_LEVEL - 1, lv - 1));
+      const sk = item.skill;
+      if (sk.extraHp) sum.extraHp += sk.extraHp[idx] || 0;
+      if (sk.speedBonusPct) sum.speedBonusPct += sk.speedBonusPct[idx] || 0;
+      if (sk.scoreBonusPct) sum.scoreBonusPct += sk.scoreBonusPct[idx] || 0;
+      if (sk.turboChargeBonusPct) sum.turboChargeBonusPct += sk.turboChargeBonusPct[idx] || 0;
+      if (sk.comboTimeBonus) sum.comboTimeBonus += sk.comboTimeBonus[idx] || 0;
+      if (sk.magnetBonusPct) sum.magnetBonusPct += sk.magnetBonusPct[idx] || 0;
+      if (sk.hazardDmgReducePct) sum.hazardDmgReducePct = Math.min(70, sum.hazardDmgReducePct + (sk.hazardDmgReducePct[idx] || 0));
+      if (sk.bonusEndFish) sum.bonusEndFish += sk.bonusEndFish[idx] || 0;
+      if (sk.shieldIntervalSec && sk.shieldIntervalSec[idx]) {
+        const cd = sk.shieldIntervalSec[idx];
+        sum.shieldIntervalSec = sum.shieldIntervalSec === 0 ? cd : Math.min(sum.shieldIntervalSec, cd);
+      }
+      const label = formatCosmeticSkill(item, lv);
+      if (label) sum.tags.push(label);
+    };
+
+    if (state.equippedAccessory) {
+      const acc = getAccessoryById(state.equippedAccessory);
+      const lv = state.unlockedAccessories && state.unlockedAccessories.includes(state.equippedAccessory)
+        ? clampLevel((state.accessoryLevels && state.accessoryLevels[state.equippedAccessory]) || 1)
+        : 0;
+      applyItem(acc, lv);
+    }
+    if (state.equippedOutfit) {
+      const outfit = getOutfitById(state.equippedOutfit);
+      const lv = state.unlockedOutfits && state.unlockedOutfits.includes(state.equippedOutfit)
+        ? clampLevel((state.outfitLevels && state.outfitLevels[state.equippedOutfit]) || 1)
+        : 0;
+      applyItem(outfit, lv);
+    }
+
+    return sum;
   }
 
   function getUpgradeCost(category, id) {
@@ -365,21 +546,13 @@
     levelsMap[id] = newLevel;
     save(state);
 
-    return {
-      ok: true,
-      item,
-      oldLevel,
-      newLevel,
-      cost,
-      totalFish: state.totalFish
-    };
+    return { ok: true, item, oldLevel, newLevel, cost, totalFish: state.totalFish };
   }
 
   function rollRarity(forceSRPlus, pityCount) {
     if (pityCount >= SSR_PITY_LIMIT) return 'SSR';
     const r = Math.random();
     if (forceSRPlus) {
-      // Normalized SR/SSR split inside the guaranteed slot (25% SSR, 75% SR)
       return r < 0.25 ? 'SSR' : 'SR';
     }
     if (r < RARITY_CONFIG.SSR.rate) return 'SSR';
@@ -423,11 +596,8 @@
       const rarity = rollRarity(needSRGuarantee, state.gachaPitySSR);
       if (rarity === 'SR' || rarity === 'SSR') gotSRPlus = true;
 
-      if (rarity === 'SSR') {
-        state.gachaPitySSR = 0;
-      } else {
-        state.gachaPitySSR += 1;
-      }
+      if (rarity === 'SSR') state.gachaPitySSR = 0;
+      else state.gachaPitySSR += 1;
       state.totalPulls += 1;
 
       const pool = ALL_COSMETICS.filter((c) => c.rarity === rarity);
@@ -439,41 +609,17 @@
       if (!ownedList.includes(item.id)) {
         ownedList.push(item.id);
         levelsMap[item.id] = 1;
-        results.push({
-          item,
-          rarity,
-          outcome: 'new',
-          oldLevel: 0,
-          newLevel: 1,
-          refund: 0,
-          pityTriggered
-        });
+        results.push({ item, rarity, outcome: 'new', oldLevel: 0, newLevel: 1, refund: 0, pityTriggered });
       } else {
         const oldLv = clampLevel(levelsMap[item.id] || 1);
         if (oldLv < MAX_COSMETIC_LEVEL) {
           const newLv = oldLv + 1;
           levelsMap[item.id] = newLv;
-          results.push({
-            item,
-            rarity,
-            outcome: 'level_up',
-            oldLevel: oldLv,
-            newLevel: newLv,
-            refund: 0,
-            pityTriggered
-          });
+          results.push({ item, rarity, outcome: 'level_up', oldLevel: oldLv, newLevel: newLv, refund: 0, pityTriggered });
         } else {
           const refund = (RARITY_CONFIG[rarity] || RARITY_CONFIG.R).maxRefund;
           state.totalFish += refund;
-          results.push({
-            item,
-            rarity,
-            outcome: 'max_refund',
-            oldLevel: MAX_COSMETIC_LEVEL,
-            newLevel: MAX_COSMETIC_LEVEL,
-            refund,
-            pityTriggered
-          });
+          results.push({ item, rarity, outcome: 'max_refund', oldLevel: MAX_COSMETIC_LEVEL, newLevel: MAX_COSMETIC_LEVEL, refund, pityTriggered });
         }
       }
     }
@@ -543,12 +689,6 @@
     return true;
   }
 
-  function setSelectedCat(catId) {
-    const state = load();
-    state.selectedCat = catId === 'milo' ? 'milo' : 'luna';
-    save(state);
-  }
-
   function setMuted(muted) {
     const state = load();
     state.muted = Boolean(muted);
@@ -559,6 +699,7 @@
 
   global.GameStorage = {
     STORAGE_KEY,
+    CATS,
     ACCESSORIES,
     OUTFITS,
     ALL_COSMETICS,
@@ -573,6 +714,8 @@
     load,
     save,
     getState,
+    getCatById,
+    buyCat,
     getRankTitle,
     computeEarnedFish,
     getClosestBadgeHook,
@@ -581,6 +724,8 @@
     getOutfitById,
     getCosmeticById,
     getCosmeticLevel,
+    formatCosmeticSkill,
+    getEquippedSkillSummary,
     getUpgradeCost,
     upgradeCosmetic,
     pullGacha,
