@@ -1,24 +1,27 @@
 /* ==========================================================================
-   Luna & Milo's Snack Catch v4 — Mobile-Bulletproof Audio Engine
-   - Synthesizes real 16-bit PCM WAV chiptune loops in memory (zero mp3 404s)
-   - Plays BGM via ONE blessed HTML5 <audio loop playsinline> element so iOS
-     Safari / IG / Threads WebViews play music even with physical silent mode
-     or strict ambient-session restrictions, using navigator.audioSession when
-     supported.
-   - Modulates tempo + pitch live via playbackRate (preservesPitch = false)
-     during Fever / Rush / Turbo / Final Sprint without breaking unlock!
-   - Keeps Web Audio API for crisp low-latency SFX (handling suspended AND
-     iOS 'interrupted' states).
+   Luna & Milo's Snack Catch v5 — Dual-Engine Mobile Audio Engine
+   - Engine 1: Preloaded static DOM <audio loop playsinline> elements
+     (audio/bgm-menu.wav & audio/bgm-play.wav) — zero blob: URLs!
+   - Engine 2: Web Audio API AudioBufferSourceNode BGM failover + embedded
+     data:audio/wav silent-switch unmute bridge (for iOS < 17).
+   - Loud, crisp Web Audio SFX through DynamicsCompressorNode + masterGain.
+   - Safe gesture unlock, watchdog failover, live playbackRate modulation,
+     and state subscription for tap-to-sound UI.
    ========================================================================== */
 (function (global) {
   'use strict';
 
+  const SILENT_DATA_URI = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+
   // Request media playback session on iOS 17+ so audio bypasses Silent Switch
-  try {
-    if (global.navigator && global.navigator.audioSession) {
-      global.navigator.audioSession.type = 'playback';
-    }
-  } catch (_e) {}
+  function requestPlaybackSession() {
+    try {
+      if (global.navigator && global.navigator.audioSession) {
+        global.navigator.audioSession.type = 'playback';
+      }
+    } catch (_e) {}
+  }
+  requestPlaybackSession();
 
   // Pentatonic scale: Do - Re - Mi - Sol - La across 2 octaves
   const PENTATONIC = [
@@ -86,22 +89,22 @@
     }
   }
 
-  // Synthesize a seamless 22050 Hz 16-bit mono PCM WAV ArrayBuffer for a track
-  function synthesizeTrackPcmWav(trackKey) {
+  // Synthesize normalized Float32Array samples for a looping chiptune track
+  function synthesizeTrackSamples(trackKey, sampleRate) {
     const track = TRACKS[trackKey] || TRACKS.play;
     const isMenu = trackKey === 'menu';
-    const sampleRate = 22050;
+    const sr = Math.max(8000, Math.floor(sampleRate || 22050));
     const stepDur = (60 / track.bpm) / 2; // 8th-note steps
     const totalSteps = 32;
     const totalDur = stepDur * totalSteps;
-    const numSamples = Math.floor(sampleRate * totalDur);
+    const numSamples = Math.floor(sr * totalDur);
     const mix = new Float32Array(numSamples);
+    const invSR = 1 / sr;
 
     const addTone = (type, freq, startSec, durSec, peak) => {
-      const startIdx = Math.floor(startSec * sampleRate);
-      const len = Math.floor(durSec * sampleRate);
-      const attack = Math.max(1, Math.floor(0.005 * sampleRate));
-      const invSR = 1 / sampleRate;
+      const startIdx = Math.floor(startSec * sr);
+      const len = Math.floor(durSec * sr);
+      const attack = Math.max(1, Math.floor(0.005 * sr));
       let phase = 0;
       for (let n = 0; n < len; n++) {
         const idx = startIdx + n;
@@ -124,9 +127,8 @@
     };
 
     const addKick = (startSec, peak) => {
-      const startIdx = Math.floor(startSec * sampleRate);
-      const len = Math.floor(0.11 * sampleRate);
-      const invSR = 1 / sampleRate;
+      const startIdx = Math.floor(startSec * sr);
+      const len = Math.floor(0.11 * sr);
       let phase = 0;
       for (let n = 0; n < len; n++) {
         const idx = startIdx + n;
@@ -140,10 +142,9 @@
     };
 
     const addHat = (startSec, peak) => {
-      const startIdx = Math.floor(startSec * sampleRate);
-      const len = Math.floor(0.036 * sampleRate);
+      const startIdx = Math.floor(startSec * sr);
+      const len = Math.floor(0.036 * sr);
       let prev = 0;
-      // Deterministic PRNG so WAV output is identical and reproducible
       let seed = 1337 + startIdx;
       for (let n = 0; n < len; n++) {
         const idx = startIdx + n;
@@ -176,16 +177,27 @@
       }
     }
 
-    // Soft-clip & normalize peak to ~76% full scale for loud, warm mobile sound
+    // Soft-clip & normalize peak to 0.82 for punchy mobile speaker loudness
     let maxAbs = 0.001;
     for (let i = 0; i < numSamples; i++) {
-      const s = Math.tanh(mix[i] * 1.25);
+      const s = Math.tanh(mix[i] * 1.3);
       mix[i] = s;
       const a = Math.abs(s);
       if (a > maxAbs) maxAbs = a;
     }
-    const norm = 0.76 / maxAbs;
+    const norm = 0.82 / maxAbs;
+    for (let i = 0; i < numSamples; i++) {
+      mix[i] = Math.max(-1, Math.min(1, mix[i] * norm));
+    }
 
+    return mix;
+  }
+
+  // Synthesize a seamless 22050 Hz 16-bit mono PCM WAV ArrayBuffer
+  function synthesizeTrackPcmWav(trackKey) {
+    const sampleRate = 22050;
+    const samples = synthesizeTrackSamples(trackKey, sampleRate);
+    const numSamples = samples.length;
     const dataBytes = numSamples * 2;
     const buffer = new ArrayBuffer(44 + dataBytes);
     const view = new DataView(buffer);
@@ -193,132 +205,299 @@
     view.setUint32(4, 36 + dataBytes, true);
     writeAscii(view, 8, 'WAVE');
     writeAscii(view, 12, 'fmt ');
-    view.setUint32(16, 16, true); // PCM chunk size
-    view.setUint16(20, 1, true);  // AudioFormat = PCM
-    view.setUint16(22, 1, true);  // Mono
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
     view.setUint32(24, sampleRate, true);
-    view.setUint32(28, sampleRate * 2, true); // ByteRate
-    view.setUint16(32, 2, true);  // BlockAlign
-    view.setUint16(34, 16, true); // BitsPerSample
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
     writeAscii(view, 36, 'data');
     view.setUint32(40, dataBytes, true);
 
     for (let i = 0; i < numSamples; i++) {
-      const val = Math.max(-1, Math.min(1, mix[i] * norm));
-      view.setInt16(44 + i * 2, Math.round(val * 32767), true);
+      view.setInt16(44 + i * 2, Math.round(samples[i] * 32767), true);
     }
-
     return buffer;
   }
 
-  // Runtime state
+  // --- Dual-Engine Runtime State ---
   let muted = false;
   let desiredBgmMode = 'menu';
   let bgmMode = 'off';
-  let bgmAudio = null;
-  let currentTrackKey = null;
-  const wavUrls = { menu: null, play: null };
+  let activeEngine = 'none'; // 'none' | 'html5' | 'webaudio'
+  let htmlFailed = false;
+  let activeHtmlTrack = null;
+  let pendingRate = 1.0;
+  let lastError = null;
+  let watchdogTimer = null;
+  const boundHtmlEls = typeof WeakSet !== 'undefined' ? new WeakSet() : null;
+  const boundFallbackArr = [];
+  const stateListeners = [];
 
-  // Web Audio API (for ultra-responsive SFX)
+  // Silent-switch unmute bridge (embedded data: URI, only used with Engine 2)
+  let silentBridgeEl = null;
+
+  // Web Audio API nodes & buffers
   let audioCtx = null;
+  let bgmGain = null;
   let sfxGain = null;
-  let silentUnlocked = false;
+  let compressorNode = null;
+  let masterGain = null;
+  let webBgmSource = null;
+  let webBgmTrack = null;
+  let webBuffers = { menu: null, play: null };
 
-  function arrayBufferToBase64(buf) {
-    const bytes = new Uint8Array(buf);
-    let bin = '';
-    const chunk = 0x8000;
-    for (let i = 0; i < bytes.length; i += chunk) {
-      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-    }
-    if (typeof btoa === 'function') return btoa(bin);
-    if (typeof Buffer !== 'undefined') return Buffer.from(buf).toString('base64');
-    return '';
+  function trackForMode(mode) {
+    return mode === 'menu' ? 'menu' : 'play';
   }
 
-  function ensureWavUrl(trackKey) {
-    const key = trackKey === 'menu' ? 'menu' : 'play';
-    if (wavUrls[key]) return wavUrls[key];
-    try {
-      const buf = synthesizeTrackPcmWav(key);
-      if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
-        wavUrls[key] = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+  function rateForMode(mode) {
+    if (mode === 'sprint') return 1.22;
+    if (mode === 'hype') return 1.12;
+    return 1.0;
+  }
+
+  function notifyState() {
+    const snap = getDebugStatus();
+    for (let i = 0; i < stateListeners.length; i++) {
+      try { stateListeners[i](snap); } catch (_e) {}
+    }
+  }
+
+  function onStateChange(cb) {
+    if (typeof cb === 'function' && stateListeners.indexOf(cb) === -1) {
+      stateListeners.push(cb);
+    }
+    return () => {
+      const idx = stateListeners.indexOf(cb);
+      if (idx >= 0) stateListeners.splice(idx, 1);
+    };
+  }
+
+  function clearWatchdog() {
+    if (watchdogTimer) {
+      clearTimeout(watchdogTimer);
+      watchdogTimer = null;
+    }
+  }
+
+  function hasUsableSrc(el) {
+    if (!el) return false;
+    if (typeof el.getAttribute === 'function') {
+      const attr = el.getAttribute('src');
+      return Boolean(attr && String(attr).trim().length > 0);
+    }
+    return Boolean(el.src && String(el.src).trim().length > 0);
+  }
+
+  function getHtmlEl(trackKey) {
+    if (typeof document === 'undefined' || !document.getElementById) return null;
+    const id = trackKey === 'menu' ? 'bgm-menu-audio' : 'bgm-play-audio';
+    const el = document.getElementById(id);
+    if (!hasUsableSrc(el)) return null;
+    bindHtmlElEvents(el, trackKey);
+    return el;
+  }
+
+  function isElBound(el) {
+    if (boundHtmlEls) return boundHtmlEls.has(el);
+    return boundFallbackArr.indexOf(el) !== -1;
+  }
+
+  function markElBound(el) {
+    if (boundHtmlEls) boundHtmlEls.add(el);
+    else boundFallbackArr.push(el);
+  }
+
+  function applyHtmlPitchAndRate(el, wantRate) {
+    if (!el) return;
+    el.preservesPitch = false;
+    el.webkitPreservesPitch = false;
+    el.mozPreservesPitch = false;
+    const ready = typeof el.readyState === 'number' ? el.readyState : 4;
+    if (ready >= 2 && Math.abs((el.playbackRate || 1) - wantRate) > 0.01) {
+      try { el.playbackRate = wantRate; } catch (_e) {}
+    }
+  }
+
+  function bindHtmlElEvents(el, trackKey) {
+    if (!el || isElBound(el) || typeof el.addEventListener !== 'function') return;
+    markElBound(el);
+
+    el.addEventListener('playing', () => {
+      if (muted || desiredBgmMode === 'off') {
+        try { el.pause(); } catch (_e) {}
+        return;
+      }
+      if (activeHtmlTrack !== trackKey) return;
+      clearWatchdog();
+      lastError = null;
+      activeEngine = 'html5';
+      bgmMode = desiredBgmMode;
+      // Stop Web Audio BGM so both engines never double-play / echo
+      stopWebAudioBgm(true);
+      pauseSilentBridge();
+      applyHtmlPitchAndRate(el, pendingRate);
+      notifyState();
+    });
+
+    el.addEventListener('pause', () => {
+      if (activeEngine === 'html5' && activeHtmlTrack === trackKey && !webBgmSource) {
+        activeEngine = 'none';
+        if (muted || desiredBgmMode === 'off') bgmMode = 'off';
+        notifyState();
+      }
+    });
+
+    el.addEventListener('error', () => {
+      clearWatchdog();
+      const mediaErr = el.error;
+      lastError = (mediaErr && (mediaErr.message || `media_error_${mediaErr.code}`)) || 'html5_error';
+      htmlFailed = true;
+      if (activeEngine === 'html5') activeEngine = 'none';
+      if (!muted && desiredBgmMode !== 'off') {
+        startWebAudioBgm(trackForMode(desiredBgmMode), rateForMode(desiredBgmMode));
       } else {
-        const b64 = arrayBufferToBase64(buf);
-        if (b64) wavUrls[key] = `data:audio/wav;base64,${b64}`;
+        notifyState();
       }
-    } catch (_e) {
-      try {
-        const buf = synthesizeTrackPcmWav(key);
-        const b64 = arrayBufferToBase64(buf);
-        if (b64) wavUrls[key] = `data:audio/wav;base64,${b64}`;
-      } catch (_err) {
-        return null;
-      }
-    }
-    return wavUrls[key];
+    });
   }
 
-  function ensureBgmAudio() {
-    if (bgmAudio) return bgmAudio;
+  function pauseAllHtml(resetCurrent) {
+    if (typeof document === 'undefined' || !document.getElementById) return;
+    ['bgm-menu-audio', 'bgm-play-audio'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        try { el.pause(); } catch (_e) {}
+        if (resetCurrent) {
+          try { el.currentTime = 0; } catch (_e) {}
+        }
+      }
+    });
+  }
+
+  function ensureSilentBridge() {
+    if (silentBridgeEl) return silentBridgeEl;
     if (typeof document === 'undefined' || !document.createElement) return null;
     try {
       const a = document.createElement('audio');
       a.loop = true;
       a.preload = 'auto';
-      a.setAttribute('playsinline', '');
-      a.setAttribute('webkit-playsinline', '');
+      a.src = SILENT_DATA_URI;
+      if (typeof a.setAttribute === 'function') {
+        a.setAttribute('playsinline', '');
+        a.setAttribute('webkit-playsinline', '');
+      }
       a.playsInline = true;
-      a.volume = muted ? 0 : 0.72;
-      a.preservesPitch = false;
-      a.webkitPreservesPitch = false;
-      a.mozPreservesPitch = false;
-      bgmAudio = a;
+      a.volume = 0.01;
+      silentBridgeEl = a;
     } catch (_e) {
       return null;
     }
-    return bgmAudio;
+    return silentBridgeEl;
   }
 
-  function applyAudioMode(targetMode, forcePlay) {
-    if (muted || targetMode === 'off') {
-      bgmMode = 'off';
-      if (bgmAudio) {
-        try { bgmAudio.pause(); } catch (_e) {}
-      }
+  function playSilentBridge() {
+    const a = ensureSilentBridge();
+    if (!a || muted) return;
+    try {
+      const p = a.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (_e) {}
+  }
+
+  function pauseSilentBridge() {
+    if (!silentBridgeEl) return;
+    try { silentBridgeEl.pause(); } catch (_e) {}
+  }
+
+  function handleHtmlPlayFailure(err, trackKey, wantRate) {
+    clearWatchdog();
+    const errName = err && (err.name || err.message);
+    if (errName === 'AbortError') {
       return;
     }
+    lastError = errName || 'html5_play_failed';
+    if (errName === 'NotAllowedError') {
+      // Blocked only by gesture policy — keep htmlFailed=false so next tap retries Engine 1
+      activeEngine = 'none';
+      bgmMode = 'off';
+      notifyState();
+      return;
+    }
+    // Format/network/blob/decoder error — immediately fail over to Engine 2
+    htmlFailed = true;
+    activeEngine = 'none';
+    if (!muted && desiredBgmMode !== 'off') {
+      startWebAudioBgm(trackKey, wantRate);
+    } else {
+      notifyState();
+    }
+  }
 
-    const a = ensureBgmAudio();
-    if (!a) return;
+  function tryPlayHtml(trackKey, wantRate, forcePlay) {
+    const el = getHtmlEl(trackKey);
+    if (!el) return false;
 
-    const wantTrack = targetMode === 'menu' ? 'menu' : 'play';
-    const wantRate = targetMode === 'sprint' ? 1.26 : (targetMode === 'hype' ? 1.14 : 1.0);
-    const trackChanged = currentTrackKey !== wantTrack;
+    const otherKey = trackKey === 'menu' ? 'play' : 'menu';
+    const otherEl = getHtmlEl(otherKey);
+    if (otherEl && otherEl !== el) {
+      try { otherEl.pause(); } catch (_e) {}
+      try { otherEl.currentTime = 0; } catch (_e) {}
+    }
 
-    if (trackChanged) {
-      const url = ensureWavUrl(wantTrack);
-      if (url) {
-        currentTrackKey = wantTrack;
-        a.src = url;
+    const trackChanged = activeHtmlTrack !== trackKey;
+    activeHtmlTrack = trackKey;
+    pendingRate = wantRate;
+    el.volume = 0.78;
+    applyHtmlPitchAndRate(el, wantRate);
+
+    if (!trackChanged && !el.paused && !el.error && (!forcePlay || activeEngine === 'html5')) {
+      bgmMode = desiredBgmMode;
+      return true;
+    }
+
+    clearWatchdog();
+    try {
+      const p = el.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          clearWatchdog();
+          watchdogTimer = setTimeout(() => {
+            if (muted || desiredBgmMode === 'off' || activeHtmlTrack !== trackKey) return;
+            const stalled = Boolean(el.paused || el.error || (el.currentTime || 0) < 0.01);
+            if (stalled && activeEngine !== 'webaudio') {
+              htmlFailed = true;
+              lastError = lastError || 'html5_watchdog_stalled';
+              startWebAudioBgm(trackKey, pendingRate);
+            }
+          }, 700);
+        }).catch((err) => {
+          handleHtmlPlayFailure(err, trackKey, wantRate);
+        });
       }
+      return true;
+    } catch (err) {
+      handleHtmlPlayFailure(err, trackKey, wantRate);
+      return true;
     }
+  }
 
-    a.volume = 0.72;
-    a.preservesPitch = false;
-    a.webkitPreservesPitch = false;
-    a.mozPreservesPitch = false;
-    if (Math.abs((a.playbackRate || 1) - wantRate) > 0.01) {
-      try { a.playbackRate = wantRate; } catch (_e) {}
-    }
-
-    bgmMode = targetMode;
-    if (a.paused || trackChanged || (forcePlay && !currentTrackKey)) {
+  // --- Web Audio API Context + Mastering Chain ---
+  function destroyContext() {
+    stopWebAudioBgm(true);
+    if (audioCtx) {
       try {
-        const p = a.play();
-        if (p && typeof p.catch === 'function') p.catch(() => {});
+        if (typeof audioCtx.close === 'function') audioCtx.close();
       } catch (_e) {}
     }
+    audioCtx = null;
+    bgmGain = null;
+    sfxGain = null;
+    compressorNode = null;
+    masterGain = null;
+    webBuffers = { menu: null, play: null };
   }
 
   function ensureContext() {
@@ -326,66 +505,247 @@
     const Ctx = global.AudioContext || global.webkitAudioContext;
     if (!Ctx) return null;
     try {
-      audioCtx = new Ctx();
-      sfxGain = audioCtx.createGain();
-      sfxGain.gain.value = muted ? 0.0001 : 0.95;
-      sfxGain.connect(audioCtx.destination);
+      const ctx = new Ctx();
+      const master = ctx.createGain();
+      master.gain.value = muted ? 0.0001 : 1.0;
+      master.connect(ctx.destination);
+
+      let busOut = master;
+      if (typeof ctx.createDynamicsCompressor === 'function') {
+        const comp = ctx.createDynamicsCompressor();
+        if (comp.threshold) comp.threshold.value = -14;
+        if (comp.knee) comp.knee.value = 18;
+        if (comp.ratio) comp.ratio.value = 6;
+        comp.connect(master);
+        compressorNode = comp;
+        busOut = comp;
+      }
+
+      const bgm = ctx.createGain();
+      bgm.gain.value = 0.58;
+      bgm.connect(busOut);
+
+      const sfx = ctx.createGain();
+      sfx.gain.value = 1.0;
+      sfx.connect(busOut);
+
+      audioCtx = ctx;
+      masterGain = master;
+      bgmGain = bgm;
+      sfxGain = sfx;
+
+      if ('onstatechange' in ctx) {
+        ctx.onstatechange = () => {
+          if (ctx !== audioCtx) return;
+          if (ctx.state === 'running' && webBgmSource && !muted && desiredBgmMode !== 'off' && activeEngine !== 'html5') {
+            activeEngine = 'webaudio';
+            bgmMode = desiredBgmMode;
+            notifyState();
+          } else if (ctx.state !== 'running' && activeEngine === 'webaudio') {
+            activeEngine = 'none';
+            notifyState();
+          }
+        };
+      }
     } catch (_e) {
       return null;
     }
     return audioCtx;
   }
 
-  function unlock(nextMode) {
-    if (typeof nextMode === 'string') {
-      desiredBgmMode = nextMode;
-    }
-    try {
-      if (global.navigator && global.navigator.audioSession) {
-        global.navigator.audioSession.type = 'playback';
-      }
-    } catch (_e) {}
-
-    // 1. Unlock Web Audio SFX (handling both 'suspended' and iOS 'interrupted')
-    const ctx = ensureContext();
-    if (ctx) {
-      if (!silentUnlocked) {
+  function resumeContextWithPing(ctx) {
+    if (!ctx) return;
+    if (ctx.state !== 'running') {
+      try {
+        const buf = ctx.createBuffer(1, 1, ctx.sampleRate || 22050);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        src.start(0);
+      } catch (_e) {}
+      if (typeof ctx.resume === 'function') {
         try {
-          const buf = ctx.createBuffer(1, 1, 22050);
-          const src = ctx.createBufferSource();
-          src.buffer = buf;
-          src.connect(ctx.destination);
-          src.start(0);
-          silentUnlocked = true;
+          const p = ctx.resume();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              if (ctx === audioCtx && ctx.state === 'running' && webBgmSource && !muted && desiredBgmMode !== 'off' && activeEngine !== 'html5') {
+                activeEngine = 'webaudio';
+                bgmMode = desiredBgmMode;
+                notifyState();
+              }
+            }).catch((err) => {
+              lastError = (err && (err.name || err.message)) || 'ctx_resume_failed';
+              notifyState();
+            });
+          }
         } catch (_e) {}
       }
-      if (ctx.state !== 'running' && ctx.resume) {
-        try { ctx.resume().catch(() => {}); } catch (_e) {}
-      }
-    }
-
-    // 2. Synchronously play blessed HTML5 <audio> inside the user gesture!
-    if (!muted && desiredBgmMode !== 'off') {
-      applyAudioMode(desiredBgmMode, true);
     }
   }
 
-  function setMuted(nextMuted) {
-    muted = Boolean(nextMuted);
-    if (bgmAudio) {
-      bgmAudio.volume = muted ? 0 : 0.72;
-      if (muted) {
-        try { bgmAudio.pause(); } catch (_e) {}
-        bgmMode = 'off';
+  function getOrCreateWebBuffer(ctx, trackKey) {
+    const key = trackKey === 'menu' ? 'menu' : 'play';
+    if (webBuffers[key]) return webBuffers[key];
+    try {
+      const sr = ctx.sampleRate || 22050;
+      const samples = synthesizeTrackSamples(key, sr);
+      const buf = ctx.createBuffer(1, samples.length, sr);
+      if (typeof buf.copyToChannel === 'function') {
+        buf.copyToChannel(samples, 0);
+      } else if (typeof buf.getChannelData === 'function') {
+        buf.getChannelData(0).set(samples);
       }
+      webBuffers[key] = buf;
+      return buf;
+    } catch (err) {
+      lastError = (err && (err.name || err.message)) || 'webaudio_buffer_failed';
+      return null;
     }
-    if (audioCtx && sfxGain) {
+  }
+
+  function stopWebAudioBgm(silent) {
+    if (webBgmSource) {
+      try { webBgmSource.stop(0); } catch (_e) {}
+      try { webBgmSource.disconnect(); } catch (_e) {}
+      webBgmSource = null;
+      webBgmTrack = null;
+    }
+    if (!silent && activeEngine === 'webaudio') {
+      activeEngine = 'none';
+      if (muted || desiredBgmMode === 'off') bgmMode = 'off';
+      notifyState();
+    }
+  }
+
+  function startWebAudioBgm(trackKey, wantRate) {
+    const ctx = ensureContext();
+    if (!ctx) {
+      notifyState();
+      return false;
+    }
+
+    resumeContextWithPing(ctx);
+    playSilentBridge();
+
+    const key = trackKey === 'menu' ? 'menu' : 'play';
+    if (webBgmSource && webBgmTrack === key) {
       try {
-        sfxGain.gain.setTargetAtTime(muted ? 0.0001 : 0.95, audioCtx.currentTime, 0.02);
+        if (webBgmSource.playbackRate) {
+          if (typeof webBgmSource.playbackRate.setValueAtTime === 'function') {
+            webBgmSource.playbackRate.setValueAtTime(wantRate, ctx.currentTime || 0);
+          } else {
+            webBgmSource.playbackRate.value = wantRate;
+          }
+        }
       } catch (_e) {}
+      bgmMode = desiredBgmMode;
+      activeEngine = ctx.state === 'running' ? 'webaudio' : 'none';
+      notifyState();
+      return true;
     }
+
+    stopWebAudioBgm(true);
+    const buf = getOrCreateWebBuffer(ctx, key);
+    if (!buf) {
+      notifyState();
+      return false;
+    }
+
+    try {
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      if (src.playbackRate) src.playbackRate.value = wantRate;
+      src.connect(bgmGain || masterGain || ctx.destination);
+      src.start(0);
+      webBgmSource = src;
+      webBgmTrack = key;
+      bgmMode = desiredBgmMode;
+      activeEngine = ctx.state === 'running' ? 'webaudio' : 'none';
+      notifyState();
+      return true;
+    } catch (err) {
+      lastError = (err && (err.name || err.message)) || 'webaudio_start_failed';
+      activeEngine = 'none';
+      notifyState();
+      return false;
+    }
+  }
+
+  function applyAudioMode(targetMode, forcePlay) {
+    if (muted || targetMode === 'off') {
+      clearWatchdog();
+      bgmMode = 'off';
+      activeEngine = 'none';
+      pauseAllHtml(false);
+      stopWebAudioBgm(true);
+      pauseSilentBridge();
+      notifyState();
+      return;
+    }
+
+    const wantTrack = trackForMode(targetMode);
+    const wantRate = rateForMode(targetMode);
+
+    if (!htmlFailed && getHtmlEl(wantTrack)) {
+      const started = tryPlayHtml(wantTrack, wantRate, forcePlay);
+      if (started) return;
+    }
+
+    // Engine 2 failover (also used by standalone artifact with no .wav src)
+    pauseAllHtml(false);
+    startWebAudioBgm(wantTrack, wantRate);
+  }
+
+  function unlock(nextMode, opts) {
+    if (typeof nextMode === 'string') {
+      desiredBgmMode = nextMode;
+    }
+    requestPlaybackSession();
+
+    if (opts && opts.forceRecover && audioCtx && (audioCtx.state === 'closed' || audioCtx.state === 'interrupted')) {
+      destroyContext();
+    }
+
+    const ctx = ensureContext();
+    if (ctx) {
+      if (masterGain && !muted) {
+        try { masterGain.gain.value = 1.0; } catch (_e) {}
+      }
+      resumeContextWithPing(ctx);
+    }
+
     if (!muted && desiredBgmMode !== 'off') {
       applyAudioMode(desiredBgmMode, true);
+    } else {
+      notifyState();
+    }
+  }
+
+  function setMuted(nextMuted, opts) {
+    muted = Boolean(nextMuted);
+    if (audioCtx && masterGain) {
+      try {
+        if (typeof masterGain.gain.setTargetAtTime === 'function') {
+          masterGain.gain.setTargetAtTime(muted ? 0.0001 : 1.0, audioCtx.currentTime || 0, 0.015);
+        } else {
+          masterGain.gain.value = muted ? 0.0001 : 1.0;
+        }
+      } catch (_e) {}
+    }
+
+    if (muted) {
+      clearWatchdog();
+      pauseAllHtml(false);
+      stopWebAudioBgm(true);
+      pauseSilentBridge();
+      bgmMode = 'off';
+      activeEngine = 'none';
+      notifyState();
+    } else if (desiredBgmMode !== 'off' && !(opts && opts.deferPlay)) {
+      applyAudioMode(desiredBgmMode, true);
+    } else {
+      notifyState();
     }
   }
 
@@ -393,17 +753,33 @@
     return muted;
   }
 
+  function isPlaying() {
+    if (muted || desiredBgmMode === 'off') return false;
+    if (activeEngine === 'html5') {
+      const el = getHtmlEl(activeHtmlTrack || trackForMode(desiredBgmMode));
+      return Boolean(el && !el.paused && !el.error);
+    }
+    if (activeEngine === 'webaudio') {
+      return Boolean(webBgmSource && audioCtx && audioCtx.state === 'running');
+    }
+    return false;
+  }
+
   function setBgmMode(mode) {
     desiredBgmMode = mode || 'off';
     if (desiredBgmMode === 'off' || muted) {
+      clearWatchdog();
       bgmMode = 'off';
-      if (bgmAudio) {
-        try { bgmAudio.pause(); } catch (_e) {}
-      }
+      activeEngine = 'none';
+      pauseAllHtml(false);
+      stopWebAudioBgm(true);
+      pauseSilentBridge();
+      notifyState();
       return;
     }
-    // Only auto-invoke play if the blessed element already has started or during transitions
-    if (bgmAudio && currentTrackKey) {
+
+    // Only switch/modulate when user has already initiated playback on an engine
+    if (activeEngine !== 'none' || activeHtmlTrack || webBgmSource) {
       applyAudioMode(desiredBgmMode, false);
     }
   }
@@ -411,23 +787,28 @@
   if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
-        if (bgmAudio) {
-          try { bgmAudio.pause(); } catch (_e) {}
+        clearWatchdog();
+        pauseAllHtml(false);
+        pauseSilentBridge();
+        if (audioCtx && audioCtx.state === 'running' && typeof audioCtx.suspend === 'function') {
+          try { audioCtx.suspend(); } catch (_e) {}
         }
-      } else if (!muted && desiredBgmMode !== 'off' && bgmAudio && currentTrackKey) {
-        try {
-          const p = bgmAudio.play();
-          if (p && typeof p.catch === 'function') p.catch(() => {});
-        } catch (_e) {}
+      } else if (!muted && desiredBgmMode !== 'off') {
+        requestPlaybackSession();
+        if (activeEngine === 'html5' || (!htmlFailed && activeHtmlTrack)) {
+          tryPlayHtml(trackForMode(desiredBgmMode), rateForMode(desiredBgmMode), true);
+        } else if (webBgmSource || activeEngine === 'webaudio') {
+          startWebAudioBgm(trackForMode(desiredBgmMode), rateForMode(desiredBgmMode));
+        }
       }
     });
   }
 
-  // --- Low-latency Web Audio SFX ---
+  // --- Loud, Crisp Web Audio SFX ---
   function scheduleSfxTone(ctx, opts) {
-    const start = ctx.currentTime + (opts.delay || 0);
-    const duration = opts.duration || 0.08;
-    const gain = opts.gain || 0.16;
+    const start = (ctx.currentTime || 0) + (opts.delay || 0);
+    const duration = opts.duration || 0.085;
+    const gain = opts.gain || 0.24;
     const osc = ctx.createOscillator();
     const amp = ctx.createGain();
     osc.type = opts.type || 'square';
@@ -436,10 +817,10 @@
       osc.frequency.exponentialRampToValueAtTime(Math.max(40, opts.endFreq), start + duration);
     }
     amp.gain.setValueAtTime(0.0001, start);
-    amp.gain.linearRampToValueAtTime(gain, start + 0.008);
+    amp.gain.linearRampToValueAtTime(gain, start + 0.006);
     amp.gain.exponentialRampToValueAtTime(0.0001, start + duration);
     osc.connect(amp);
-    amp.connect(sfxGain || ctx.destination);
+    amp.connect(sfxGain || masterGain || ctx.destination);
     osc.start(start);
     osc.stop(start + duration + 0.02);
   }
@@ -448,16 +829,18 @@
     if (muted) return;
     const ctx = ensureContext();
     if (!ctx) return;
-    if (ctx.state !== 'running' && ctx.resume) {
-      ctx.resume().then(() => {
-        if (!muted && ctx.state === 'running') scheduleSfxTone(ctx, opts);
-      }).catch(() => {});
+    if (ctx.state !== 'running' && typeof ctx.resume === 'function') {
+      try {
+        ctx.resume().then(() => {
+          if (!muted && ctx.state === 'running') scheduleSfxTone(ctx, opts);
+        }).catch(() => {});
+      } catch (_e) {}
       return;
     }
     if (ctx.state === 'running') scheduleSfxTone(ctx, opts);
   }
 
-  function noiseBurst({ duration = 0.12, gain = 0.16, delay = 0 }) {
+  function noiseBurst({ duration = 0.12, gain = 0.24, delay = 0 }) {
     if (muted) return;
     const ctx = ensureContext();
     if (!ctx || ctx.state !== 'running') return;
@@ -471,133 +854,150 @@
     const src = ctx.createBufferSource();
     src.buffer = buf;
     const amp = ctx.createGain();
-    const st = ctx.currentTime + delay;
+    const st = (ctx.currentTime || 0) + delay;
     amp.gain.setValueAtTime(gain, st);
     amp.gain.exponentialRampToValueAtTime(0.0001, st + duration);
     src.connect(amp);
-    amp.connect(sfxGain || ctx.destination);
+    amp.connect(sfxGain || masterGain || ctx.destination);
     src.start(st);
+  }
+
+  function playSoundCheck() {
+    [523.25, 659.25, 783.99].forEach((f, i) => {
+      tone({ type: 'square', freq: f, endFreq: f * 1.03, duration: 0.09, gain: 0.28, delay: i * 0.065 });
+    });
   }
 
   function playCatch(combo) {
     const idx = Math.min(Math.max(0, combo - 1), PENTATONIC.length - 1);
     const freq = PENTATONIC[idx];
-    tone({ type: 'square', freq, endFreq: freq * 1.05, duration: 0.095, gain: 0.16 });
+    tone({ type: 'square', freq, endFreq: freq * 1.05, duration: 0.10, gain: 0.28 });
     if (combo >= 10) {
-      tone({ type: 'triangle', freq: freq * 1.5, duration: 0.12, gain: 0.14, delay: 0.025 });
+      tone({ type: 'triangle', freq: freq * 1.5, duration: 0.12, gain: 0.22, delay: 0.025 });
     }
   }
 
   function playGoldenRush() {
     [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.51, 1567.98].forEach((f, i) => {
-      tone({ type: 'square', freq: f, duration: 0.095, gain: 0.15, delay: i * 0.042 });
-      tone({ type: 'triangle', freq: f * 2, duration: 0.085, gain: 0.09, delay: i * 0.042 + 0.01 });
+      tone({ type: 'square', freq: f, duration: 0.095, gain: 0.24, delay: i * 0.042 });
+      tone({ type: 'triangle', freq: f * 2, duration: 0.085, gain: 0.14, delay: i * 0.042 + 0.01 });
     });
   }
 
   function playFeverEnter() {
     [659.25, 880.0, 1318.51].forEach((f, i) => {
-      tone({ type: 'square', freq: f, duration: 0.11, gain: 0.16, delay: i * 0.045 });
+      tone({ type: 'square', freq: f, duration: 0.11, gain: 0.25, delay: i * 0.045 });
     });
   }
 
   function playComboMilestone() {
     [783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => {
-      tone({ type: 'square', freq: f, duration: 0.12, gain: 0.15, delay: i * 0.035 });
+      tone({ type: 'square', freq: f, duration: 0.12, gain: 0.24, delay: i * 0.035 });
     });
   }
 
   function playComboBreak() {
-    tone({ type: 'triangle', freq: 380, endFreq: 170, duration: 0.19, gain: 0.17 });
+    tone({ type: 'triangle', freq: 380, endFreq: 170, duration: 0.19, gain: 0.26 });
   }
 
   function playTurboReady() {
-    tone({ type: 'square', freq: 880, endFreq: 1318.51, duration: 0.1, gain: 0.17 });
-    tone({ type: 'square', freq: 1174.66, endFreq: 1760, duration: 0.14, gain: 0.18, delay: 0.09 });
+    tone({ type: 'square', freq: 880, endFreq: 1318.51, duration: 0.1, gain: 0.26 });
+    tone({ type: 'square', freq: 1174.66, endFreq: 1760, duration: 0.14, gain: 0.28, delay: 0.09 });
   }
 
   function playTurboActivate() {
-    tone({ type: 'sawtooth', freq: 260, endFreq: 1046.5, duration: 0.22, gain: 0.16 });
+    tone({ type: 'sawtooth', freq: 260, endFreq: 1046.5, duration: 0.22, gain: 0.25 });
     [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98].forEach((f, i) => {
-      tone({ type: 'square', freq: f, duration: 0.13, gain: 0.15, delay: 0.05 + i * 0.032 });
+      tone({ type: 'square', freq: f, duration: 0.13, gain: 0.24, delay: 0.05 + i * 0.032 });
     });
   }
 
   function playZapHazard() {
-    tone({ type: 'sawtooth', freq: 920, endFreq: 320, duration: 0.075, gain: 0.14 });
-    noiseBurst({ duration: 0.05, gain: 0.09 });
+    tone({ type: 'sawtooth', freq: 920, endFreq: 320, duration: 0.075, gain: 0.22 });
+    noiseBurst({ duration: 0.05, gain: 0.14 });
   }
 
   function playHazardHard() {
-    tone({ type: 'sawtooth', freq: 210, endFreq: 78, duration: 0.24, gain: 0.21 });
-    noiseBurst({ duration: 0.14, gain: 0.15 });
+    tone({ type: 'sawtooth', freq: 210, endFreq: 78, duration: 0.24, gain: 0.30 });
+    noiseBurst({ duration: 0.14, gain: 0.22 });
   }
 
   function playHazardSlow() {
-    tone({ type: 'triangle', freq: 330, endFreq: 155, duration: 0.19, gain: 0.2 });
-    tone({ type: 'sine', freq: 240, endFreq: 110, duration: 0.2, gain: 0.16, delay: 0.06 });
+    tone({ type: 'triangle', freq: 330, endFreq: 155, duration: 0.19, gain: 0.28 });
+    tone({ type: 'sine', freq: 240, endFreq: 110, duration: 0.2, gain: 0.22, delay: 0.06 });
   }
 
   function playBombExplode() {
-    tone({ type: 'sawtooth', freq: 140, endFreq: 38, duration: 0.42, gain: 0.26 });
-    tone({ type: 'square', freq: 95, endFreq: 32, duration: 0.35, gain: 0.22, delay: 0.03 });
-    noiseBurst({ duration: 0.34, gain: 0.24 });
+    tone({ type: 'sawtooth', freq: 140, endFreq: 38, duration: 0.42, gain: 0.36 });
+    tone({ type: 'square', freq: 95, endFreq: 32, duration: 0.35, gain: 0.30, delay: 0.03 });
+    noiseBurst({ duration: 0.34, gain: 0.32 });
   }
 
   function playReverseCurse() {
     [620, 460, 580, 320, 420, 210].forEach((f, i) => {
-      tone({ type: 'triangle', freq: f, endFreq: f * 0.85, duration: 0.08, gain: 0.18, delay: i * 0.045 });
+      tone({ type: 'triangle', freq: f, endFreq: f * 0.85, duration: 0.08, gain: 0.26, delay: i * 0.045 });
     });
   }
 
   function playTick(urgent) {
-    tone({ type: 'square', freq: urgent ? 1174.66 : 880.0, duration: 0.045, gain: urgent ? 0.14 : 0.095 });
+    tone({ type: 'square', freq: urgent ? 1174.66 : 880.0, duration: 0.05, gain: urgent ? 0.22 : 0.15 });
   }
 
   function playClick() {
-    tone({ type: 'square', freq: 740, endFreq: 980, duration: 0.045, gain: 0.14 });
+    tone({ type: 'square', freq: 740, endFreq: 980, duration: 0.07, gain: 0.26 });
   }
 
   function playUnlock() {
     [587.33, 783.99, 1046.5, 1318.51].forEach((f, i) => {
-      tone({ type: 'square', freq: f, duration: 0.1, gain: 0.16, delay: i * 0.06 });
+      tone({ type: 'square', freq: f, duration: 0.1, gain: 0.26, delay: i * 0.06 });
     });
   }
 
   function playGameOver(isNewRecord) {
     if (isNewRecord) {
       [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5, 1318.51].forEach((f, i) => {
-        tone({ type: 'square', freq: f, duration: 0.11, gain: 0.16, delay: i * 0.07 });
+        tone({ type: 'square', freq: f, duration: 0.11, gain: 0.26, delay: i * 0.07 });
       });
     } else {
       [783.99, 659.25, 587.33, 523.25].forEach((f, i) => {
-        tone({ type: 'triangle', freq: f, duration: 0.13, gain: 0.19, delay: i * 0.085 });
+        tone({ type: 'triangle', freq: f, duration: 0.13, gain: 0.28, delay: i * 0.085 });
       });
     }
   }
 
   function getDebugStatus() {
+    const htmlEl = typeof document !== 'undefined' && document.getElementById
+      ? document.getElementById(activeHtmlTrack === 'play' ? 'bgm-play-audio' : 'bgm-menu-audio')
+      : null;
     return {
-      wavMenuReady: Boolean(wavUrls.menu),
-      wavPlayReady: Boolean(wavUrls.play),
-      bgmPaused: bgmAudio ? bgmAudio.paused : true,
-      bgmPlaybackRate: bgmAudio ? bgmAudio.playbackRate : 1,
+      version: 5,
+      engine: activeEngine,
+      muted,
       bgmMode,
       desiredBgmMode,
-      muted,
-      ctxState: audioCtx ? audioCtx.state : 'none'
+      htmlPaused: htmlEl ? Boolean(htmlEl.paused) : true,
+      htmlCurrentTime: htmlEl ? (htmlEl.currentTime || 0) : 0,
+      htmlError: htmlEl && htmlEl.error ? (htmlEl.error.message || String(htmlEl.error.code || 'err')) : null,
+      htmlFailed,
+      webBgmActive: Boolean(webBgmSource),
+      ctxState: audioCtx ? audioCtx.state : 'none',
+      lastError
     };
   }
 
   global.RetroAudio = {
     PENTATONIC,
+    synthesizeTrackSamples,
     synthesizeTrackPcmWav,
     unlock,
     setMuted,
     isMuted,
+    isPlaying,
+    onStateChange,
     setBgmMode,
     getBgmMode: () => bgmMode,
     getDebugStatus,
+    playSoundCheck,
     playCatch,
     playGoldenRush,
     playFeverEnter,

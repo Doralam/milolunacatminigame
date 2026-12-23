@@ -101,6 +101,7 @@
     el.btnHelp = document.getElementById('btn-help');
     el.btnMute = document.getElementById('btn-mute');
     el.muteIconCanvas = document.getElementById('mute-icon-canvas');
+    el.audioTapHint = document.getElementById('audio-tap-hint');
 
     el.btnEditName = document.getElementById('btn-edit-name');
     el.startPlayerName = document.getElementById('start-player-name');
@@ -341,11 +342,24 @@
     }, 1300);
   }
 
+  function syncAudioPromptUI() {
+    const muted = RetroAudio.isMuted();
+    const playing = RetroAudio.isPlaying ? RetroAudio.isPlaying() : true;
+    const needsUnlock = !muted && !playing;
+    if (el.audioTapHint) {
+      el.audioTapHint.classList.toggle('hidden', !needsUnlock);
+    }
+    if (el.btnMute) {
+      el.btnMute.classList.toggle('needs-unlock', needsUnlock);
+    }
+  }
+
   function renderMuteIcon() {
     if (!el.muteIconCanvas) return;
     const muted = RetroAudio.isMuted();
     if (el.btnMute) el.btnMute.setAttribute('aria-pressed', muted ? 'true' : 'false');
     PixelSprites.renderToCanvas(el.muteIconCanvas, muted ? 'icon_sound_off' : 'icon_sound_on', 2);
+    syncAudioPromptUI();
   }
 
   function renderStaticIcons() {
@@ -746,15 +760,37 @@
 
     if (el.btnMute) {
       el.btnMute.addEventListener('click', () => {
+        const targetMode = mode === 'playing' ? getDesiredPlayBgm() : 'menu';
+        if (!RetroAudio.isMuted() && RetroAudio.isPlaying && !RetroAudio.isPlaying()) {
+          RetroAudio.unlock(targetMode, { forceRecover: true });
+          if (RetroAudio.playSoundCheck) RetroAudio.playSoundCheck();
+          syncAudioPromptUI();
+          showToast('🔊 音樂已開啟！', 1600);
+          return;
+        }
         const next = !RetroAudio.isMuted();
-        RetroAudio.unlock(mode === 'playing' ? getDesiredPlayBgm() : 'menu');
-        RetroAudio.setMuted(next);
+        RetroAudio.setMuted(next, { deferPlay: !next });
         GameStorage.setMuted(next);
         renderMuteIcon();
         if (!next) {
-          RetroAudio.playClick();
-          RetroAudio.setBgmMode(mode === 'playing' ? getDesiredPlayBgm() : 'menu');
+          RetroAudio.unlock(targetMode, { forceRecover: true });
+          if (RetroAudio.playSoundCheck) RetroAudio.playSoundCheck();
+          syncAudioPromptUI();
+          showToast('🔊 音樂已開啟！', 1600);
         }
+      });
+    }
+
+    if (el.audioTapHint) {
+      el.audioTapHint.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const targetMode = mode === 'playing' ? getDesiredPlayBgm() : 'menu';
+        RetroAudio.setMuted(false, { deferPlay: true });
+        GameStorage.setMuted(false);
+        RetroAudio.unlock(targetMode, { forceRecover: true });
+        if (RetroAudio.playSoundCheck) RetroAudio.playSoundCheck();
+        renderMuteIcon();
+        showToast('🔊 音樂已開啟！', 1600);
       });
     }
 
@@ -840,14 +876,15 @@
 
   function bindControls() {
     const unlockOnce = (e) => {
-      if (e && e.target && e.target.closest && e.target.closest('#btn-start, #btn-replay, #btn-back-menu, #btn-mute')) {
+      if (e && e.target && e.target.closest && e.target.closest('#btn-start, #btn-replay, #btn-back-menu, #btn-mute, #audio-tap-hint')) {
         return;
       }
-      RetroAudio.unlock(mode === 'playing' ? getDesiredPlayBgm() : 'menu');
+      if (!RetroAudio.isMuted() && (!RetroAudio.isPlaying || !RetroAudio.isPlaying())) {
+        RetroAudio.unlock(mode === 'playing' ? getDesiredPlayBgm() : 'menu');
+      }
     };
-    window.addEventListener('pointerdown', unlockOnce, { passive: true });
-    window.addEventListener('touchstart', unlockOnce, { passive: true });
     window.addEventListener('touchend', unlockOnce, { passive: true });
+    window.addEventListener('pointerup', unlockOnce, { passive: true });
     window.addEventListener('click', unlockOnce, { passive: true });
     window.addEventListener('keydown', unlockOnce, { passive: true });
 
@@ -883,7 +920,6 @@
 
     if (el.canvas) {
       el.canvas.addEventListener('pointerdown', (e) => {
-        RetroAudio.unlock(mode === 'playing' ? getDesiredPlayBgm() : 'menu');
         if (mode !== 'playing') return;
         pointerDragging = true;
         hideDragHintSoon();
@@ -894,7 +930,6 @@
       });
 
       el.canvas.addEventListener('touchstart', (e) => {
-        RetroAudio.unlock(mode === 'playing' ? getDesiredPlayBgm() : 'menu');
         if (mode === 'playing' && e.touches && e.touches[0]) {
           pointerDragging = true;
           hideDragHintSoon();
@@ -907,9 +942,19 @@
         setTargetFromClientX(e.clientX);
       });
 
-      const stopDrag = () => { pointerDragging = false; };
+      const unlockFromCanvasGesture = () => {
+        if (!RetroAudio.isMuted() && (!RetroAudio.isPlaying || !RetroAudio.isPlaying())) {
+          RetroAudio.unlock(mode === 'playing' ? getDesiredPlayBgm() : 'menu');
+        }
+      };
+
+      const stopDrag = () => {
+        pointerDragging = false;
+        unlockFromCanvasGesture();
+      };
       el.canvas.addEventListener('pointerup', stopDrag);
-      el.canvas.addEventListener('pointercancel', stopDrag);
+      el.canvas.addEventListener('touchend', unlockFromCanvasGesture, { passive: true });
+      el.canvas.addEventListener('pointercancel', () => { pointerDragging = false; });
 
       el.canvas.addEventListener('touchmove', (e) => {
         if (mode === 'playing') {
@@ -2538,8 +2583,9 @@
     cacheDom();
     initBackdropEntities();
     const state = GameStorage.load();
-    RetroAudio.setMuted(state.muted);
+    RetroAudio.setMuted(state.muted, { deferPlay: true });
     RetroAudio.setBgmMode('menu');
+    if (RetroAudio.onStateChange) RetroAudio.onStateChange(syncAudioPromptUI);
     renderStaticIcons();
     bindWelcomeAndHelpEvents();
     bindStartEvents();

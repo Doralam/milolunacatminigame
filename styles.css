@@ -211,6 +211,39 @@ canvas {
   box-shadow: 1px 1px 0 var(--y2k-ink);
 }
 
+.mute-btn.needs-unlock {
+  background: var(--y2k-lime);
+  animation: mutePulse 0.85s steps(2) infinite;
+}
+
+@keyframes mutePulse {
+  0% { box-shadow: 2.5px 2.5px 0 var(--y2k-ink), 0 0 0 0 rgba(184, 245, 102, 0.9); }
+  50% { box-shadow: 2.5px 2.5px 0 var(--y2k-ink), 0 0 0 4px rgba(255, 91, 178, 0.65); }
+}
+
+.audio-tap-hint {
+  position: absolute;
+  top: 48px;
+  right: 10px;
+  z-index: 47;
+  background: #B8F566;
+  border: 2.5px solid var(--y2k-ink);
+  box-shadow: 2.5px 2.5px 0 var(--y2k-ink);
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--y2k-ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  white-space: nowrap;
+  animation: feverWiggle 0.45s steps(2) infinite;
+}
+
+.audio-tap-hint:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--y2k-ink);
+}
+
 .stat-pill {
   display: inline-flex;
   align-items: center;
@@ -273,8 +306,22 @@ canvas {
 }
 
 .game-title-wrap {
+  position: relative;
   text-align: center;
   padding: 4px 4px 0;
+}
+
+.version-badge {
+  position: absolute;
+  top: 0;
+  left: 2px;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  background: #FFF1B5;
+  color: var(--y2k-ink);
+  border: 1.5px solid var(--y2k-ink);
+  padding: 1px 4px;
+  line-height: 1.2;
 }
 
 .game-title {

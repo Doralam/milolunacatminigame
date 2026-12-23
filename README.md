@@ -1,13 +1,14 @@
-# Luna & Milo's Snack Catch v4
+# Luna & Milo's Snack Catch v5
 
 一款專為手機瀏覽器（IG / Threads 內置瀏覽器、iOS Safari、Android Chrome）打造嘅純前端復古 Y2K 像素風 45 秒接零食小遊戲（HTML5 Canvas + Vanilla JS + CSS），無需後端資料庫或登入系統。
 
-## v4 更新亮點
-- **徹底修復手機無音樂問題（HTML5 `<audio>` PCM WAV 引擎）**：
-  - 喺記憶體即時合成 22050 Hz 16-bit 單聲道 PCM WAV 像素循環背景音樂（`menu` 114 BPM、`play` 136 BPM），配合單一已解鎖嘅 `<audio loop playsinline>` 播放（並自動設定 `navigator.audioSession.type = 'playback'`），**繞過 iPhone 實體靜音掣限制**，同時支援 `data:audio/wav;base64` 後備。
-  - 遊戲途中以 `playbackRate` 即時變速變調（`1.0×` 正常 → `1.14×` Fever/狂熱 → `1.26×` 最後衝刺），唔會中斷解鎖狀態。
-  - 音效維持低延遲 Web Audio API，並同時處理 `'suspended'` 同 iOS `'interrupted'` 狀態，加上資源版本號 `?v=4` 防止手機快取舊檔。
-- **五大陷阱硬核升級（唔再係隨便玩都高分！）**：
+## v5 更新亮點
+- **雙引擎手機音樂架構（徹底解決靜音 / 開大聲都無聲！）**：
+  - **Engine 1 — 靜態預載 DOM `<audio>`**：改用真實靜態 44100 Hz 16-bit 單聲道 PCM `.wav` 檔（[`audio/bgm-menu.wav`](audio/bgm-menu.wav) 114 BPM、[`audio/bgm-play.wav`](audio/bgm-play.wav) 136 BPM），徹底移除 iOS / IG WebView 容易無聲失效嘅 `blob:` URL；切換曲目只暫停另一條音軌，絕唔覆寫 `src`。
+  - **Engine 2 — Web Audio `AudioBufferSourceNode` 自動後備 + 靜音掣解鎖橋**：一旦 `<audio>` 發生格式 / 載入錯誤或 700ms 停擺，立即自動切換去 Web Audio 合成循環背景音樂，並搭配內嵌 `data:audio/wav;base64` 靜音橋繞過舊版 iOS 實體靜音掣（同時設定 `navigator.audioSession.type = 'playback'`）。
+  - **手勢解鎖修復 + 狀態指示**：移除無效嘅 `pointerdown` / `touchstart` 解鎖，改為喺 `touchend` / `pointerup` / `click` / `keydown` 內同步觸發；加上 `v5` 版本標記、右上角閃爍脈衝提示同 **`🔊 撳一下開聲`** 膠囊按鈕（音效亦經 `DynamicsCompressorNode` 提升響度）。
+  - 所有 CSS / JS / WAV 資源版本號升至 `?v=5`，確保手機唔會載入舊快取。
+- **保留 v4 五大陷阱硬核挑戰**：
   - **洋蔥**：`-25` 分、斷 Combo、**暈眩定身 0.65 秒**。
   - **反向朱古力**：`-30` 分、斷 Combo、**左右操控反向 1.8 秒**（紫色閃爍邊框同 `?! 反向!` 氣泡提示）。
   - **毛球**：`-15` 分、斷 Combo、**重度減速 55%（2.2 秒）**。

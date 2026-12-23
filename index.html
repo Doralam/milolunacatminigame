@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 
   <script>
     // =====================================================================
@@ -27,6 +27,9 @@
 <body>
   <!-- Mobile-first full-height game shell -->
   <main id="app-shell" role="application" aria-label="Luna and Milo's Snack Catch">
+    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=5" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=5" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+
     <!-- Persistent Top-Right Help & Sound Toggle Buttons -->
     <div class="top-right-controls">
       <button id="btn-help" class="help-btn" type="button" aria-label="圖示說明與改名" title="玩法說明">?</button>
@@ -34,6 +37,7 @@
         <canvas id="mute-icon-canvas" width="24" height="24"></canvas>
       </button>
     </div>
+    <button id="audio-tap-hint" class="audio-tap-hint hidden" type="button" aria-label="點擊開啟音樂">🔊 撳一下開聲</button>
 
     <!-- =================================================================
          SCREEN 1: CLEAN ICON-FIRST START SCREEN
@@ -65,6 +69,7 @@
         <!-- Clean Title -->
         <div class="game-title-wrap">
           <h1 class="game-title">Luna &amp; Milo's<br />Snack Catch</h1>
+          <span class="version-badge">v5</span>
         </div>
 
         <!-- Compact Daily Mood Pill -->
@@ -224,7 +229,7 @@
     <div id="welcome-modal" class="hidden" role="dialog" aria-modal="true" aria-label="輸入玩家名">
       <div class="welcome-dialog">
         <div class="welcome-titlebar">
-          <span class="gameover-titlebar-text">WELCOME!</span>
+          <span class="gameover-titlebar-text">WELCOME! v5</span>
           <button id="btn-close-welcome" class="pixel-btn pixel-btn-white hidden" type="button" style="padding:2px 8px;font-size:10px;box-shadow:2px 2px 0 #1A1A1A;">✕</button>
         </div>
 
@@ -344,9 +349,9 @@
     <div id="pixel-toast" class="hidden" role="status" aria-live="polite">已複製！</div>
   </main>
 
-  <script src="js/sprites.js?v=4"></script>
-  <script src="js/audio.js?v=4"></script>
-  <script src="js/storage.js?v=4"></script>
-  <script src="js/game.js?v=4"></script>
+  <script src="js/sprites.js?v=5"></script>
+  <script src="js/audio.js?v=5"></script>
+  <script src="js/storage.js?v=5"></script>
+  <script src="js/game.js?v=5"></script>
 </body>
 </html>
