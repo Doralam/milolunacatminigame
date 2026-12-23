@@ -117,23 +117,10 @@
     el.previewLuna = document.getElementById('preview-luna');
     el.previewMilo = document.getElementById('preview-milo');
 
-    el.tabHeadwear = document.getElementById('tab-headwear');
-    el.tabOutfit = document.getElementById('tab-outfit');
-    el.accessoryGrid = document.getElementById('accessory-grid');
-    el.outfitGrid = document.getElementById('outfit-grid');
-
-    el.accBtns = {
-      none: document.getElementById('acc-none'),
-      bow: document.getElementById('acc-bow'),
-      crown: document.getElementById('acc-crown'),
-      shades: document.getElementById('acc-shades')
-    };
-    el.outfitBtns = {
-      none: document.getElementById('outfit-none'),
-      sailor: document.getElementById('outfit-sailor'),
-      cape: document.getElementById('outfit-cape'),
-      hoodie: document.getElementById('outfit-hoodie')
-    };
+    el.btnOpenWardrobe = document.getElementById('btn-open-wardrobe');
+    el.btnOpenGacha = document.getElementById('btn-open-gacha');
+    el.startEquippedSummary = document.getElementById('start-equipped-summary');
+    el.startCollectionCount = document.getElementById('start-collection-count');
 
     el.btnStart = document.getElementById('btn-start');
 
@@ -183,6 +170,9 @@
 
     el.btnReplay = document.getElementById('btn-replay');
     el.btnBackMenu = document.getElementById('btn-back-menu');
+    el.btnGameOverWardrobe = document.getElementById('btn-gameover-wardrobe');
+    el.btnGameOverGacha = document.getElementById('btn-gameover-gacha');
+    el.btnSaveJpg = document.getElementById('btn-save-jpg');
     el.btnKofi = document.getElementById('btn-kofi');
     el.btnShare = document.getElementById('btn-share');
 
@@ -195,12 +185,7 @@
   let viewH = 740;
   let dpr = 1;
 
-  // Wardrobe preview state
-  let activeWardrobeTab = 'headwear';
-  let previewAccessoryId = null;
-  let previewAccTimer = 0;
-  let previewOutfitId = null;
-  let previewOutfitTimer = 0;
+  // Preview animation state
   let toastTimer = null;
   let dragHintTimer = null;
   let lastFrameTime = 0;
@@ -216,10 +201,12 @@
   let phase30Announced = false;
   let phase20Announced = false;
   let combo = 0;
+  let maxCombo = 0;
   let comboTimer = 0;
   let comboFloodTimer = 0;
   let comboFloodBurstCount = 0;
   let comboMaxTime = COMBO_TIME_BASE;
+  let calmSnapTimer = 0;
   let isFever = false;
   let currentChickenStreak = 0;
   let maxChickenStreak = 0;
@@ -272,8 +259,31 @@
   let bgStars = [];
   let bgClouds = [];
 
-  // Last round summary for share copy
-  let lastRoundSummary = { playerName: '玩家', catName: 'Luna', score: 0, rankTitle: '見習鏟屎官' };
+  // Last round summary for share copy & JPG card
+  let lastRoundSummary = {
+    playerName: '玩家',
+    catId: 'luna',
+    catName: 'Luna',
+    score: 0,
+    rankTitle: '見習鏟屎官',
+    maxCombo: 0,
+    earnedFish: 1,
+    isNewRecord: false
+  };
+
+  function getCosmeticDrawOpts(state, t) {
+    const accId = state.equippedAccessory;
+    const outfitId = state.equippedOutfit;
+    const accItem = accId && GameStorage.getAccessoryById ? GameStorage.getAccessoryById(accId) : null;
+    const outfitItem = outfitId && GameStorage.getOutfitById ? GameStorage.getOutfitById(outfitId) : null;
+    return {
+      accLevel: accId && GameStorage.getCosmeticLevel ? GameStorage.getCosmeticLevel('headwear', accId) : 0,
+      outfitLevel: outfitId && GameStorage.getCosmeticLevel ? GameStorage.getCosmeticLevel('outfit', outfitId) : 0,
+      accRarity: accItem ? accItem.rarity : 'R',
+      outfitRarity: outfitItem ? outfitItem.rarity : 'R',
+      time: t || 0
+    };
+  }
 
   function clamp(v, lo, hi) {
     return Math.max(lo, Math.min(hi, v));
@@ -401,21 +411,6 @@
     return GameStorage.getState().playerName || '玩家';
   }
 
-  function setWardrobeTab(tab) {
-    activeWardrobeTab = tab === 'outfit' ? 'outfit' : 'headwear';
-    const isOutfit = activeWardrobeTab === 'outfit';
-    if (el.tabHeadwear) {
-      el.tabHeadwear.classList.toggle('active', !isOutfit);
-      el.tabHeadwear.setAttribute('aria-selected', isOutfit ? 'false' : 'true');
-    }
-    if (el.tabOutfit) {
-      el.tabOutfit.classList.toggle('active', isOutfit);
-      el.tabOutfit.setAttribute('aria-selected', isOutfit ? 'true' : 'false');
-    }
-    if (el.accessoryGrid) el.accessoryGrid.classList.toggle('hidden', isOutfit);
-    if (el.outfitGrid) el.outfitGrid.classList.toggle('hidden', !isOutfit);
-  }
-
   function syncStartScreenUI() {
     const state = GameStorage.getState();
     if (el.startPlayerName) el.startPlayerName.textContent = getDisplayName();
@@ -438,73 +433,24 @@
       el.catCardMilo.classList.toggle('selected-milo', state.selectedCat === 'milo');
     }
 
-    // Headwear buttons
-    if (el.accBtns.none) {
-      el.accBtns.none.classList.toggle('equipped', state.equippedAccessory === null && !previewAccessoryId);
+    if (el.startCollectionCount && GameStorage.getCollectionStats) {
+      const col = GameStorage.getCollectionStats();
+      el.startCollectionCount.textContent = `${col.ownedCount}/${col.totalCount}`;
     }
-    GameStorage.ACCESSORIES.forEach((acc) => {
-      const btn = el.accBtns[acc.id];
-      if (!btn) return;
-      const isUnlocked = state.unlockedAccessories.includes(acc.id);
-      const isEquipped = state.equippedAccessory === acc.id;
-      const isPreviewing = previewAccessoryId === acc.id;
 
-      btn.classList.toggle('unlocked', isUnlocked && !isEquipped);
-      btn.classList.toggle('equipped', isEquipped && !isPreviewing);
-      btn.classList.toggle('locked', !isUnlocked && !isPreviewing);
-      btn.classList.toggle('previewing', isPreviewing);
-
-      const statusEl = btn.querySelector('.acc-state-label');
-      if (statusEl) {
-        if (isPreviewing) {
-          statusEl.textContent = '試戴中';
-          statusEl.className = 'acc-state-label acc-status-mini';
-        } else if (isEquipped) {
-          statusEl.textContent = '穿戴中';
-          statusEl.className = 'acc-state-label acc-status-mini';
-        } else if (isUnlocked) {
-          statusEl.textContent = '已擁有';
-          statusEl.className = 'acc-state-label acc-status-mini';
-        } else {
-          statusEl.textContent = `${acc.cost} 魚乾`;
-          statusEl.className = 'acc-state-label acc-cost';
-        }
-      }
-    });
-
-    // Outfit buttons
-    if (el.outfitBtns.none) {
-      el.outfitBtns.none.classList.toggle('equipped', state.equippedOutfit === null && !previewOutfitId);
+    if (el.startEquippedSummary) {
+      const acc = state.equippedAccessory ? GameStorage.getAccessoryById(state.equippedAccessory) : null;
+      const outfit = state.equippedOutfit ? GameStorage.getOutfitById(state.equippedOutfit) : null;
+      const accLv = acc ? GameStorage.getCosmeticLevel('headwear', acc.id) : 0;
+      const outLv = outfit ? GameStorage.getCosmeticLevel('outfit', outfit.id) : 0;
+      const accStr = acc ? `${acc.name} LV.${accLv}` : '無';
+      const outStr = outfit ? `${outfit.name} LV.${outLv}` : '無';
+      el.startEquippedSummary.textContent = `頭飾：${accStr} ｜ 服裝：${outStr}`;
     }
-    GameStorage.OUTFITS.forEach((outfit) => {
-      const btn = el.outfitBtns[outfit.id];
-      if (!btn) return;
-      const isUnlocked = state.unlockedOutfits.includes(outfit.id);
-      const isEquipped = state.equippedOutfit === outfit.id;
-      const isPreviewing = previewOutfitId === outfit.id;
 
-      btn.classList.toggle('unlocked', isUnlocked && !isEquipped);
-      btn.classList.toggle('equipped', isEquipped && !isPreviewing);
-      btn.classList.toggle('locked', !isUnlocked && !isPreviewing);
-      btn.classList.toggle('previewing', isPreviewing);
-
-      const statusEl = btn.querySelector('.acc-state-label');
-      if (statusEl) {
-        if (isPreviewing) {
-          statusEl.textContent = '試著中';
-          statusEl.className = 'acc-state-label acc-status-mini';
-        } else if (isEquipped) {
-          statusEl.textContent = '穿著中';
-          statusEl.className = 'acc-state-label acc-status-mini';
-        } else if (isUnlocked) {
-          statusEl.textContent = '已擁有';
-          statusEl.className = 'acc-state-label acc-status-mini';
-        } else {
-          statusEl.textContent = `${outfit.cost} 魚乾`;
-          statusEl.className = 'acc-state-label acc-cost';
-        }
-      }
-    });
+    if (el.btnGameOverGacha) {
+      el.btnGameOverGacha.textContent = `🎰 抽取外觀 (${state.totalFish}🐟)`;
+    }
   }
 
   function drawPreviewCat(canvasEl, catId, pose, accId, outfitId) {
@@ -521,21 +467,20 @@
     const scale = 3;
     const x = Math.round((w - 18 * scale) / 2);
     const y = Math.round(h - 18 * scale - 2);
-    PixelSprites.drawCatWithAccessory(ctx, catId, pose, accId, x, y, scale, false, outfitId);
+    const state = GameStorage.getState();
+    PixelSprites.drawCatWithAccessory(ctx, catId, pose, accId, x, y, scale, false, outfitId, getCosmeticDrawOpts(state, animTime));
   }
 
   function updatePreviewCanvases() {
     const state = GameStorage.getState();
-    const shownAcc = previewAccessoryId || state.equippedAccessory;
-    const shownOutfit = previewOutfitId || state.equippedOutfit;
     const poseLuna = state.selectedCat === 'luna'
       ? (previewToggle ? 'happy' : 'idle_0')
       : (previewToggle ? 'idle_1' : 'idle_0');
     const poseMilo = state.selectedCat === 'milo'
       ? (previewToggle ? 'happy' : 'idle_0')
       : (previewToggle ? 'idle_1' : 'idle_0');
-    drawPreviewCat(el.previewLuna, 'luna', poseLuna, shownAcc, shownOutfit);
-    drawPreviewCat(el.previewMilo, 'milo', poseMilo, shownAcc, shownOutfit);
+    drawPreviewCat(el.previewLuna, 'luna', poseLuna, state.equippedAccessory, state.equippedOutfit);
+    drawPreviewCat(el.previewMilo, 'milo', poseMilo, state.equippedAccessory, state.equippedOutfit);
   }
 
   function openWelcomeModal(allowClose) {
@@ -631,119 +576,21 @@
     if (el.catCardLuna) el.catCardLuna.addEventListener('click', () => selectCat('luna'));
     if (el.catCardMilo) el.catCardMilo.addEventListener('click', () => selectCat('milo'));
 
-    // Wardrobe tabs
-    if (el.tabHeadwear) {
-      el.tabHeadwear.addEventListener('click', () => {
+    // v6 Wardrobe & Blind-Box Gacha launchers
+    if (el.btnOpenWardrobe) {
+      el.btnOpenWardrobe.addEventListener('click', () => {
         RetroAudio.unlock();
         RetroAudio.playClick();
-        setWardrobeTab('headwear');
+        if (global.CosmeticsUI) global.CosmeticsUI.openWardrobe('headwear');
       });
     }
-    if (el.tabOutfit) {
-      el.tabOutfit.addEventListener('click', () => {
+    if (el.btnOpenGacha) {
+      el.btnOpenGacha.addEventListener('click', () => {
         RetroAudio.unlock();
         RetroAudio.playClick();
-        setWardrobeTab('outfit');
+        if (global.CosmeticsUI) global.CosmeticsUI.openGacha('start');
       });
     }
-
-    // Headwear actions
-    if (el.accBtns.none) {
-      el.accBtns.none.addEventListener('click', () => {
-        RetroAudio.unlock();
-        RetroAudio.playClick();
-        previewAccessoryId = null;
-        previewAccTimer = 0;
-        GameStorage.equipAccessory(null);
-        syncStartScreenUI();
-        updatePreviewCanvases();
-      });
-    }
-
-    GameStorage.ACCESSORIES.forEach((acc) => {
-      const btn = el.accBtns[acc.id];
-      if (!btn) return;
-      btn.addEventListener('click', () => {
-        RetroAudio.unlock();
-        const state = GameStorage.getState();
-        if (state.unlockedAccessories.includes(acc.id)) {
-          RetroAudio.playClick();
-          previewAccessoryId = null;
-          previewAccTimer = 0;
-          const next = state.equippedAccessory === acc.id ? null : acc.id;
-          GameStorage.equipAccessory(next);
-          syncStartScreenUI();
-          updatePreviewCanvases();
-          showToast(next ? `已戴上「${acc.name}」!` : '已除下頭飾', 1400);
-          return;
-        }
-        const result = GameStorage.unlockAccessory(acc.id);
-        if (result.ok) {
-          RetroAudio.playUnlock();
-          previewAccessoryId = null;
-          previewAccTimer = 0;
-          syncStartScreenUI();
-          updatePreviewCanvases();
-          showToast(`成功解鎖「${acc.name}」並已戴上！`, 2200);
-        } else {
-          RetroAudio.playClick();
-          previewAccessoryId = acc.id;
-          previewAccTimer = 2.6;
-          syncStartScreenUI();
-          updatePreviewCanvases();
-          showToast(`試戴預覽中！仲差 ${result.missing} 條小魚乾解鎖`, 2400);
-        }
-      });
-    });
-
-    // Outfit actions
-    if (el.outfitBtns.none) {
-      el.outfitBtns.none.addEventListener('click', () => {
-        RetroAudio.unlock();
-        RetroAudio.playClick();
-        previewOutfitId = null;
-        previewOutfitTimer = 0;
-        GameStorage.equipOutfit(null);
-        syncStartScreenUI();
-        updatePreviewCanvases();
-      });
-    }
-
-    GameStorage.OUTFITS.forEach((outfit) => {
-      const btn = el.outfitBtns[outfit.id];
-      if (!btn) return;
-      btn.addEventListener('click', () => {
-        RetroAudio.unlock();
-        const state = GameStorage.getState();
-        if (state.unlockedOutfits.includes(outfit.id)) {
-          RetroAudio.playClick();
-          previewOutfitId = null;
-          previewOutfitTimer = 0;
-          const next = state.equippedOutfit === outfit.id ? null : outfit.id;
-          GameStorage.equipOutfit(next);
-          syncStartScreenUI();
-          updatePreviewCanvases();
-          showToast(next ? `已換上「${outfit.name}」!` : '已除下服裝', 1400);
-          return;
-        }
-        const result = GameStorage.unlockOutfit(outfit.id);
-        if (result.ok) {
-          RetroAudio.playUnlock();
-          previewOutfitId = null;
-          previewOutfitTimer = 0;
-          syncStartScreenUI();
-          updatePreviewCanvases();
-          showToast(`成功解鎖「${outfit.name}」並已著上！`, 2200);
-        } else {
-          RetroAudio.playClick();
-          previewOutfitId = outfit.id;
-          previewOutfitTimer = 2.6;
-          syncStartScreenUI();
-          updatePreviewCanvases();
-          showToast(`試著預覽中！仲差 ${result.missing} 條小魚乾解鎖`, 2400);
-        }
-      });
-    });
 
     if (el.btnStart) {
       el.btnStart.addEventListener('click', () => {
@@ -828,6 +675,30 @@
         RetroAudio.unlock('menu');
         RetroAudio.playClick();
         showStartScreen();
+      });
+    }
+
+    if (el.btnGameOverWardrobe) {
+      el.btnGameOverWardrobe.addEventListener('click', () => {
+        RetroAudio.unlock();
+        RetroAudio.playClick();
+        if (global.CosmeticsUI) global.CosmeticsUI.openWardrobe('headwear');
+      });
+    }
+
+    if (el.btnGameOverGacha) {
+      el.btnGameOverGacha.addEventListener('click', () => {
+        RetroAudio.unlock();
+        RetroAudio.playClick();
+        if (global.CosmeticsUI) global.CosmeticsUI.openGacha('gameover');
+      });
+    }
+
+    if (el.btnSaveJpg) {
+      el.btnSaveJpg.addEventListener('click', () => {
+        RetroAudio.unlock();
+        RetroAudio.playClick();
+        if (global.CosmeticsUI) global.CosmeticsUI.openShareJpgModal(lastRoundSummary);
       });
     }
 
@@ -976,19 +847,22 @@
   }
 
   function getDesiredPlayBgm() {
+    if (calmSnapTimer > 0) return 'normal';
     if (timeLeft <= SPRINT_THRESHOLD) return 'sprint';
-    if (rushTimer > 0 || turboActiveTimer > 0 || isFever) return 'hype';
+    if (rushTimer > 0 || turboActiveTimer > 0 || isFever || combo >= 5) return 'hype';
     return 'normal';
   }
 
   function showStartScreen() {
     mode = 'start';
-    previewAccessoryId = null;
-    previewAccTimer = 0;
-    previewOutfitId = null;
-    previewOutfitTimer = 0;
     reverseTimer = 0;
     stunTimer = 0;
+    calmSnapTimer = 0;
+    if (global.CosmeticsUI) {
+      global.CosmeticsUI.closeWardrobe();
+      global.CosmeticsUI.closeGacha(true);
+      global.CosmeticsUI.closeJpgModal();
+    }
     el.startScreen.classList.remove('hidden');
     el.gameScreen.classList.add('hidden');
     el.gameoverModal.classList.add('hidden');
@@ -1001,10 +875,11 @@
 
   function startGame() {
     mode = 'playing';
-    previewAccessoryId = null;
-    previewAccTimer = 0;
-    previewOutfitId = null;
-    previewOutfitTimer = 0;
+    if (global.CosmeticsUI) {
+      global.CosmeticsUI.closeWardrobe();
+      global.CosmeticsUI.closeGacha(true);
+      global.CosmeticsUI.closeJpgModal();
+    }
 
     score = 0;
     timeLeft = ROUND_DURATION;
@@ -1013,10 +888,12 @@
     phase30Announced = false;
     phase20Announced = false;
     combo = 0;
+    maxCombo = 0;
     comboTimer = 0;
     comboFloodTimer = 0;
     comboFloodBurstCount = 0;
     comboMaxTime = COMBO_TIME_BASE;
+    calmSnapTimer = 0;
     isFever = false;
     currentChickenStreak = 0;
     maxChickenStreak = 0;
@@ -1404,6 +1281,42 @@
     }
   }
 
+  function triggerComboCalmBreak(hitX, hitY) {
+    const hadHype = combo >= 3 || isFever || rushTimer > 0;
+    const prevCombo = combo;
+    combo = 0;
+    comboTimer = 0;
+    isFever = false;
+    rushTimer = 0;
+    comboSlamTimer = 0;
+    comboSlamText = '';
+    comboFloodTimer = 0.45;
+    comboFloodBurstCount = 0;
+    afterimages = [];
+    currentChickenStreak = 0;
+    items.forEach((other) => {
+      other.isDrifting = false;
+      other.driftDir = 0;
+    });
+    if (el.gameScreen) {
+      const activeBanner = el.gameScreen.querySelector('.flash-banner');
+      if (activeBanner) activeBanner.remove();
+    }
+    if (hadHype) {
+      calmSnapTimer = 1.25;
+      hitStopTimer = 0.065;
+      RetroAudio.setBgmMode('normal');
+      if (RetroAudio.playCalmSnap) RetroAudio.playCalmSnap();
+      spawnPopup(
+        hitX,
+        hitY - 34,
+        prevCombo >= 3 ? `靜返晒… COMBO ×${prevCombo} 斷!` : '靜返晒…',
+        '#475569',
+        false
+      );
+    }
+  }
+
   function handleCatch(item) {
     const state = GameStorage.getState();
     const type = item.type;
@@ -1411,6 +1324,7 @@
     if (type === 'chicken' || type === 'salmon' || type === 'golden') {
       const wasFever = isFever;
       combo += 1;
+      if (combo > maxCombo) maxCombo = combo;
       isFever = combo >= getFeverThreshold();
       comboMaxTime = (isFever || rushTimer > 0 || turboActiveTimer > 0) ? COMBO_TIME_BOOST : COMBO_TIME_BASE;
       comboTimer = comboMaxTime;
@@ -1470,6 +1384,8 @@
           if (other !== item && isHazardDef(other.def) && other.type !== 'bomb') {
             other.type = 'salmon';
             other.def = ITEM_DEFS.salmon;
+            other.isDrifting = false;
+            other.driftDir = 0;
             spawnBurst(other.x, other.y, ['#B8F566', '#FFD93D'], 5, false);
           }
         });
@@ -1513,12 +1429,9 @@
 
     // Bomb (massive penalty, drains 35% Turbo, 0.7s stun — ALWAYS lethal!)
     if (type === 'bomb') {
+      triggerComboCalmBreak(item.x, item.y);
       const penalty = Math.max(80, Math.round(score * 0.15));
       score = Math.max(0, score - penalty);
-      combo = 0;
-      comboTimer = 0;
-      isFever = false;
-      currentChickenStreak = 0;
       turboCharge = Math.max(0, turboCharge - 35);
       if (turboCharge < 100) turboReadyNotified = false;
       stunTimer = STUN_BOMB_DURATION;
@@ -1540,11 +1453,8 @@
 
     // Aimed Blazing Chili (-35, 0.4s stun)
     if (type === 'chili') {
+      triggerComboCalmBreak(item.x, item.y);
       score = Math.max(0, score - 35);
-      combo = 0;
-      comboTimer = 0;
-      isFever = false;
-      currentChickenStreak = 0;
       stunTimer = STUN_CHILI_DURATION;
       dizzyTimer = STUN_CHILI_DURATION;
       shakeTimer = 0.28;
@@ -1564,11 +1474,8 @@
 
     // Reverse Chocolate (-30, inverts Left/Right controls for 1.8s!)
     if (type === 'chocolate') {
+      triggerComboCalmBreak(item.x, item.y);
       score = Math.max(0, score - 30);
-      combo = 0;
-      comboTimer = 0;
-      isFever = false;
-      currentChickenStreak = 0;
       reverseTimer = REVERSE_DURATION;
       shakeTimer = 0.30;
       shakeIntensity = 9;
@@ -1586,11 +1493,8 @@
 
     // Onion (-25, 0.65s stun + X_X)
     if (type === 'onion') {
+      triggerComboCalmBreak(item.x, item.y);
       score = Math.max(0, score - 25);
-      combo = 0;
-      comboTimer = 0;
-      isFever = false;
-      currentChickenStreak = 0;
       stunTimer = STUN_ONION_DURATION;
       dizzyTimer = STUN_ONION_DURATION;
       shakeTimer = 0.30;
@@ -1610,11 +1514,8 @@
 
     // Soft hazard (hairball: -15, heavy 55% slow for 2.2s)
     if (type === 'hairball') {
+      triggerComboCalmBreak(item.x, item.y);
       score = Math.max(0, score - 15);
-      combo = 0;
-      comboTimer = 0;
-      isFever = false;
-      currentChickenStreak = 0;
       slowTimer = SLOW_DURATION;
       shakeTimer = 0.22;
       shakeIntensity = 7;
@@ -1710,6 +1611,9 @@
         const multLabel = state.selectedCat === 'milo' ? '×2.5' : '×2';
         chips.push(`<span class="status-chip status-chip-fever">🔥 FEVER ${multLabel}</span>`);
       }
+      if (calmSnapTimer > 0) {
+        chips.push(`<span class="status-chip" style="background:#CBD5E1;color:#1E293B">💧 回復平靜</span>`);
+      }
       if (slowTimer > 0) {
         chips.push(`<span class="status-chip status-chip-slow">毛球減速 ${slowTimer.toFixed(1)}s</span>`);
       }
@@ -1768,6 +1672,7 @@
       }
     }
 
+    if (calmSnapTimer > 0) calmSnapTimer = Math.max(0, calmSnapTimer - dt);
     if (rushTimer > 0) rushTimer = Math.max(0, rushTimer - dt);
     if (turboActiveTimer > 0) turboActiveTimer = Math.max(0, turboActiveTimer - dt);
     if (slowTimer > 0) slowTimer = Math.max(0, slowTimer - dt);
@@ -1939,14 +1844,30 @@
     const floorY = getFloorY();
 
     const fallSpeedMult = (rushTimer > 0 ? 0.72 : 1.0) * diff.speedMult;
+    const driftCutoffY = floorY - 145;
 
     for (let i = items.length - 1; i >= 0; i--) {
       const it = items[i];
       it.y += it.baseSpeed * fallSpeedMult * dt;
       it.wobblePhase += dt * 3.1;
-      let drawX = it.x + Math.sin(it.wobblePhase) * it.wobbleAmp;
-
       const isHazard = isHazardDef(it.def);
+
+      // Combo-drifting dodgeable traps: drift toward player while high up, lock straight down near floor!
+      if (isHazard && combo >= 3 && it.y > 0 && it.y < driftCutoffY) {
+        it.isDrifting = true;
+        const baseDrift = combo >= 10
+          ? (it.type === 'chili' ? 140 : 122)
+          : (it.type === 'chili' ? 92 : 76);
+        const dxToCat = catRect.cx - it.x;
+        const maxStep = baseDrift * dt;
+        it.x = clamp(it.x + clamp(dxToCat, -maxStep, maxStep), 28, viewW - 28);
+        it.driftDir = Math.abs(dxToCat) > 6 ? Math.sign(dxToCat) : 0;
+      } else {
+        it.isDrifting = false;
+        it.driftDir = 0;
+      }
+
+      let drawX = it.x + Math.sin(it.wobblePhase) * it.wobbleAmp;
 
       // Luna Turbo Active Skill: pull ALL good snacks + zap non-bomb hazards within 85px!
       if (turboActiveTimer > 0 && state.selectedCat === 'luna') {
@@ -2053,13 +1974,19 @@
       );
     }
 
-    // 1. Sky gradient (normal Y2K pastel or shimmering neon during Rush / Turbo)
+    // 1. Sky gradient (normal Y2K pastel, warm combo glow >= 5, or shimmering neon during Rush / Turbo)
     const hypeSky = rushTimer > 0 || turboActiveTimer > 0;
+    const comboEnergy = combo >= 5 || isFever;
     const sky = ctx.createLinearGradient(0, 0, 0, viewH);
     if (hypeSky) {
       const pulse = Math.sin(animTime * 16) * 0.5 + 0.5;
       sky.addColorStop(0, pulse > 0.5 ? '#FF5BB2' : '#9EA6FF');
       sky.addColorStop(0.5, pulse > 0.5 ? '#9EA6FF' : '#FFF1B5');
+      sky.addColorStop(1, '#B8F566');
+    } else if (comboEnergy) {
+      sky.addColorStop(0, '#FF9AD5');
+      sky.addColorStop(0.38, '#D8B4FE');
+      sky.addColorStop(0.74, '#FFF1B5');
       sky.addColorStop(1, '#B8F566');
     } else {
       sky.addColorStop(0, '#9EA6FF');
@@ -2098,8 +2025,8 @@
       }
     });
 
-    // Edge anime/Y2K speed lines during Fever / Rush / Turbo / Sprint!
-    if (isFever || hypeSky || timeLeft <= SPRINT_THRESHOLD) {
+    // Edge anime/Y2K speed lines during Combo >= 5 / Fever / Rush / Turbo / Sprint!
+    if (comboEnergy || hypeSky || timeLeft <= SPRINT_THRESHOLD) {
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
       ctx.lineWidth = 3;
       for (let i = 0; i < 8; i++) {
@@ -2244,6 +2171,25 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(isReverse ? '?' : '!', dx, drawY - 7);
+
+        // Homing drift telegraph chevron & wind dashes when drifting toward player during Combo!
+        if (it.isDrifting && it.driftDir !== 0) {
+          const arrowChar = it.driftDir > 0 ? '▶' : '◀';
+          const sideX = it.driftDir > 0 ? (drawX + it.size + 8) : (drawX - 8);
+          ctx.fillStyle = '#FF2E63';
+          ctx.font = '900 10px sans-serif';
+          ctx.fillText(arrowChar, sideX, dy);
+          ctx.strokeStyle = 'rgba(255, 46, 99, 0.58)';
+          ctx.lineWidth = 2;
+          const tailStart = it.driftDir > 0 ? drawX - 2 : drawX + it.size + 2;
+          const tailEnd = tailStart - it.driftDir * 12;
+          ctx.beginPath();
+          ctx.moveTo(tailStart, dy - 5);
+          ctx.lineTo(tailEnd, dy - 5);
+          ctx.moveTo(tailStart, dy + 5);
+          ctx.lineTo(tailEnd - it.driftDir * 4, dy + 5);
+          ctx.stroke();
+        }
       }
 
       PixelSprites.draw(ctx, it.def.sprite, drawX, drawY, it.scale, false);
@@ -2262,8 +2208,9 @@
       ctx.restore();
     });
 
-    // 6. Player cat + afterimages + Turbo aura + outfit + headwear
+    // 6. Player cat + afterimages + Turbo aura + outfit + headwear + LV evolution
     const catRect = getCatRect();
+    const catCosmeticOpts = getCosmeticDrawOpts(state, animTime);
 
     // Afterimages
     afterimages.forEach((ai) => {
@@ -2278,7 +2225,8 @@
         catRect.drawY,
         catRect.scale,
         ai.flipX,
-        state.equippedOutfit
+        state.equippedOutfit,
+        catCosmeticOpts
       );
       ctx.restore();
     });
@@ -2342,7 +2290,8 @@
       -catRect.drawH + 2,
       catRect.scale,
       catFlipX,
-      state.equippedOutfit
+      state.equippedOutfit,
+      catCosmeticOpts
     );
     ctx.restore();
 
@@ -2429,6 +2378,13 @@
     });
     ctx.globalAlpha = 1;
 
+    // 8b. Stark Calm-Down muted cool slate veil after Combo break!
+    if (calmSnapTimer > 0) {
+      const calmAlpha = 0.30 * Math.min(1, calmSnapTimer / 1.25);
+      ctx.fillStyle = `rgba(148, 163, 184, ${calmAlpha.toFixed(2)})`;
+      ctx.fillRect(-16, -16, viewW + 32, viewH + 32);
+    }
+
     // 9. Full-screen pastel / danger flash overlay
     if (screenFlashAlpha > 0) {
       ctx.fillStyle = screenFlashColor;
@@ -2440,11 +2396,34 @@
     ctx.restore();
   }
 
+  function renderResultCat(isHappy) {
+    if (!el.resultCatCanvas) return;
+    const state = GameStorage.getState();
+    el.resultCatCanvas.width = 60;
+    el.resultCatCanvas.height = 58;
+    const rctx = el.resultCatCanvas.getContext('2d');
+    rctx.imageSmoothingEnabled = false;
+    rctx.clearRect(0, 0, 60, 58);
+    PixelSprites.drawCatWithAccessory(
+      rctx,
+      state.selectedCat,
+      isHappy ? 'happy' : 'idle_0',
+      state.equippedAccessory,
+      6,
+      4,
+      2.6,
+      false,
+      state.equippedOutfit,
+      getCosmeticDrawOpts(state, animTime)
+    );
+  }
+
   function endRound() {
     mode = 'gameover';
     pointerDragging = false;
     reverseTimer = 0;
     stunTimer = 0;
+    calmSnapTimer = 0;
     if (el.sprintBorder) el.sprintBorder.classList.remove('sprint-active');
     if (el.reverseBorder) el.reverseBorder.classList.remove('reverse-active');
     RetroAudio.setBgmMode('menu');
@@ -2460,9 +2439,13 @@
 
     lastRoundSummary = {
       playerName,
+      catId: state.selectedCat,
       catName: catStats.name,
       score,
-      rankTitle
+      rankTitle,
+      maxCombo,
+      earnedFish: summary.earnedFish,
+      isNewRecord: summary.isNewRecord
     };
 
     RetroAudio.playGameOver(summary.isNewRecord);
@@ -2471,29 +2454,13 @@
       el.resultPlayerLine.textContent = `👤 ${playerName} 嘅戰績`;
     }
 
-    if (el.resultCatCanvas) {
-      el.resultCatCanvas.width = 60;
-      el.resultCatCanvas.height = 58;
-      const rctx = el.resultCatCanvas.getContext('2d');
-      rctx.imageSmoothingEnabled = false;
-      rctx.clearRect(0, 0, 60, 58);
-      PixelSprites.drawCatWithAccessory(
-        rctx,
-        state.selectedCat,
-        summary.isNewRecord || score >= 151 ? 'happy' : 'idle_0',
-        state.equippedAccessory,
-        6,
-        4,
-        2.6,
-        false,
-        state.equippedOutfit
-      );
-    }
+    renderResultCat(summary.isNewRecord || score >= 151);
 
     if (el.resultScore) el.resultScore.textContent = String(score);
     if (el.resultRank) el.resultRank.textContent = rankTitle;
     if (el.resultFishEarned) el.resultFishEarned.textContent = `+${summary.earnedFish}`;
     if (el.resultFishTotal) el.resultFishTotal.textContent = `總數 ${summary.totalFish}`;
+    if (el.btnGameOverGacha) el.btnGameOverGacha.textContent = `🎰 抽取外觀 (${summary.totalFish}🐟)`;
 
     if (el.nearmissBox) {
       if (summary.isNewRecord && summary.previousHighScore > 0) {
@@ -2550,30 +2517,17 @@
       if (previewFrameAcc >= 0.42) {
         previewFrameAcc = 0;
         previewToggle = 1 - previewToggle;
-        updatePreviewCanvases();
       }
-      let needSync = false;
-      if (previewAccTimer > 0) {
-        previewAccTimer -= dt;
-        if (previewAccTimer <= 0) {
-          previewAccessoryId = null;
-          needSync = true;
-        }
-      }
-      if (previewOutfitTimer > 0) {
-        previewOutfitTimer -= dt;
-        if (previewOutfitTimer <= 0) {
-          previewOutfitId = null;
-          needSync = true;
-        }
-      }
-      if (needSync) {
-        syncStartScreenUI();
-        updatePreviewCanvases();
-      }
+      updatePreviewCanvases();
     } else if (mode === 'playing') {
       updateGameplay(dt);
       renderGameplay();
+    } else if (mode === 'gameover') {
+      renderResultCat(lastRoundSummary.isNewRecord || lastRoundSummary.score >= 151);
+    }
+
+    if (global.CosmeticsUI && global.CosmeticsUI.tick) {
+      global.CosmeticsUI.tick(animTime);
     }
 
     requestAnimationFrame(frame);
@@ -2587,16 +2541,30 @@
     RetroAudio.setBgmMode('menu');
     if (RetroAudio.onStateChange) RetroAudio.onStateChange(syncAudioPromptUI);
     renderStaticIcons();
+    if (global.CosmeticsUI && global.CosmeticsUI.init) {
+      global.CosmeticsUI.init({
+        showToast,
+        onCosmeticsChanged: () => {
+          syncStartScreenUI();
+          updatePreviewCanvases();
+          const st = GameStorage.getState();
+          if (mode === 'gameover') {
+            if (el.resultFishTotal) el.resultFishTotal.textContent = `總數 ${st.totalFish}`;
+            if (el.btnGameOverGacha) el.btnGameOverGacha.textContent = `🎰 抽取外觀 (${st.totalFish}🐟)`;
+            renderResultCat(lastRoundSummary.isNewRecord || lastRoundSummary.score >= 151);
+          }
+        }
+      });
+    }
     bindWelcomeAndHelpEvents();
     bindStartEvents();
     bindGameOverEvents();
     bindControls();
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
-    setWardrobeTab('headwear');
     showStartScreen();
 
-    // Auto-open Welcome / Name Entry + 3-second guide on first visit
+    // Auto-open Welcome / Name Entry + guide on first visit
     if (!state.playerName) {
       openWelcomeModal(false);
     }
@@ -2610,8 +2578,10 @@
         score,
         timeLeft,
         combo,
+        maxCombo,
         comboTimer,
         isFever,
+        calmSnapTimer,
         turboCharge,
         turboActiveTimer,
         rushTimer,
@@ -2621,10 +2591,28 @@
         dizzyTimer,
         catX,
         itemsCount: items.length,
+        driftingTrapCount: items.filter((it) => it.isDrifting).length,
         bgmMode: RetroAudio.getBgmMode(),
         audio: RetroAudio.getDebugStatus ? RetroAudio.getDebugStatus() : null,
         storage: GameStorage.getState()
       }),
+      forceCombo: (n) => {
+        if (mode !== 'playing') startGame();
+        combo = Math.max(0, Math.floor(Number(n) || 0));
+        if (combo > maxCombo) maxCombo = combo;
+        comboMaxTime = combo >= getFeverThreshold() ? COMBO_TIME_BOOST : COMBO_TIME_BASE;
+        comboTimer = combo > 0 ? comboMaxTime : 0;
+        isFever = combo >= getFeverThreshold();
+        RetroAudio.setBgmMode(getDesiredPlayBgm());
+      },
+      triggerEndRound: (opts) => {
+        if (mode !== 'playing') startGame();
+        if (opts && typeof opts.score === 'number') score = opts.score;
+        if (opts && typeof opts.maxCombo === 'number') maxCombo = opts.maxCombo;
+        if (opts && typeof opts.maxChickenStreak === 'number') maxChickenStreak = opts.maxChickenStreak;
+        timeLeft = 0;
+        endRound();
+      },
       finishRound: (opts) => {
         if (mode !== 'playing') startGame();
         if (opts && typeof opts.score === 'number') score = opts.score;

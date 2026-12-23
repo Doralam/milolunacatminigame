@@ -1064,13 +1064,547 @@ canvas {
   100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
 }
 
+/* =================================================================
+   v6 START BAR, 2-COL GAME OVER ACTIONS, WARDROBE, GACHA & JPG
+   ================================================================= */
+.wardrobe-gacha-bar {
+  background: rgba(255, 255, 255, 0.94);
+  border: 2.5px solid var(--y2k-ink);
+  box-shadow: 3px 3px 0 var(--y2k-ink);
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.equipped-summary-strip {
+  font-size: 10.5px;
+  font-weight: 900;
+  color: var(--y2k-ink);
+  text-align: center;
+  background: #FFF9D6;
+  border: 2px solid var(--y2k-ink);
+  padding: 3px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wg-btn-row,
+.gameover-action-row,
+.gacha-btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  width: 100%;
+}
+
+.wg-btn {
+  padding: 7px 6px;
+  font-size: 11.5px;
+  min-height: 40px;
+}
+
+.gameover-action-row .pixel-btn {
+  width: 100%;
+  min-height: 38px;
+  font-size: 11.5px;
+  padding: 5px 6px;
+}
+
+.cosmetic-modal {
+  position: absolute;
+  inset: 0;
+  background: rgba(26, 26, 26, 0.62);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  touch-action: auto;
+}
+
+#wardrobe-modal { z-index: 52; }
+#gacha-modal { z-index: 56; }
+#jpg-preview-modal { z-index: 58; }
+
+.cosmetic-dialog {
+  width: 100%;
+  max-width: 382px;
+  max-height: calc(100dvh - 20px);
+  background: #FFFDF2;
+  border: 4px solid var(--y2k-ink);
+  box-shadow: 6px 6px 0 var(--y2k-ink);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-fish-pill {
+  background: #FFFDF0;
+  border: 2px solid var(--y2k-ink);
+  padding: 2px 6px;
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--y2k-ink);
+}
+
+.wardrobe-body,
+.gacha-body,
+.jpg-body {
+  padding: 9px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  overflow-y: auto;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
+.wardrobe-stage-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.wardrobe-showcase-box {
+  position: relative;
+  width: 128px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #DDE2FF 0%, #FFF1B5 70%, #DCFCE7 100%);
+  border: 2.5px solid var(--y2k-ink);
+  box-shadow: 2.5px 2.5px 0 var(--y2k-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 2px 2px 4px;
+}
+
+.wardrobe-sparkle {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--y2k-lime);
+  border: 2px solid var(--y2k-ink);
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 900;
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.wardrobe-cat-toggle {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  padding: 0 3px;
+}
+
+.cat-mini-btn {
+  flex: 1;
+  border: 1.5px solid var(--y2k-ink);
+  background: #FFFFFF;
+  color: var(--y2k-ink);
+  font-size: 9.5px;
+  font-weight: 900;
+  padding: 2px 0;
+  cursor: pointer;
+}
+
+.cat-mini-btn.active {
+  background: var(--y2k-pink);
+  color: #FFFFFF;
+}
+
+.wardrobe-eq-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+.eq-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  background: #FFFFFF;
+  border: 2px solid var(--y2k-ink);
+  box-shadow: 2px 2px 0 var(--y2k-ink);
+  padding: 5px 6px;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.eq-chip-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.eq-clear-btn {
+  border: 1.5px solid var(--y2k-ink);
+  background: #FEE2E2;
+  color: #991B1B;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 1px 5px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.wardrobe-inspector {
+  background: #FFFFFF;
+  border: 2.5px solid var(--y2k-ink);
+  box-shadow: 2.5px 2.5px 0 var(--y2k-ink);
+  padding: 7px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.inspector-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.inspector-icon {
+  flex-shrink: 0;
+  background: #F3F4F6;
+  border: 2px solid var(--y2k-ink);
+  padding: 2px;
+  max-width: 52px;
+  max-height: 46px;
+}
+
+.inspector-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.inspector-name-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.inspector-name {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: var(--y2k-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inspector-stars {
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #D97706;
+}
+
+.inspector-desc {
+  font-size: 10px;
+  font-weight: 700;
+  color: #4B5563;
+}
+
+.inspector-tier-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: #F8FAFC;
+  border: 1.5px solid var(--y2k-ink);
+  padding: 3px 6px;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--y2k-ink);
+}
+
+.inspector-next { color: #7C3AED; }
+
+.inspector-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.inspector-btn {
+  flex: 1;
+  min-height: 36px;
+  font-size: 11px;
+  padding: 4px 6px;
+}
+
+.inspector-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.rarity-pill {
+  display: inline-block;
+  border: 1.5px solid var(--y2k-ink);
+  padding: 1px 5px;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  font-weight: 900;
+  line-height: 1.25;
+  color: #FFFFFF;
+}
+
+.rarity-r { background: #0284C7; }
+.rarity-sr { background: #9333EA; }
+.rarity-ssr { background: linear-gradient(90deg, #FF5BB2 0%, #FFD93D 50%, #38BDF8 100%); color: #1A1A1A; }
+
+.wardrobe-grid-scroll {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  max-height: 185px;
+  overflow-y: auto;
+  padding: 2px;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
+.w-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  min-height: 70px;
+  padding: 14px 2px 4px;
+  background: #FFFFFF;
+  border: 2.5px solid var(--y2k-ink);
+  box-shadow: 2px 2px 0 var(--y2k-ink);
+  cursor: pointer;
+}
+
+.w-card.rarity-border-r { border-color: #0284C7; }
+.w-card.rarity-border-sr { border-color: #9333EA; }
+.w-card.rarity-border-ssr { border-color: #FF5BB2; box-shadow: 2px 2px 0 #1A1A1A, inset 0 0 0 1.5px #FFD93D; }
+
+.w-card.equipped { background: #DCFCE7; }
+.w-card.selected { outline: 2.5px solid var(--y2k-ink); outline-offset: -1px; transform: translateY(-1px); }
+.w-card.locked .w-card-icon { filter: grayscale(1) opacity(0.45); }
+.w-card.locked { background: #E5E7EB; }
+
+.w-rarity-tag {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  border: 1px solid var(--y2k-ink);
+  padding: 0 3px;
+  font-family: var(--font-pixel);
+  font-size: 6.5px;
+  font-weight: 900;
+  color: #FFFFFF;
+  line-height: 1.3;
+}
+
+.w-eq-tag {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  background: var(--y2k-lime);
+  border: 1px solid var(--y2k-ink);
+  padding: 0 3px;
+  font-size: 8px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.w-card-icon {
+  max-width: 44px;
+  max-height: 30px;
+}
+
+.w-card-name {
+  font-size: 8.5px;
+  font-weight: 900;
+  color: var(--y2k-ink);
+  text-align: center;
+  line-height: 1.1;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.w-card-lv {
+  font-size: 8px;
+  font-weight: 900;
+  color: #B45309;
+}
+
+/* Gacha Modal */
+.gacha-rates-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  background: #FFFFFF;
+  border: 2px solid var(--y2k-ink);
+  padding: 5px 6px;
+}
+
+.gacha-pity-text {
+  margin-left: auto;
+  font-size: 9.5px;
+  font-weight: 900;
+  color: #BE185D;
+}
+
+.gacha-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 2px;
+}
+
+.gacha-hint-text {
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #374151;
+  text-align: center;
+}
+
+.gacha-btn-row .pixel-btn {
+  min-height: 44px;
+  font-size: 11px;
+  padding: 5px 6px;
+}
+
+.gacha-btn-row .pixel-btn:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.gacha-spin-label {
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--y2k-pink);
+  animation: feverWiggle 0.3s steps(2) infinite;
+}
+
+.gacha-hero-card {
+  width: 100%;
+  background: #FFFFFF;
+  border: 3px solid var(--y2k-ink);
+  box-shadow: 4px 4px 0 var(--y2k-ink);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  animation: toastBounce 0.22s steps(3);
+}
+
+.gacha-hero-card.reveal-r { background: linear-gradient(180deg, #E0F2FE 0%, #FFFFFF 100%); border-color: #0284C7; }
+.gacha-hero-card.reveal-sr { background: linear-gradient(180deg, #F3E8FF 0%, #FFFBEB 100%); border-color: #9333EA; }
+.gacha-hero-card.reveal-ssr { background: linear-gradient(135deg, #FCE7F3 0%, #FEF9C3 50%, #E0F2FE 100%); border-color: #FF5BB2; }
+
+.gacha-big-rarity {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  font-weight: 900;
+  border: 2px solid var(--y2k-ink);
+  padding: 3px 10px;
+  color: #FFFFFF;
+}
+
+.gacha-hero-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.gacha-hero-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gacha-item-name { font-size: 15px; font-weight: 900; color: var(--y2k-ink); }
+.gacha-item-cat { font-size: 10px; font-weight: 700; color: #4B5563; }
+
+.gacha-outcome {
+  display: inline-block;
+  align-self: flex-start;
+  border: 2px solid var(--y2k-ink);
+  padding: 2px 6px;
+  font-size: 10.5px;
+  font-weight: 900;
+}
+
+.outcome-new { background: var(--y2k-lime); color: var(--y2k-ink); }
+.outcome-level_up { background: #FFD93D; color: var(--y2k-ink); }
+.outcome-max_refund { background: #E0F2FE; color: #0C4A6E; }
+
+.gacha-multi-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+
+.gacha-mini-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  min-height: 82px;
+  padding: 15px 2px 4px;
+  background: #FFFFFF;
+  border: 2px solid var(--y2k-ink);
+  box-shadow: 2px 2px 0 var(--y2k-ink);
+  cursor: pointer;
+}
+
+.gacha-mini-card canvas { max-width: 40px; max-height: 28px; }
+.gacha-mini-name { font-size: 7.5px; font-weight: 900; text-align: center; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; }
+.gacha-mini-outcome { font-size: 7.5px; font-weight: 900; color: #BE185D; }
+
+/* JPG Share Preview Modal */
+.jpg-preview-img {
+  width: 100%;
+  max-height: 58dvh;
+  object-fit: contain;
+  border: 3px solid var(--y2k-ink);
+  box-shadow: 3px 3px 0 var(--y2k-ink);
+  background: #FFFFFF;
+}
+
+.jpg-tip {
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #374151;
+  text-align: center;
+}
+
 @media (max-height: 670px) {
   #start-screen { padding: 6px 10px 8px; }
   .start-content { gap: 5px; }
   .game-title { font-size: 16px; }
   .cat-preview-wrap { width: 68px; height: 60px; }
-  .acc-btn { min-height: 46px; }
   #btn-start { min-height: 46px; font-size: 16px; }
   .gameover-body { padding: 8px 10px 10px; gap: 5px; }
   #btn-replay { min-height: 44px; font-size: 15px; }
+  .wardrobe-grid-scroll { max-height: 138px; }
 }

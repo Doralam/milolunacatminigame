@@ -965,6 +965,43 @@
     }
   }
 
+  // --- v6 Additive SFX ---
+  function playCalmSnap() {
+    tone({ type: 'sawtooth', freq: 680, endFreq: 140, duration: 0.28, gain: 0.28 });
+    tone({ type: 'triangle', freq: 180, endFreq: 72, duration: 0.34, gain: 0.30, delay: 0.05 });
+  }
+
+  function playGachaSpin() {
+    [440, 523.25, 659.25, 783.99, 987.77].forEach((f, i) => {
+      tone({ type: 'square', freq: f, endFreq: f * 1.08, duration: 0.055, gain: 0.20, delay: i * 0.065 });
+    });
+  }
+
+  function playGachaReveal(rarity) {
+    if (rarity === 'SSR') {
+      [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.51, 1567.98, 2093.0].forEach((f, i) => {
+        tone({ type: 'square', freq: f, duration: 0.13, gain: 0.26, delay: i * 0.055 });
+        tone({ type: 'triangle', freq: f * 0.5, duration: 0.16, gain: 0.20, delay: i * 0.055 });
+      });
+      return;
+    }
+    if (rarity === 'SR') {
+      [587.33, 739.99, 880.0, 1174.66, 1479.98].forEach((f, i) => {
+        tone({ type: 'square', freq: f, duration: 0.11, gain: 0.25, delay: i * 0.055 });
+      });
+      return;
+    }
+    [523.25, 659.25, 783.99].forEach((f, i) => {
+      tone({ type: 'triangle', freq: f, duration: 0.10, gain: 0.24, delay: i * 0.06 });
+    });
+  }
+
+  function playLevelUp() {
+    [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => {
+      tone({ type: 'square', freq: f, endFreq: f * 1.04, duration: 0.095, gain: 0.26, delay: i * 0.048 });
+    });
+  }
+
   function getDebugStatus() {
     const htmlEl = typeof document !== 'undefined' && document.getElementById
       ? document.getElementById(activeHtmlTrack === 'play' ? 'bgm-play-audio' : 'bgm-menu-audio')
@@ -1013,6 +1050,10 @@
     playTick,
     playClick,
     playUnlock,
-    playGameOver
+    playGameOver,
+    playCalmSnap,
+    playGachaSpin,
+    playGachaReveal,
+    playLevelUp
   };
 })(typeof window !== 'undefined' ? window : globalThis);

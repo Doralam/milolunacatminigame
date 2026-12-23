@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 
   <script>
     // =====================================================================
@@ -27,8 +27,8 @@
 <body>
   <!-- Mobile-first full-height game shell -->
   <main id="app-shell" role="application" aria-label="Luna and Milo's Snack Catch">
-    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=5" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
-    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=5" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=6" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=6" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
 
     <!-- Persistent Top-Right Help & Sound Toggle Buttons -->
     <div class="top-right-controls">
@@ -69,7 +69,7 @@
         <!-- Clean Title -->
         <div class="game-title-wrap">
           <h1 class="game-title">Luna &amp; Milo's<br />Snack Catch</h1>
-          <span class="version-badge">v5</span>
+          <span class="version-badge">v6</span>
         </div>
 
         <!-- Compact Daily Mood Pill -->
@@ -103,48 +103,15 @@
           </button>
         </div>
 
-        <!-- Clean 2-Tab Icon Wardrobe -->
-        <div class="accessory-panel" aria-label="衣櫃">
-          <div class="wardrobe-tabs" role="tablist">
-            <button id="tab-headwear" class="wardrobe-tab active" type="button" role="tab" aria-selected="true">頭飾</button>
-            <button id="tab-outfit" class="wardrobe-tab" type="button" role="tab" aria-selected="false">服裝</button>
-          </div>
-
-          <div id="accessory-grid" class="accessory-grid" role="tabpanel">
-            <button id="acc-none" class="acc-btn equipped" type="button">
-              <span style="font-size:13px;line-height:1;">✕</span>
-              <span class="acc-state-label acc-status-mini">預設</span>
+        <!-- v6 Wardrobe & Blind-Box Gacha Bar -->
+        <div class="wardrobe-gacha-bar" aria-label="衣櫃與扭蛋盲盒">
+          <div id="start-equipped-summary" class="equipped-summary-strip">頭飾：無 ｜ 服裝：無</div>
+          <div class="wg-btn-row">
+            <button id="btn-open-wardrobe" class="pixel-btn pixel-btn-white wg-btn" type="button">
+              👗 衣櫃 (<span id="start-collection-count">0/20</span>)
             </button>
-            <button id="acc-bow" class="acc-btn locked" type="button" aria-label="蝴蝶結 25 魚乾">
-              <canvas data-sprite-icon="acc_bow" data-sprite-scale="2"></canvas>
-              <span class="acc-state-label acc-cost">25 魚乾</span>
-            </button>
-            <button id="acc-crown" class="acc-btn locked" type="button" aria-label="小皇冠 80 魚乾">
-              <canvas data-sprite-icon="acc_crown" data-sprite-scale="2"></canvas>
-              <span class="acc-state-label acc-cost">80 魚乾</span>
-            </button>
-            <button id="acc-shades" class="acc-btn locked" type="button" aria-label="Y2K 墨鏡 180 魚乾">
-              <canvas data-sprite-icon="acc_shades" data-sprite-scale="2"></canvas>
-              <span class="acc-state-label acc-cost">180 魚乾</span>
-            </button>
-          </div>
-
-          <div id="outfit-grid" class="accessory-grid hidden" role="tabpanel">
-            <button id="outfit-none" class="acc-btn equipped" type="button">
-              <span style="font-size:13px;line-height:1;">✕</span>
-              <span class="acc-state-label acc-status-mini">預設</span>
-            </button>
-            <button id="outfit-sailor" class="acc-btn locked" type="button" aria-label="水手服 40 魚乾">
-              <canvas data-sprite-icon="outfit_sailor" data-sprite-scale="1"></canvas>
-              <span class="acc-state-label acc-cost">40 魚乾</span>
-            </button>
-            <button id="outfit-cape" class="acc-btn locked" type="button" aria-label="超人披風 100 魚乾">
-              <canvas data-sprite-icon="outfit_cape" data-sprite-scale="1"></canvas>
-              <span class="acc-state-label acc-cost">100 魚乾</span>
-            </button>
-            <button id="outfit-hoodie" class="acc-btn locked" type="button" aria-label="Y2K 衛衣 150 魚乾">
-              <canvas data-sprite-icon="outfit_hoodie" data-sprite-scale="1"></canvas>
-              <span class="acc-state-label acc-cost">150 魚乾</span>
+            <button id="btn-open-gacha" class="pixel-btn pixel-btn-gold wg-btn" type="button">
+              🎰 扭蛋盲盒 (15🐟)
             </button>
           </div>
         </div>
@@ -229,7 +196,7 @@
     <div id="welcome-modal" class="hidden" role="dialog" aria-modal="true" aria-label="輸入玩家名">
       <div class="welcome-dialog">
         <div class="welcome-titlebar">
-          <span class="gameover-titlebar-text">WELCOME! v5</span>
+          <span class="gameover-titlebar-text">WELCOME! v6</span>
           <button id="btn-close-welcome" class="pixel-btn pixel-btn-white hidden" type="button" style="padding:2px 8px;font-size:10px;box-shadow:2px 2px 0 #1A1A1A;">✕</button>
         </div>
 
@@ -258,7 +225,7 @@
             </div>
           </div>
 
-          <p class="guide-oneline">👆 左右拖曳接零食・儲滿 ⚡ 撳掣放絕招！</p>
+          <p class="guide-oneline">👆 左右拖曳接零食・Combo 時陷阱會飄向你，小心閃避！</p>
 
           <div class="name-input-block">
             <input
@@ -288,8 +255,8 @@
       <div class="gameover-dialog">
         <div class="gameover-titlebar">
           <span class="gameover-titlebar-text">STAGE CLEAR!</span>
-          <button id="btn-back-menu" class="pixel-btn pixel-btn-white" type="button" style="padding:3px 7px;font-size:10px;box-shadow:2px 2px 0 #1A1A1A;">
-            換貓 / 衣櫃
+          <button id="btn-gameover-wardrobe" class="pixel-btn pixel-btn-white" type="button" style="padding:3px 7px;font-size:10px;box-shadow:2px 2px 0 #1A1A1A;">
+            👗 衣櫃
           </button>
         </div>
 
@@ -330,14 +297,25 @@
           </div>
 
           <div class="gameover-actions">
-            <div class="gameover-sub-actions">
-              <a id="btn-kofi" class="pixel-btn pixel-btn-coral" href="https://ko-fi.com/wishyouallthebest" target="_blank" rel="noopener noreferrer">
-                請 Luna &amp; Milo 食條肉泥 🐟 (Support on Ko-fi)
-              </a>
-              <button id="btn-share" class="pixel-btn pixel-btn-gold" type="button">
-                📤 分享戰績挑機
+            <div class="gameover-action-row">
+              <button id="btn-save-jpg" class="pixel-btn pixel-btn-gold" type="button">
+                📸 儲存戰績 JPG
+              </button>
+              <button id="btn-share" class="pixel-btn pixel-btn-white" type="button">
+                📤 複製挑機文
               </button>
             </div>
+            <div class="gameover-action-row">
+              <button id="btn-gameover-gacha" class="pixel-btn pixel-btn-pink" type="button">
+                🎰 抽取外觀
+              </button>
+              <button id="btn-back-menu" class="pixel-btn pixel-btn-white" type="button">
+                🏠 返回主頁
+              </button>
+            </div>
+            <a id="btn-kofi" class="pixel-btn pixel-btn-coral" href="https://ko-fi.com/wishyouallthebest" target="_blank" rel="noopener noreferrer">
+              請 Luna &amp; Milo 食條肉泥 🐟 (Support on Ko-fi)
+            </a>
             <button id="btn-replay" class="pixel-btn pixel-btn-lime" type="button">
               ▶ 再玩一鋪 (REPLAY)
             </button>
@@ -346,12 +324,153 @@
       </div>
     </div>
 
+    <!-- =================================================================
+         MODAL: WARDROBE STUDIO (20 Items + Live Showcase + LV Upgrades)
+         ================================================================= -->
+    <div id="wardrobe-modal" class="cosmetic-modal hidden" role="dialog" aria-modal="true" aria-label="衣櫃">
+      <div class="cosmetic-dialog">
+        <div class="gameover-titlebar">
+          <span class="gameover-titlebar-text">👗 WARDROBE <span id="wardrobe-collection-count">0/20</span></span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="modal-fish-pill">🐟 <span id="wardrobe-fish-count">0</span></span>
+            <button id="btn-close-wardrobe" class="pixel-btn pixel-btn-white" type="button" style="padding:2px 8px;font-size:10px;box-shadow:2px 2px 0 #1A1A1A;">✕</button>
+          </div>
+        </div>
+
+        <div class="wardrobe-body">
+          <div class="wardrobe-stage-row">
+            <div class="wardrobe-showcase-box">
+              <canvas id="wardrobe-showcase" width="120" height="112"></canvas>
+              <div id="wardrobe-sparkle-overlay" class="wardrobe-sparkle hidden">✨ LV.2!</div>
+              <div class="wardrobe-cat-toggle">
+                <button id="wardrobe-cat-luna" class="cat-mini-btn active" type="button">Luna</button>
+                <button id="wardrobe-cat-milo" class="cat-mini-btn" type="button">Milo</button>
+              </div>
+            </div>
+            <div class="wardrobe-eq-col">
+              <div class="eq-chip">
+                <span id="wardrobe-eq-head-text" class="eq-chip-text">頭飾：未穿戴</span>
+                <button id="wardrobe-unequip-head" class="eq-clear-btn hidden" type="button" aria-label="除下頭飾">✕</button>
+              </div>
+              <div class="eq-chip">
+                <span id="wardrobe-eq-outfit-text" class="eq-chip-text">服裝：未穿戴</span>
+                <button id="wardrobe-unequip-outfit" class="eq-clear-btn hidden" type="button" aria-label="除下服裝">✕</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="wardrobe-inspector">
+            <div class="inspector-top">
+              <canvas id="inspector-icon" class="inspector-icon"></canvas>
+              <div class="inspector-meta">
+                <div class="inspector-name-row">
+                  <span id="inspector-rarity" class="rarity-pill rarity-r">R</span>
+                  <span id="inspector-name" class="inspector-name">粉紅蝴蝶結</span>
+                </div>
+                <div id="inspector-stars" class="inspector-stars">LV.1 ★☆☆☆☆</div>
+                <div id="inspector-desc" class="inspector-desc">經典可愛千禧蝴蝶結</div>
+              </div>
+            </div>
+            <div class="inspector-tier-row">
+              <span id="inspector-tier">目前效果：基礎像素外型</span>
+              <span id="inspector-next" class="inspector-next">下級：LV.2 像素閃光特效</span>
+            </div>
+            <div class="inspector-actions">
+              <button id="btn-inspector-equip" class="pixel-btn pixel-btn-lime inspector-btn" type="button">✓ 穿戴</button>
+              <button id="btn-inspector-upgrade" class="pixel-btn pixel-btn-gold inspector-btn" type="button">⬆ 升 LV.2 (10🐟)</button>
+              <button id="btn-inspector-gacha" class="pixel-btn pixel-btn-pink inspector-btn hidden" type="button">🎰 去抽扭蛋盲盒</button>
+            </div>
+          </div>
+
+          <div class="wardrobe-tabs" role="tablist">
+            <button id="wardrobe-tab-headwear" class="wardrobe-tab active" type="button" role="tab" aria-selected="true">頭飾 (0/10)</button>
+            <button id="wardrobe-tab-outfit" class="wardrobe-tab" type="button" role="tab" aria-selected="false">服裝 (0/10)</button>
+          </div>
+
+          <div id="wardrobe-grid" class="wardrobe-grid-scroll" role="tabpanel"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================
+         MODAL: BLIND-BOX GACHA (R 60% / SR 30% / SSR 10% + Pity 15)
+         ================================================================= -->
+    <div id="gacha-modal" class="cosmetic-modal hidden" role="dialog" aria-modal="true" aria-label="扭蛋盲盒">
+      <div class="cosmetic-dialog">
+        <div class="gameover-titlebar" style="background:linear-gradient(90deg,#FFD93D 0%,#FF5BB2 100%);">
+          <span class="gameover-titlebar-text">🎰 GACHA BOX <span id="gacha-collection-count">0/20</span></span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="modal-fish-pill">🐟 <span id="gacha-fish-count">0</span></span>
+            <button id="btn-close-gacha" class="pixel-btn pixel-btn-white" type="button" style="padding:2px 8px;font-size:10px;box-shadow:2px 2px 0 #1A1A1A;">✕</button>
+          </div>
+        </div>
+
+        <div class="gacha-body">
+          <div class="gacha-rates-bar">
+            <span class="rarity-pill rarity-r">R 60%</span>
+            <span class="rarity-pill rarity-sr">SR 30%</span>
+            <span class="rarity-pill rarity-ssr">SSR 10%</span>
+            <span id="gacha-pity-text" class="gacha-pity-text">距離必中 SSR 仲差 15 抽</span>
+          </div>
+
+          <div id="gacha-idle-stage" class="gacha-stage">
+            <canvas id="gacha-capsule-canvas" width="132" height="122"></canvas>
+            <p class="gacha-hint-text">重複抽中自動升 LV 變得更華麗！LV.5 滿級退回小魚乾！</p>
+            <div class="gacha-btn-row">
+              <button id="btn-gacha-single" class="pixel-btn pixel-btn-gold" type="button">🎲 單抽 (15🐟)</button>
+              <button id="btn-gacha-multi" class="pixel-btn pixel-btn-pink" type="button">✨ 五連抽 (65🐟・保底SR+)</button>
+            </div>
+          </div>
+
+          <div id="gacha-spin-stage" class="gacha-stage hidden">
+            <canvas id="gacha-spin-canvas" width="132" height="122"></canvas>
+            <div id="gacha-spin-label" class="gacha-spin-label">🎁 開箱中…點擊跳過</div>
+          </div>
+
+          <div id="gacha-reveal-stage" class="gacha-stage hidden">
+            <div id="gacha-single-reveal" class="gacha-hero-card"></div>
+            <div id="gacha-multi-reveal" class="gacha-multi-grid hidden"></div>
+            <button id="btn-gacha-equip-now" class="pixel-btn pixel-btn-lime hidden" type="button" style="width:100%;">✓ 立即穿戴</button>
+            <div class="gacha-btn-row">
+              <button id="btn-gacha-again-single" class="pixel-btn pixel-btn-gold" type="button">🎲 再抽 (15🐟)</button>
+              <button id="btn-gacha-again-multi" class="pixel-btn pixel-btn-pink" type="button">✨ 五連 (65🐟)</button>
+            </div>
+            <div class="gacha-btn-row">
+              <button id="btn-gacha-open-wardrobe" class="pixel-btn pixel-btn-white" type="button">👗 打開衣櫃</button>
+              <button id="btn-gacha-return" class="pixel-btn pixel-btn-white" type="button">返回</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================
+         MODAL: SHAREABLE RESULT JPG PREVIEW
+         ================================================================= -->
+    <div id="jpg-preview-modal" class="cosmetic-modal hidden" role="dialog" aria-modal="true" aria-label="戰績 JPG 預覽">
+      <div class="cosmetic-dialog">
+        <div class="gameover-titlebar">
+          <span class="gameover-titlebar-text">📸 SHARE RESULT JPG</span>
+          <button id="btn-close-jpg" class="pixel-btn pixel-btn-white" type="button" style="padding:2px 8px;font-size:10px;box-shadow:2px 2px 0 #1A1A1A;">✕</button>
+        </div>
+        <div class="jpg-body">
+          <img id="jpg-preview-img" class="jpg-preview-img" alt="Luna & Milo 戰績圖片" />
+          <div class="jpg-tip">📱 手機長按圖片亦可直接「儲存影像」分享畀朋友！</div>
+          <div class="gameover-action-row">
+            <a id="btn-download-jpg" class="pixel-btn pixel-btn-lime" href="#" download="luna-milo-score.jpg">⬇ 下載 JPG</a>
+            <button id="btn-native-share-jpg" class="pixel-btn pixel-btn-pink" type="button">📤 系統分享圖片</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div id="pixel-toast" class="hidden" role="status" aria-live="polite">已複製！</div>
   </main>
 
-  <script src="js/sprites.js?v=5"></script>
-  <script src="js/audio.js?v=5"></script>
-  <script src="js/storage.js?v=5"></script>
-  <script src="js/game.js?v=5"></script>
+  <script src="js/sprites.js?v=6"></script>
+  <script src="js/audio.js?v=6"></script>
+  <script src="js/storage.js?v=6"></script>
+  <script src="js/cosmetics_ui.js?v=6"></script>
+  <script src="js/game.js?v=6"></script>
 </body>
 </html>

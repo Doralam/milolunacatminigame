@@ -1,0 +1,1125 @@
+/* ==========================================================================
+   Luna & Milo's Snack Catch v6 — Wardrobe Studio, Blind-Box Gacha & JPG Card
+   Self-contained UI controller attaching global.CosmeticsUI
+   ========================================================================== */
+(function (global) {
+  'use strict';
+
+  let opts = {
+    showToast: () => {},
+    onCosmeticsChanged: () => {}
+  };
+
+  let el = {};
+  let wardrobeOpen = false;
+  let wardrobeTab = 'headwear';
+  let selectedCategory = 'headwear';
+  let selectedItemId = null;
+  let sparkleFlashTimer = 0;
+
+  let gachaOpen = false;
+  let gachaStage = 'idle'; // 'idle' | 'spin' | 'reveal'
+  let gachaReturnCtx = 'start'; // 'start' | 'gameover' | 'wardrobe'
+  let gachaSpinTimer = null;
+  let lastGachaResult = null;
+  let lastGachaPullCount = 1;
+  let currentJpgDataUrl = '';
+  let currentJpgScore = 0;
+  let currentJpgSummary = null;
+  let lastAnimTime = 0;
+  let showcasePoseAcc = 0;
+  let showcasePoseToggle = 0;
+
+  function cacheDom() {
+    el.wardrobeModal = document.getElementById('wardrobe-modal');
+    el.btnCloseWardrobe = document.getElementById('btn-close-wardrobe');
+    el.wardrobeFish = document.getElementById('wardrobe-fish-count');
+    el.wardrobeCollection = document.getElementById('wardrobe-collection-count');
+    el.wardrobeCatLuna = document.getElementById('wardrobe-cat-luna');
+    el.wardrobeCatMilo = document.getElementById('wardrobe-cat-milo');
+    el.wardrobeShowcase = document.getElementById('wardrobe-showcase');
+    el.wardrobeSparkle = document.getElementById('wardrobe-sparkle-overlay');
+    el.eqHeadText = document.getElementById('wardrobe-eq-head-text');
+    el.unequipHead = document.getElementById('wardrobe-unequip-head');
+    el.eqOutfitText = document.getElementById('wardrobe-eq-outfit-text');
+    el.unequipOutfit = document.getElementById('wardrobe-unequip-outfit');
+    el.inspectorIcon = document.getElementById('inspector-icon');
+    el.inspectorRarity = document.getElementById('inspector-rarity');
+    el.inspectorName = document.getElementById('inspector-name');
+    el.inspectorStars = document.getElementById('inspector-stars');
+    el.inspectorDesc = document.getElementById('inspector-desc');
+    el.inspectorTier = document.getElementById('inspector-tier');
+    el.inspectorNext = document.getElementById('inspector-next');
+    el.btnInspectorEquip = document.getElementById('btn-inspector-equip');
+    el.btnInspectorUpgrade = document.getElementById('btn-inspector-upgrade');
+    el.btnInspectorGacha = document.getElementById('btn-inspector-gacha');
+    el.wardrobeTabHead = document.getElementById('wardrobe-tab-headwear');
+    el.wardrobeTabOutfit = document.getElementById('wardrobe-tab-outfit');
+    el.wardrobeGrid = document.getElementById('wardrobe-grid');
+
+    el.gachaModal = document.getElementById('gacha-modal');
+    el.btnCloseGacha = document.getElementById('btn-close-gacha');
+    el.gachaFish = document.getElementById('gacha-fish-count');
+    el.gachaCollection = document.getElementById('gacha-collection-count');
+    el.gachaPity = document.getElementById('gacha-pity-text');
+    el.gachaIdleStage = document.getElementById('gacha-idle-stage');
+    el.gachaCapsuleCanvas = document.getElementById('gacha-capsule-canvas');
+    el.btnGachaSingle = document.getElementById('btn-gacha-single');
+    el.btnGachaMulti = document.getElementById('btn-gacha-multi');
+    el.gachaSpinStage = document.getElementById('gacha-spin-stage');
+    el.gachaSpinCanvas = document.getElementById('gacha-spin-canvas');
+    el.gachaSpinLabel = document.getElementById('gacha-spin-label');
+    el.gachaRevealStage = document.getElementById('gacha-reveal-stage');
+    el.gachaSingleReveal = document.getElementById('gacha-single-reveal');
+    el.gachaMultiReveal = document.getElementById('gacha-multi-reveal');
+    el.btnGachaEquipNow = document.getElementById('btn-gacha-equip-now');
+    el.btnGachaAgainSingle = document.getElementById('btn-gacha-again-single');
+    el.btnGachaAgainMulti = document.getElementById('btn-gacha-again-multi');
+    el.btnGachaOpenWardrobe = document.getElementById('btn-gacha-open-wardrobe');
+    el.btnGachaReturn = document.getElementById('btn-gacha-return');
+
+    el.jpgModal = document.getElementById('jpg-preview-modal');
+    el.btnCloseJpg = document.getElementById('btn-close-jpg');
+    el.jpgPreviewImg = document.getElementById('jpg-preview-img');
+    el.btnDownloadJpg = document.getElementById('btn-download-jpg');
+    el.btnNativeShareJpg = document.getElementById('btn-native-share-jpg');
+  }
+
+  function rarityRank(r) {
+    if (r === 'SSR') return 3;
+    if (r === 'SR') return 2;
+    return 1;
+  }
+
+  function getBestRarity(results) {
+    let best = 'R';
+    results.forEach((entry) => {
+      if (rarityRank(entry.rarity) > rarityRank(best)) best = entry.rarity;
+    });
+    return best;
+  }
+
+  function starsText(lv) {
+    const safe = Math.max(0, Math.min(5, lv || 0));
+    return '★'.repeat(safe) + '☆'.repeat(5 - safe);
+  }
+
+  function notifyChange() {
+    if (opts.onCosmeticsChanged) opts.onCosmeticsChanged();
+  }
+
+  function toast(msg, ms) {
+    if (opts.showToast) opts.showToast(msg, ms);
+  }
+
+  function getPreviewCombo() {
+    const state = GameStorage.getState();
+    let accId = state.equippedAccessory;
+    let outfitId = state.equippedOutfit;
+    if (selectedCategory === 'headwear' && selectedItemId) {
+      accId = selectedItemId;
+    } else if (selectedCategory === 'outfit' && selectedItemId) {
+      outfitId = selectedItemId;
+    }
+    const accItem = accId ? GameStorage.getAccessoryById(accId) : null;
+    const outfitItem = outfitId ? GameStorage.getOutfitById(outfitId) : null;
+    const accLv = accId ? (GameStorage.getCosmeticLevel('headwear', accId) || 1) : 0;
+    const outfitLv = outfitId ? (GameStorage.getCosmeticLevel('outfit', outfitId) || 1) : 0;
+    return {
+      catId: state.selectedCat,
+      accId,
+      outfitId,
+      accItem,
+      outfitItem,
+      accLv,
+      outfitLv
+    };
+  }
+
+  function drawShowcaseCat(t) {
+    if (!el.wardrobeShowcase || !wardrobeOpen) return;
+    const canvas = el.wardrobeShowcase;
+    const w = 120;
+    const h = 112;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle pixel floor pedestal
+    ctx.fillStyle = 'rgba(26,26,26,0.16)';
+    ctx.fillRect(28, 97, 64, 7);
+
+    const p = getPreviewCombo();
+    const scale = 4;
+    const x = Math.round((w - 18 * scale) / 2);
+    const y = Math.round(h - 18 * scale - 10);
+    const pose = showcasePoseToggle ? 'happy' : 'idle_0';
+    PixelSprites.drawCatWithAccessory(ctx, p.catId, pose, p.accId, x, y, scale, false, p.outfitId, {
+      accLevel: p.accLv,
+      outfitLevel: p.outfitLv,
+      accRarity: p.accItem ? p.accItem.rarity : 'R',
+      outfitRarity: p.outfitItem ? p.outfitItem.rarity : 'R',
+      time: t
+    });
+  }
+
+  function renderInspector() {
+    const state = GameStorage.getState();
+    const list = selectedCategory === 'outfit' ? GameStorage.OUTFITS : GameStorage.ACCESSORIES;
+    const item = GameStorage.getCosmeticById(selectedCategory, selectedItemId) || list[0];
+    if (!item) return;
+    selectedItemId = item.id;
+
+    const lv = GameStorage.getCosmeticLevel(item.category, item.id);
+    const owned = lv > 0;
+    const isEquipped = item.category === 'outfit'
+      ? state.equippedOutfit === item.id
+      : state.equippedAccessory === item.id;
+
+    if (el.inspectorIcon) {
+      PixelSprites.drawCosmeticIcon(el.inspectorIcon, item.sprite, 2, owned ? lv : 1, item.rarity);
+    }
+    if (el.inspectorRarity) {
+      el.inspectorRarity.textContent = item.rarity;
+      el.inspectorRarity.className = `rarity-pill rarity-${item.rarity.toLowerCase()}`;
+    }
+    if (el.inspectorName) el.inspectorName.textContent = item.name;
+    if (el.inspectorStars) {
+      el.inspectorStars.textContent = owned ? `LV.${lv} ${starsText(lv)}` : '未解鎖（試戴預覽中）';
+    }
+    if (el.inspectorDesc) el.inspectorDesc.textContent = item.desc;
+    if (el.inspectorTier) {
+      el.inspectorTier.textContent = owned
+        ? `目前效果：${GameStorage.LEVEL_TIERS[lv]}`
+        : `滿級預覽：${GameStorage.LEVEL_TIERS[5]}`;
+    }
+
+    const nextCost = owned ? GameStorage.getUpgradeCost(item.category, item.id) : null;
+    if (el.inspectorNext) {
+      if (!owned) {
+        el.inspectorNext.textContent = '扭蛋盲盒限定獲得';
+      } else if (lv >= GameStorage.MAX_COSMETIC_LEVEL) {
+        el.inspectorNext.textContent = '✨ 已達最高等級 MAX！';
+      } else {
+        el.inspectorNext.textContent = `下級：${GameStorage.LEVEL_TIERS[lv + 1]}`;
+      }
+    }
+
+    if (el.btnInspectorEquip) {
+      el.btnInspectorEquip.classList.toggle('hidden', !owned);
+      el.btnInspectorEquip.textContent = isEquipped ? '除下' : '✓ 穿戴';
+      el.btnInspectorEquip.className = owned
+        ? `pixel-btn ${isEquipped ? 'pixel-btn-white' : 'pixel-btn-lime'} inspector-btn`
+        : 'hidden';
+    }
+
+    if (el.btnInspectorUpgrade) {
+      if (owned && nextCost !== null) {
+        el.btnInspectorUpgrade.classList.remove('hidden');
+        el.btnInspectorUpgrade.textContent = `⬆ 升 LV.${lv + 1} (${nextCost}🐟)`;
+        el.btnInspectorUpgrade.disabled = state.totalFish < nextCost;
+        el.btnInspectorUpgrade.className = `pixel-btn ${state.totalFish >= nextCost ? 'pixel-btn-gold' : 'pixel-btn-white'} inspector-btn`;
+      } else if (owned && lv >= GameStorage.MAX_COSMETIC_LEVEL) {
+        el.btnInspectorUpgrade.classList.remove('hidden');
+        el.btnInspectorUpgrade.textContent = '★ MAX LV.5';
+        el.btnInspectorUpgrade.disabled = true;
+        el.btnInspectorUpgrade.className = 'pixel-btn pixel-btn-white inspector-btn';
+      } else {
+        el.btnInspectorUpgrade.classList.add('hidden');
+      }
+    }
+
+    if (el.btnInspectorGacha) {
+      el.btnInspectorGacha.classList.toggle('hidden', owned);
+    }
+  }
+
+  function renderWardrobe() {
+    const state = GameStorage.getState();
+    const col = GameStorage.getCollectionStats();
+
+    if (el.wardrobeFish) el.wardrobeFish.textContent = String(state.totalFish);
+    if (el.wardrobeCollection) el.wardrobeCollection.textContent = `${col.ownedCount}/${col.totalCount}`;
+    if (el.wardrobeCatLuna) el.wardrobeCatLuna.classList.toggle('active', state.selectedCat === 'luna');
+    if (el.wardrobeCatMilo) el.wardrobeCatMilo.classList.toggle('active', state.selectedCat === 'milo');
+
+    if (el.wardrobeTabHead) {
+      el.wardrobeTabHead.textContent = `頭飾 (${col.headwearOwned}/${col.headwearTotal})`;
+      el.wardrobeTabHead.classList.toggle('active', wardrobeTab === 'headwear');
+      el.wardrobeTabHead.setAttribute('aria-selected', wardrobeTab === 'headwear' ? 'true' : 'false');
+    }
+    if (el.wardrobeTabOutfit) {
+      el.wardrobeTabOutfit.textContent = `服裝 (${col.outfitOwned}/${col.outfitTotal})`;
+      el.wardrobeTabOutfit.classList.toggle('active', wardrobeTab === 'outfit');
+      el.wardrobeTabOutfit.setAttribute('aria-selected', wardrobeTab === 'outfit' ? 'true' : 'false');
+    }
+
+    const eqAcc = state.equippedAccessory ? GameStorage.getAccessoryById(state.equippedAccessory) : null;
+    const eqAccLv = eqAcc ? GameStorage.getCosmeticLevel('headwear', eqAcc.id) : 0;
+    if (el.eqHeadText) {
+      el.eqHeadText.textContent = eqAcc ? `頭飾：${eqAcc.name} [${eqAcc.rarity} LV.${eqAccLv}]` : '頭飾：未穿戴';
+    }
+    if (el.unequipHead) el.unequipHead.classList.toggle('hidden', !eqAcc);
+
+    const eqOut = state.equippedOutfit ? GameStorage.getOutfitById(state.equippedOutfit) : null;
+    const eqOutLv = eqOut ? GameStorage.getCosmeticLevel('outfit', eqOut.id) : 0;
+    if (el.eqOutfitText) {
+      el.eqOutfitText.textContent = eqOut ? `服裝：${eqOut.name} [${eqOut.rarity} LV.${eqOutLv}]` : '服裝：未穿戴';
+    }
+    if (el.unequipOutfit) el.unequipOutfit.classList.toggle('hidden', !eqOut);
+
+    if (el.wardrobeGrid) {
+      el.wardrobeGrid.innerHTML = '';
+      const list = wardrobeTab === 'outfit' ? GameStorage.OUTFITS : GameStorage.ACCESSORIES;
+      list.forEach((item) => {
+        const lv = GameStorage.getCosmeticLevel(item.category, item.id);
+        const owned = lv > 0;
+        const equipped = item.category === 'outfit'
+          ? state.equippedOutfit === item.id
+          : state.equippedAccessory === item.id;
+        const selected = selectedCategory === item.category && selectedItemId === item.id;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-card rarity-border-${item.rarity.toLowerCase()}${owned ? ' owned' : ' locked'}${equipped ? ' equipped' : ''}${selected ? ' selected' : ''}`;
+        btn.setAttribute('aria-label', `${item.name} ${item.rarity} ${owned ? `LV.${lv}` : '未解鎖'}`);
+
+        const rBadge = document.createElement('span');
+        rBadge.className = `w-rarity-tag rarity-${item.rarity.toLowerCase()}`;
+        rBadge.textContent = item.rarity;
+        btn.appendChild(rBadge);
+
+        if (equipped) {
+          const eqTag = document.createElement('span');
+          eqTag.className = 'w-eq-tag';
+          eqTag.textContent = '✓';
+          btn.appendChild(eqTag);
+        }
+
+        const c = document.createElement('canvas');
+        c.className = 'w-card-icon';
+        PixelSprites.drawCosmeticIcon(c, item.sprite, 2, owned ? lv : 1, item.rarity);
+        btn.appendChild(c);
+
+        const nm = document.createElement('span');
+        nm.className = 'w-card-name';
+        nm.textContent = item.name;
+        btn.appendChild(nm);
+
+        const lvTag = document.createElement('span');
+        lvTag.className = 'w-card-lv';
+        lvTag.textContent = owned ? `LV.${lv}` : '🔒';
+        btn.appendChild(lvTag);
+
+        btn.addEventListener('click', () => {
+          RetroAudio.unlock();
+          RetroAudio.playClick();
+          selectedCategory = item.category;
+          selectedItemId = item.id;
+          renderWardrobe();
+        });
+
+        el.wardrobeGrid.appendChild(btn);
+      });
+    }
+
+    renderInspector();
+    drawShowcaseCat(lastAnimTime);
+  }
+
+  function openWardrobe(initialTab) {
+    if (!el.wardrobeModal) return;
+    closeGacha(true);
+    closeJpgModal();
+    wardrobeTab = initialTab === 'outfit' ? 'outfit' : (initialTab === 'headwear' ? 'headwear' : wardrobeTab);
+    selectedCategory = wardrobeTab;
+    const state = GameStorage.getState();
+    const list = wardrobeTab === 'outfit' ? GameStorage.OUTFITS : GameStorage.ACCESSORIES;
+    const eqId = wardrobeTab === 'outfit' ? state.equippedOutfit : state.equippedAccessory;
+    selectedItemId = eqId || (list[0] && list[0].id);
+    wardrobeOpen = true;
+    el.wardrobeModal.classList.remove('hidden');
+    renderWardrobe();
+  }
+
+  function closeWardrobe() {
+    wardrobeOpen = false;
+    if (el.wardrobeModal) el.wardrobeModal.classList.add('hidden');
+    notifyChange();
+  }
+
+  // --- Gacha / Blind-Box Modal ---
+  function drawGachaCapsule(canvasEl, rarity, shakeAmount, t) {
+    if (!canvasEl) return;
+    const w = 132;
+    const h = 122;
+    if (canvasEl.width !== w || canvasEl.height !== h) {
+      canvasEl.width = w;
+      canvasEl.height = h;
+    }
+    const ctx = canvasEl.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, w, h);
+
+    const cx = w / 2 + (shakeAmount ? Math.sin(t * 58) * shakeAmount : 0);
+    const cy = h / 2 + (shakeAmount ? Math.cos(t * 48) * (shakeAmount * 0.4) : Math.sin(t * 3) * 3);
+
+    const glowCol = rarity === 'SSR'
+      ? (Math.sin(t * 20) > 0 ? '#FF5BB2' : '#FFD93D')
+      : (rarity === 'SR' ? '#A855F7' : '#38BDF8');
+
+    // Glow halo
+    ctx.save();
+    ctx.globalAlpha = shakeAmount ? 0.55 : 0.25;
+    ctx.fillStyle = glowCol;
+    ctx.beginPath();
+    ctx.arc(Math.round(cx), Math.round(cy), shakeAmount ? 54 : 44, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Pixel capsule ball (top pink/rarity, bottom cream white)
+    const r = 36;
+    const bx = Math.round(cx);
+    const by = Math.round(cy);
+
+    ctx.fillStyle = '#1A1A1A';
+    ctx.fillRect(bx - r - 4, by - r + 8, (r + 4) * 2, r * 2 - 16);
+    ctx.fillRect(bx - r + 6, by - r - 4, (r - 6) * 2, (r + 4) * 2);
+
+    // Top dome
+    ctx.fillStyle = rarity === 'SSR' ? '#FF5BB2' : (rarity === 'SR' ? '#8B5CF6' : '#38BDF8');
+    ctx.fillRect(bx - r, by - r + 8, r * 2, r - 8);
+    ctx.fillRect(bx - r + 8, by - r, (r - 8) * 2, r);
+    // Shine
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(bx - r + 12, by - r + 8, 10, 6);
+    ctx.fillRect(bx - r + 10, by - r + 14, 6, 6);
+
+    // Bottom dome
+    ctx.fillStyle = '#FFFDF0';
+    ctx.fillRect(bx - r, by + 4, r * 2, r - 12);
+    ctx.fillRect(bx - r + 8, by + 4, (r - 8) * 2, r - 4);
+
+    // Belt + center button
+    ctx.fillStyle = '#1A1A1A';
+    ctx.fillRect(bx - r - 4, by - 4, (r + 4) * 2, 10);
+    ctx.fillStyle = '#FFD93D';
+    ctx.fillRect(bx - 12, by - 10, 24, 22);
+    ctx.strokeStyle = '#1A1A1A';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(bx - 12, by - 10, 24, 22);
+
+    ctx.fillStyle = '#1A1A1A';
+    ctx.font = '900 13px "Press Start 2P", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('?', bx, by + 2);
+
+    // Orbiting stars
+    for (let i = 0; i < 4; i++) {
+      const ang = t * (shakeAmount ? 8 : 2.2) + (i * Math.PI) / 2;
+      PixelSprites.draw(ctx, 'icon_star', bx + Math.cos(ang) * 48 - 4, by + Math.sin(ang) * 40 - 4, 1, false);
+    }
+  }
+
+  function updateGachaHeader() {
+    const state = GameStorage.getState();
+    const col = GameStorage.getCollectionStats();
+    if (el.gachaFish) el.gachaFish.textContent = String(state.totalFish);
+    if (el.gachaCollection) el.gachaCollection.textContent = `${col.ownedCount}/${col.totalCount}`;
+    const rem = Math.max(0, GameStorage.SSR_PITY_LIMIT - state.gachaPitySSR);
+    if (el.gachaPity) {
+      el.gachaPity.textContent = rem === 0
+        ? '★ 下一抽必中 SSR！'
+        : `距離必中 SSR 仲差 ${rem} 抽`;
+    }
+    if (el.btnGachaSingle) el.btnGachaSingle.disabled = state.totalFish < GameStorage.GACHA_COST_SINGLE;
+    if (el.btnGachaMulti) el.btnGachaMulti.disabled = state.totalFish < GameStorage.GACHA_COST_MULTI;
+    if (el.btnGachaAgainSingle) el.btnGachaAgainSingle.disabled = state.totalFish < GameStorage.GACHA_COST_SINGLE;
+    if (el.btnGachaAgainMulti) el.btnGachaAgainMulti.disabled = state.totalFish < GameStorage.GACHA_COST_MULTI;
+  }
+
+  function setGachaStage(nextStage) {
+    gachaStage = nextStage;
+    if (el.gachaIdleStage) el.gachaIdleStage.classList.toggle('hidden', nextStage !== 'idle');
+    if (el.gachaSpinStage) el.gachaSpinStage.classList.toggle('hidden', nextStage !== 'spin');
+    if (el.gachaRevealStage) el.gachaRevealStage.classList.toggle('hidden', nextStage !== 'reveal');
+  }
+
+  function finishGachaReveal() {
+    if (gachaSpinTimer) {
+      clearTimeout(gachaSpinTimer);
+      gachaSpinTimer = null;
+    }
+    if (!lastGachaResult || !lastGachaResult.ok) {
+      setGachaStage('idle');
+      return;
+    }
+    const results = lastGachaResult.results;
+    const bestRarity = getBestRarity(results);
+    RetroAudio.playGachaReveal(bestRarity);
+    updateGachaHeader();
+    setGachaStage('reveal');
+
+    if (results.length === 1) {
+      const r = results[0];
+      const isOut = r.item.category === 'outfit';
+      if (el.gachaSingleReveal) {
+        el.gachaSingleReveal.classList.remove('hidden');
+        el.gachaSingleReveal.className = `gacha-hero-card reveal-${r.rarity.toLowerCase()}`;
+        el.gachaSingleReveal.innerHTML = '';
+
+        const tag = document.createElement('div');
+        tag.className = `gacha-big-rarity rarity-${r.rarity.toLowerCase()}`;
+        tag.textContent = r.pityTriggered ? `${r.rarity} ★ 保底!` : r.rarity;
+        el.gachaSingleReveal.appendChild(tag);
+
+        const row = document.createElement('div');
+        row.className = 'gacha-hero-row';
+
+        const catC = document.createElement('canvas');
+        catC.width = 96;
+        catC.height = 90;
+        const cctx = catC.getContext('2d');
+        cctx.imageSmoothingEnabled = false;
+        const st = GameStorage.getState();
+        PixelSprites.drawCatWithAccessory(
+          cctx,
+          st.selectedCat,
+          'happy',
+          isOut ? st.equippedAccessory : r.item.id,
+          12,
+          10,
+          4,
+          false,
+          isOut ? r.item.id : st.equippedOutfit,
+          {
+            accLevel: isOut ? GameStorage.getCosmeticLevel('headwear', st.equippedAccessory) : r.newLevel,
+            outfitLevel: isOut ? r.newLevel : GameStorage.getCosmeticLevel('outfit', st.equippedOutfit),
+            accRarity: isOut ? 'R' : r.rarity,
+            outfitRarity: isOut ? r.rarity : 'R',
+            time: lastAnimTime
+          }
+        );
+        row.appendChild(catC);
+
+        const info = document.createElement('div');
+        info.className = 'gacha-hero-info';
+        const nm = document.createElement('div');
+        nm.className = 'gacha-item-name';
+        nm.textContent = r.item.name;
+        const catTag = document.createElement('div');
+        catTag.className = 'gacha-item-cat';
+        catTag.textContent = `${isOut ? '服裝' : '頭飾'} • ${r.item.desc}`;
+        const outPill = document.createElement('div');
+        outPill.className = `gacha-outcome outcome-${r.outcome}`;
+        if (r.outcome === 'new') outPill.textContent = '✨ NEW! 新解鎖 LV.1';
+        else if (r.outcome === 'level_up') outPill.textContent = `⬆ 重複自動升 LV.${r.oldLevel} → LV.${r.newLevel}!`;
+        else outPill.textContent = `🐟 滿級回饋 +${r.refund} 小魚乾`;
+
+        info.appendChild(nm);
+        info.appendChild(catTag);
+        info.appendChild(outPill);
+        row.appendChild(info);
+        el.gachaSingleReveal.appendChild(row);
+      }
+      if (el.gachaMultiReveal) el.gachaMultiReveal.classList.add('hidden');
+      if (el.btnGachaEquipNow) {
+        el.btnGachaEquipNow.classList.remove('hidden');
+        el.btnGachaEquipNow.textContent = `✓ 立即穿戴「${r.item.name}」`;
+      }
+    } else {
+      if (el.gachaSingleReveal) el.gachaSingleReveal.classList.add('hidden');
+      if (el.btnGachaEquipNow) el.btnGachaEquipNow.classList.add('hidden');
+      if (el.gachaMultiReveal) {
+        el.gachaMultiReveal.classList.remove('hidden');
+        el.gachaMultiReveal.innerHTML = '';
+        results.forEach((r) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `gacha-mini-card rarity-border-${r.rarity.toLowerCase()}`;
+
+          const rt = document.createElement('span');
+          rt.className = `w-rarity-tag rarity-${r.rarity.toLowerCase()}`;
+          rt.textContent = r.rarity;
+          card.appendChild(rt);
+
+          const ic = document.createElement('canvas');
+          PixelSprites.drawCosmeticIcon(ic, r.item.sprite, 2, r.newLevel, r.rarity);
+          card.appendChild(ic);
+
+          const nm = document.createElement('span');
+          nm.className = 'gacha-mini-name';
+          nm.textContent = r.item.name;
+          card.appendChild(nm);
+
+          const stEl = document.createElement('span');
+          stEl.className = 'gacha-mini-outcome';
+          if (r.outcome === 'new') stEl.textContent = 'NEW!';
+          else if (r.outcome === 'level_up') stEl.textContent = `LV.${r.newLevel}↑`;
+          else stEl.textContent = `+${r.refund}🐟`;
+          card.appendChild(stEl);
+
+          card.addEventListener('click', () => {
+            RetroAudio.unlock();
+            RetroAudio.playClick();
+            if (r.item.category === 'outfit') GameStorage.equipOutfit(r.item.id);
+            else GameStorage.equipAccessory(r.item.id);
+            notifyChange();
+            toast(`已穿戴「${r.item.name}」!`, 1600);
+          });
+
+          el.gachaMultiReveal.appendChild(card);
+        });
+      }
+    }
+    notifyChange();
+  }
+
+  function startGachaPull(count) {
+    RetroAudio.unlock();
+    const res = GameStorage.pullGacha(count);
+    if (!res.ok) {
+      RetroAudio.playClick();
+      toast(`小魚乾唔夠！仲差 ${res.missing} 條魚乾`, 2200);
+      return;
+    }
+    lastGachaResult = res;
+    lastGachaPullCount = count;
+    updateGachaHeader();
+    RetroAudio.playGachaSpin();
+    const best = getBestRarity(res.results);
+    if (el.gachaSpinLabel) {
+      el.gachaSpinLabel.textContent = best === 'SSR'
+        ? '🌈 超級閃光出現！點擊跳過'
+        : (best === 'SR' ? '✨ 紫色光芒！點擊跳過' : '🎁 開箱中…點擊跳過');
+    }
+    setGachaStage('spin');
+    drawGachaCapsule(el.gachaSpinCanvas, best, 6, lastAnimTime);
+    if (gachaSpinTimer) clearTimeout(gachaSpinTimer);
+    gachaSpinTimer = setTimeout(finishGachaReveal, 820);
+  }
+
+  function openGacha(returnCtx) {
+    if (!el.gachaModal) return;
+    gachaReturnCtx = returnCtx || 'start';
+    if (gachaReturnCtx !== 'wardrobe') {
+      wardrobeOpen = false;
+      if (el.wardrobeModal) el.wardrobeModal.classList.add('hidden');
+    }
+    closeJpgModal();
+    gachaOpen = true;
+    el.gachaModal.classList.remove('hidden');
+    updateGachaHeader();
+    setGachaStage('idle');
+    drawGachaCapsule(el.gachaCapsuleCanvas, 'SR', 0, lastAnimTime);
+  }
+
+  function closeGacha(silent) {
+    gachaOpen = false;
+    if (gachaSpinTimer) {
+      clearTimeout(gachaSpinTimer);
+      gachaSpinTimer = null;
+    }
+    if (el.gachaModal) el.gachaModal.classList.add('hidden');
+    if (!silent) {
+      if (gachaReturnCtx === 'wardrobe' && wardrobeOpen) {
+        renderWardrobe();
+      }
+      notifyChange();
+    }
+  }
+
+  // --- Shareable Result JPG Card (720x960 Portrait Y2K Pixel Card) ---
+  function generateShareJpg(summary) {
+    const state = GameStorage.getState();
+    const catId = (summary && summary.catId) || state.selectedCat || 'luna';
+    const catName = (summary && summary.catName) || (catId === 'milo' ? 'Milo' : 'Luna');
+    const playerName = (summary && summary.playerName) || state.playerName || '玩家';
+    const score = Math.max(0, Math.floor((summary && summary.score) || 0));
+    const rankTitle = (summary && summary.rankTitle) || GameStorage.getRankTitle(score);
+    const maxCombo = Math.max(0, Math.floor((summary && summary.maxCombo) || 0));
+    const earnedFish = (summary && summary.earnedFish) || GameStorage.computeEarnedFish(score);
+    const isNewRecord = Boolean(summary && summary.isNewRecord);
+
+    const accId = state.equippedAccessory;
+    const outfitId = state.equippedOutfit;
+    const accItem = accId ? GameStorage.getAccessoryById(accId) : null;
+    const outfitItem = outfitId ? GameStorage.getOutfitById(outfitId) : null;
+    const accLv = accId ? GameStorage.getCosmeticLevel('headwear', accId) : 0;
+    const outfitLv = outfitId ? GameStorage.getCosmeticLevel('outfit', outfitId) : 0;
+
+    const W = 720;
+    const H = 960;
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+
+    // 1. Pastel Y2K Sky Gradient
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#9EA6FF');
+    sky.addColorStop(0.38, '#D5DAFF');
+    sky.addColorStop(0.72, '#FFF1B5');
+    sky.addColorStop(1, '#98C1A5');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // Pixel clouds & stars
+    ctx.fillStyle = 'rgba(255,255,255,0.62)';
+    [[80, 120, 120, 34], [520, 160, 140, 38], [140, 300, 100, 28], [580, 340, 110, 30]].forEach(([cx, cy, cw, ch]) => {
+      ctx.fillRect(cx, cy, cw, ch);
+      ctx.fillRect(cx + 18, cy - 16, cw - 36, 18);
+    });
+    [[70, 220], [640, 260], [110, 420], [610, 440], [360, 105]].forEach(([sx, sy]) => {
+      PixelSprites.draw(ctx, 'icon_star', sx, sy, 3, false);
+    });
+
+    // 2. Checkerboard picnic floor
+    const floorY = 810;
+    ctx.fillStyle = '#1A1A1A';
+    ctx.fillRect(0, floorY, W, 6);
+    const tile = 36;
+    for (let y = floorY + 6, r = 0; y < H; y += tile, r++) {
+      for (let x = 0, col = 0; x < W; x += tile, col++) {
+        ctx.fillStyle = (r + col) % 2 === 0 ? '#FFFDF0' : '#B8DEC2';
+        ctx.fillRect(x, y, tile, tile);
+      }
+    }
+
+    // 3. Outer bold Y2K window frame
+    ctx.fillStyle = '#1A1A1A';
+    ctx.fillRect(28, 28, W - 56, H - 56);
+    ctx.fillStyle = '#FFFDF2';
+    ctx.fillRect(24, 24, W - 56, H - 56);
+    ctx.strokeStyle = '#1A1A1A';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(24, 24, W - 56, H - 56);
+
+    // Titlebar ribbon
+    const tbGrad = ctx.createLinearGradient(28, 28, W - 36, 28);
+    tbGrad.addColorStop(0, '#FF5BB2');
+    tbGrad.addColorStop(1, '#9EA6FF');
+    ctx.fillStyle = tbGrad;
+    ctx.fillRect(28, 28, W - 64, 72);
+    ctx.fillStyle = '#1A1A1A';
+    ctx.fillRect(28, 96, W - 64, 6);
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '900 22px "Press Start 2P", monospace';
+    ctx.fillStyle = '#1A1A1A';
+    ctx.fillText("LUNA & MILO'S SNACK CATCH", W / 2 + 2, 66);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText("LUNA & MILO'S SNACK CATCH", W / 2, 64);
+
+    // Stage Clear + Player + Date
+    const now = new Date();
+    const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
+    ctx.font = '900 20px "Press Start 2P", monospace';
+    ctx.fillStyle = '#FF5BB2';
+    ctx.fillText('STAGE CLEAR!', W / 2, 138);
+
+    ctx.font = '900 24px "Noto Sans TC", sans-serif';
+    ctx.fillStyle = '#1A1A1A';
+    ctx.fillText(`👤 ${playerName}  •  ${catName}  •  ${dateStr}`, W / 2, 180);
+
+    // 4. Hero Cat Showcase Box
+    ctx.fillStyle = '#1A1A1A';
+    ctx.fillRect(148, 212, 432, 326);
+    const frameGrad = ctx.createLinearGradient(0, 206, 0, 532);
+    frameGrad.addColorStop(0, '#DDE2FF');
+    frameGrad.addColorStop(0.65, '#FFF1B5');
+    frameGrad.addColorStop(1, '#DCFCE7');
+    ctx.fillStyle = frameGrad;
+    ctx.fillRect(140, 204, 432, 326);
+    ctx.strokeStyle = '#1A1A1A';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(140, 204, 432, 326);
+
+    const catScale = 8;
+    const catX = Math.round(W / 2 - (18 * catScale) / 2);
+    const catY = 304;
+    PixelSprites.drawCatWithAccessory(
+      ctx,
+      catId,
+      (score >= 151 || isNewRecord) ? 'happy' : 'idle_0',
+      accId,
+      catX,
+      catY,
+      catScale,
+      false,
+      outfitId,
+      {
+        accLevel: accLv,
+        outfitLevel: outfitLv,
+        accRarity: accItem ? accItem.rarity : 'R',
+        outfitRarity: outfitItem ? outfitItem.rarity : 'R',
+        time: 0.4
+      }
+    );
+
+    if (isNewRecord) {
+      ctx.save();
+      ctx.translate(520, 250);
+      ctx.rotate(0.14);
+      ctx.fillStyle = '#B8F566';
+      ctx.fillRect(-74, -22, 148, 44);
+      ctx.strokeStyle = '#1A1A1A';
+      ctx.lineWidth = 5;
+      ctx.strokeRect(-74, -22, 148, 44);
+      ctx.font = '900 18px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#1A1A1A';
+      ctx.fillText('🎉 新紀錄!', 0, 1);
+      ctx.restore();
+    }
+
+    // Equipped look caption inside box bottom
+    const lookParts = [];
+    if (accItem) lookParts.push(`${accItem.name} LV.${accLv}`);
+    if (outfitItem) lookParts.push(`${outfitItem.name} LV.${outfitLv}`);
+    const lookText = lookParts.length ? lookParts.join(' ・ ') : '純真原裝貓貓';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(160, 480, 392, 36);
+    ctx.strokeStyle = '#1A1A1A';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(160, 480, 392, 36);
+    ctx.font = '900 18px "Noto Sans TC", sans-serif';
+    ctx.fillStyle = '#1A1A1A';
+    ctx.fillText(lookText, W / 2, 499);
+
+    // 5. Big Score & Rank Panel
+    ctx.font = '900 68px "Press Start 2P", monospace';
+    ctx.fillStyle = '#1A1A1A';
+    ctx.fillText(`${score}`, W / 2 + 4, 608);
+    ctx.fillStyle = '#FF5BB2';
+    ctx.fillText(`${score}`, W / 2, 604);
+
+    // Rank badge
+    ctx.fillStyle = '#1A1A1A';
+    ctx.fillRect(204, 656, 320, 52);
+    ctx.fillStyle = '#FFD93D';
+    ctx.fillRect(198, 650, 320, 52);
+    ctx.strokeStyle = '#1A1A1A';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(198, 650, 320, 52);
+    ctx.font = '900 26px "Noto Sans TC", sans-serif';
+    ctx.fillStyle = '#1A1A1A';
+    ctx.fillText(`【${rankTitle}】`, W / 2, 677);
+
+    // Stats strip
+    const chips = [
+      { label: `MAX COMBO ×${maxCombo}`, bg: '#FFFDF0' },
+      { label: `+${earnedFish} 小魚乾`, bg: '#DCFCE7' }
+    ];
+    chips.forEach((ch, idx) => {
+      const rx = idx === 0 ? 116 : 374;
+      ctx.fillStyle = ch.bg;
+      ctx.fillRect(rx, 728, 230, 48);
+      ctx.strokeStyle = '#1A1A1A';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(rx, 728, 230, 48);
+      ctx.font = '900 20px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#1A1A1A';
+      ctx.fillText(ch.label, rx + 115, 753);
+    });
+
+    // 6. Footer Challenge Link
+    ctx.fillStyle = '#1A1A1A';
+    ctx.fillRect(80, 816, W - 160, 86);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(74, 810, W - 160, 86);
+    ctx.strokeStyle = '#1A1A1A';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(74, 810, W - 160, 86);
+    ctx.font = '900 26px "Noto Sans TC", sans-serif';
+    ctx.fillStyle = '#FF5BB2';
+    ctx.fillText('夠膽就破我紀錄！', W / 2, 839);
+    ctx.font = '900 18px "Noto Sans TC", sans-serif';
+    ctx.fillStyle = '#1A1A1A';
+    ctx.fillText('doralam.github.io/milolunacatminigame', W / 2, 874);
+
+    return c.toDataURL('image/jpeg', 0.92);
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    const parts = dataUrl.split(',');
+    const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/jpeg';
+    const bstr = atob(parts[1]);
+    const u8 = new Uint8Array(bstr.length);
+    for (let i = 0; i < bstr.length; i++) u8[i] = bstr.charCodeAt(i);
+    return new Blob([u8], { type: mime });
+  }
+
+  function openShareJpgModal(summary) {
+    if (!el.jpgModal) return;
+    currentJpgSummary = summary || {};
+    currentJpgScore = Math.max(0, Math.floor(currentJpgSummary.score || 0));
+    try {
+      currentJpgDataUrl = generateShareJpg(currentJpgSummary);
+    } catch (_e) {
+      toast('產生圖片失敗，請再試一次', 2000);
+      return;
+    }
+    if (el.jpgPreviewImg) {
+      el.jpgPreviewImg.src = currentJpgDataUrl;
+    }
+    if (el.btnDownloadJpg) {
+      el.btnDownloadJpg.setAttribute('href', currentJpgDataUrl);
+      el.btnDownloadJpg.setAttribute('download', `luna-milo-score-${currentJpgScore}.jpg`);
+    }
+    el.jpgModal.classList.remove('hidden');
+  }
+
+  function closeJpgModal() {
+    if (el.jpgModal) el.jpgModal.classList.add('hidden');
+  }
+
+  function bindEvents() {
+    if (el.btnCloseWardrobe) {
+      el.btnCloseWardrobe.addEventListener('click', () => {
+        RetroAudio.unlock();
+        RetroAudio.playClick();
+        closeWardrobe();
+      });
+    }
+    if (el.wardrobeCatLuna) {
+      el.wardrobeCatLuna.addEventListener('click', () => {
+        RetroAudio.unlock();
+        RetroAudio.playClick();
+        GameStorage.setSelectedCat('luna');
+        renderWardrobe();
+        notifyChange();
+      });
+    }
+    if (el.wardrobeCatMilo) {
+      el.wardrobeCatMilo.addEventListener('click', () => {
+        RetroAudio.unlock();
+        RetroAudio.playClick();
+        GameStorage.setSelectedCat('milo');
+        renderWardrobe();
+        notifyChange();
+      });
+    }
+    if (el.wardrobeTabHead) {
+      el.wardrobeTabHead.addEventListener('click', () => {
+        RetroAudio.unlock();
+        RetroAudio.playClick();
+        wardrobeTab = 'headwear';
+        selectedCategory = 'headwear';
+        const st = GameStorage.getState();
+        selectedItemId = st.equippedAccessory || GameStorage.ACCESSORIES[0].id;
+        renderWardrobe();
+      });
+    }
+    if (el.wardrobeTabOutfit) {
+      el.wardrobeTabOutfit.addEventListener('click', () => {
+        RetroAudio.unlock();
+        RetroAudio.playClick();
+        wardrobeTab = 'outfit';
+        selectedCategory = 'outfit';
+        const st = GameStorage.getState();
+        selectedItemId = st.equippedOutfit || GameStorage.OUTFITS[0].id;
+        renderWardrobe();
+      });
+    }
+    if (el.unequipHead) {
+      el.unequipHead.addEventListener('click', () => {
+        RetroAudio.unlock();
+        RetroAudio.playClick();
+        GameStorage.equipAccessory(null);
+        renderWardrobe();
+        notifyChange();
+      });
+    }
+    if (el.unequipOutfit) {
+      el.unequipOutfit.addEventListener('click', () => {
+        RetroAudio.unlock();
+        RetroAudio.playClick();
+        GameStorage.equipOutfit(null);
+        renderWardrobe();
+        notifyChange();
+      });
+    }
+    if (el.btnInspectorEquip) {
+      el.btnInspectorEquip.addEventListener('click', () => {
+        RetroAudio.unlock();
+        RetroAudio.playClick();
+        const item = GameStorage.getCosmeticById(selectedCategory, selectedItemId);
+        if (!item) return;
+        const st = GameStorage.getState();
+        const isOut = item.category === 'outfit';
+        const cur = isOut ? st.equippedOutfit : st.equippedAccessory;
+        const next = cur === item.id ? null : item.id;
+        if (isOut) GameStorage.equipOutfit(next);
+        else GameStorage.equipAccessory(next);
+        renderWardrobe();
+        notifyChange();
+        toast(next ? `已穿戴「${item.name}」!` : '已除下', 1400);
+      });
+    }
+    if (el.btnInspectorUpgrade) {
+      el.btnInspectorUpgrade.addEventListener('click', () => {
+        RetroAudio.unlock();
+        const res = GameStorage.upgradeCosmetic(selectedCategory, selectedItemId);
+        if (res.ok) {
+          if (RetroAudio.playLevelUp) RetroAudio.playLevelUp();
+          else RetroAudio.playUnlock();
+          sparkleFlashTimer = 0.7;
+          if (el.wardrobeSparkle) {
+            el.wardrobeSparkle.classList.remove('hidden');
+            el.wardrobeSparkle.textContent = `✨ LV.${res.newLevel}!`;
+          }
+          renderWardrobe();
+          notifyChange();
+          toast(`「${res.item.name}」升至 LV.${res.newLevel}！`, 2000);
+        } else if (res.reason === 'insufficient') {
+          RetroAudio.playClick();
+          toast(`仲差 ${res.missing} 條小魚乾升級！`, 2000);
+        }
+      });
+    }
+    if (el.btnInspectorGacha) {
+      el.btnInspectorGacha.addEventListener('click', () => {
+        RetroAudio.unlock();
+        RetroAudio.playClick();
+        openGacha('wardrobe');
+      });
+    }
+
+    // Gacha modal controls
+    if (el.btnCloseGacha) {
+      el.btnCloseGacha.addEventListener('click', () => {
+        RetroAudio.unlock();
+        RetroAudio.playClick();
+        closeGacha(false);
+      });
+    }
+    if (el.btnGachaReturn) {
+      el.btnGachaReturn.addEventListener('click', () => {
+        RetroAudio.unlock();
+        RetroAudio.playClick();
+        closeGacha(false);
+      });
+    }
+    if (el.btnGachaSingle) el.btnGachaSingle.addEventListener('click', () => startGachaPull(1));
+    if (el.btnGachaMulti) el.btnGachaMulti.addEventListener('click', () => startGachaPull(5));
+    if (el.btnGachaAgainSingle) el.btnGachaAgainSingle.addEventListener('click', () => startGachaPull(1));
+    if (el.btnGachaAgainMulti) el.btnGachaAgainMulti.addEventListener('click', () => startGachaPull(5));
+    if (el.gachaSpinStage) {
+      el.gachaSpinStage.addEventListener('click', () => {
+        if (gachaStage === 'spin') finishGachaReveal();
+      });
+    }
+    if (el.btnGachaEquipNow) {
+      el.btnGachaEquipNow.addEventListener('click', () => {
+        RetroAudio.unlock();
+        RetroAudio.playClick();
+        if (lastGachaResult && lastGachaResult.results && lastGachaResult.results[0]) {
+          const item = lastGachaResult.results[0].item;
+          if (item.category === 'outfit') GameStorage.equipOutfit(item.id);
+          else GameStorage.equipAccessory(item.id);
+          notifyChange();
+          toast(`已穿戴「${item.name}」!`, 1600);
+        }
+      });
+    }
+    if (el.btnGachaOpenWardrobe) {
+      el.btnGachaOpenWardrobe.addEventListener('click', () => {
+        RetroAudio.unlock();
+        RetroAudio.playClick();
+        const first = lastGachaResult && lastGachaResult.results && lastGachaResult.results[0];
+        openWardrobe(first ? first.item.category : 'headwear');
+      });
+    }
+
+    // JPG preview modal controls
+    if (el.btnCloseJpg) {
+      el.btnCloseJpg.addEventListener('click', () => {
+        RetroAudio.unlock();
+        RetroAudio.playClick();
+        closeJpgModal();
+      });
+    }
+    if (el.btnDownloadJpg) {
+      el.btnDownloadJpg.addEventListener('click', () => {
+        RetroAudio.unlock();
+        RetroAudio.playClick();
+        toast('已開始下載 JPG！', 1800);
+      });
+    }
+    if (el.btnNativeShareJpg) {
+      el.btnNativeShareJpg.addEventListener('click', async () => {
+        RetroAudio.unlock();
+        RetroAudio.playClick();
+        if (!currentJpgDataUrl) return;
+        try {
+          const blob = dataUrlToBlob(currentJpgDataUrl);
+          const file = new File([blob], `luna-milo-score-${currentJpgScore}.jpg`, { type: 'image/jpeg' });
+          if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+            await navigator.share({
+              files: [file],
+              title: "Luna & Milo's Snack Catch",
+              text: `我喺《Luna & Milo's Snack Catch》攞咗 ${currentJpgScore} 分！`
+            });
+            return;
+          }
+        } catch (_e) {}
+        if (el.btnDownloadJpg) {
+          try { el.btnDownloadJpg.click(); } catch (_err) {}
+        }
+        toast('已觸發下載，或長按圖片儲存分享！', 2200);
+      });
+    }
+  }
+
+  function tick(animTime) {
+    lastAnimTime = animTime || 0;
+    if (wardrobeOpen) {
+      showcasePoseAcc += 0.016;
+      if (showcasePoseAcc >= 0.45) {
+        showcasePoseAcc = 0;
+        showcasePoseToggle = 1 - showcasePoseToggle;
+      }
+      drawShowcaseCat(lastAnimTime);
+      if (sparkleFlashTimer > 0) {
+        sparkleFlashTimer -= 0.016;
+        if (sparkleFlashTimer <= 0 && el.wardrobeSparkle) {
+          el.wardrobeSparkle.classList.add('hidden');
+        }
+      }
+    }
+    if (gachaOpen) {
+      if (gachaStage === 'idle') {
+        drawGachaCapsule(el.gachaCapsuleCanvas, 'SR', 0, lastAnimTime);
+      } else if (gachaStage === 'spin') {
+        const best = lastGachaResult && lastGachaResult.results ? getBestRarity(lastGachaResult.results) : 'R';
+        drawGachaCapsule(el.gachaSpinCanvas, best, 6, lastAnimTime);
+      }
+    }
+  }
+
+  function init(config) {
+    opts = { ...opts, ...(config || {}) };
+    cacheDom();
+    bindEvents();
+  }
+
+  global.CosmeticsUI = {
+    init,
+    tick,
+    openWardrobe,
+    closeWardrobe,
+    renderWardrobe,
+    openGacha,
+    closeGacha,
+    generateShareJpg,
+    openShareJpgModal,
+    closeJpgModal
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
