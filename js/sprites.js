@@ -466,24 +466,24 @@
     '................'
   ];
 
-  // Golden Cat Food Can + Silvervine/Catnip leaf
+  // Golden Cylindrical Cat Food Tin Can (pull-tab lid + ribbed body + fish label)
   const ITEM_GOLDEN = [
-    '.......KK.KK....',
-    '......KEEKVEK...',
-    '....KKKKEVVKK...',
-    '..KKSSSSSSSSKK..',
-    '.KSSSWWWWWWWSSK.',
-    '.KAAASSSSSSSAAK.',
-    '.KSSKKSSSSSKKSK.',
-    '.KSAAAANMNAAASK.',
-    '.KSAAANMMMNAAASK',
-    '.KSAAAANMNAAASK.',
-    '.KSSSSSSASSSSSK.',
-    '.KAAASSSSSSSAAK.',
-    '.KSSAAAAAAAAASK.',
-    '..KKAAAAAAAAKK..',
     '....KKKKKKKK....',
-    '................'
+    '..KKLLWWWWSSKK..',
+    '.KLSSKKKKWWSSAK.',
+    '.KLSSKAAKWWSSAK.',
+    '.KLLSWWWWWWSSAK.',
+    '.KKAAKKKKKKAAKK.',
+    '.KWWSSSSSSSSAAK.',
+    '.KWWSMMMMMMMAAK.',
+    '.KWWSMMMWMWMAAK.',
+    '.KWWSMWWWWWWAAK.',
+    '.KWWSMMMWMWMAAK.',
+    '.KWWSMMMMMMMAAK.',
+    '.KWWSSSSSSSSAAK.',
+    '.KAAASSSSSSAAAK.',
+    '..KKAAAAAAAAKK..',
+    '....KKKKKKKK....'
   ];
 
   // Purple Onion (hazard -10, stun)
@@ -882,6 +882,66 @@
     '.KKKKKKKKKKKKKK.'
   ];
 
+  // 16x16 Cat Toy: Catnip Herb Pouch (貓草)
+  const TOY_CATNIP = [
+    '....KK....KK....',
+    '...KEEK..KEEK...',
+    '..KEgEKKKEgEEK..',
+    '..KEgVEEEVgEEK..',
+    '...KVVEEEgVKK...',
+    '....KKVVVKKK....',
+    '..KKMMSSSMMKK...',
+    '.KCCQMMMQQCCCK..',
+    '.KCCWWMMMMWCCK..',
+    '.KCgCEgEEVgCCK..',
+    '.KCggEEVVggCCK..',
+    '.KCCgVEEEEgCCK..',
+    '.KCCCgVVVgCCCK..',
+    '..KCCCCCCCCCK...',
+    '...KKKKKKKKK....',
+    '................'
+  ];
+
+  // 16x16 Cat Toy: Silvervine Stick with Bow (木天蓼)
+  const TOY_SILVERVINE = [
+    '..........KK.KK.',
+    '.........KEEKVEK',
+    '........KKEgVVKK',
+    '.......KJJHHKK..',
+    '......KJJHYJK...',
+    '.....KJJHYJK.KK.',
+    '....KMMSSMMKKEK.',
+    '...KQQMMMMQKVKK.',
+    '..KJKKMSMMKJK...',
+    '.KJJHYJMMHJK....',
+    '.KBJJHYJJHK.....',
+    '.KBJJHYJKK......',
+    '..KBBJJKK.......',
+    '...KKKKK........',
+    '................',
+    '................'
+  ];
+
+  // 16x16 Cat Toy: Teaser Wand with Feather & Star (逗貓棒)
+  const TOY_TEASER = [
+    '..........KKKK..',
+    '.........KSSSSK.',
+    '........KSWSSASK',
+    '.......K.KSSSSK.',
+    '......K...KKKK..',
+    '.....K.....KMK..',
+    '....K.....KMQMK.',
+    '...K.....KMMQQK.',
+    '..KJK...KaaMQMK.',
+    '.KJJHK..KaaMMK..',
+    '.KBJJK...KaQK...',
+    '.KBJJK....KK....',
+    '..KBBK..........',
+    '..KKKK..........',
+    '................',
+    '................'
+  ];
+
   // Align Luna's idle/run frames cleanly
   const RAW_GRIDS = {
     luna_idle_0: fixMouth(LUNA_IDLE_0),
@@ -948,7 +1008,10 @@
     icon_sound_on: ICON_SOUND_ON,
     icon_sound_off: ICON_SOUND_OFF,
     icon_wardrobe: ICON_WARDROBE,
-    icon_gacha: ICON_GACHA
+    icon_gacha: ICON_GACHA,
+    toy_catnip: TOY_CATNIP,
+    toy_silvervine: TOY_SILVERVINE,
+    toy_teaser: TOY_TEASER
   };
 
   // Validate every row length matches row 0

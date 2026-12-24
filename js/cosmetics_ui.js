@@ -719,12 +719,14 @@
   function generateShareJpg(summary) {
     const state = GameStorage.getState();
     const catId = (summary && summary.catId) || state.selectedCat || 'milo';
-    const catObj = GameStorage.getCatById ? GameStorage.getCatById(catId) : { name: 'Milo' };
+    const catObj = GameStorage.getCatById ? GameStorage.getCatById(catId) : { name: '布丁' };
     const catName = (summary && summary.catName) || catObj.name;
     const playerName = (summary && summary.playerName) || state.playerName || '玩家';
     const score = Math.max(0, Math.floor((summary && summary.score) || 0));
     const rankTitle = (summary && summary.rankTitle) || GameStorage.getRankTitle(score);
     const maxCombo = Math.max(0, Math.floor((summary && summary.maxCombo) || 0));
+    const survivalSec = Math.max(0, Math.floor((summary && summary.survivalSec) || 0));
+    const highlightTitle = (summary && summary.highlightTitle) || '';
     const earnedFish = (summary && summary.earnedFish) || GameStorage.computeEarnedFish(score);
     const isNewRecord = Boolean(summary && summary.isNewRecord);
 
@@ -883,32 +885,56 @@
     ctx.fillText(`${score}`, W / 2, 604);
 
     // Rank badge
+    const rankW = highlightTitle ? 280 : 320;
+    const rankX = highlightTitle ? 72 : 198;
     ctx.fillStyle = '#1A1A1A';
-    ctx.fillRect(204, 656, 320, 52);
+    ctx.fillRect(rankX + 6, 656, rankW, 50);
     ctx.fillStyle = '#FFD93D';
-    ctx.fillRect(198, 650, 320, 52);
+    ctx.fillRect(rankX, 650, rankW, 50);
     ctx.strokeStyle = '#1A1A1A';
     ctx.lineWidth = 5;
-    ctx.strokeRect(198, 650, 320, 52);
-    ctx.font = '900 26px "Noto Sans TC", sans-serif';
+    ctx.strokeRect(rankX, 650, rankW, 50);
+    ctx.font = '900 24px "Noto Sans TC", sans-serif';
     ctx.fillStyle = '#1A1A1A';
-    ctx.fillText(`【${rankTitle}】`, W / 2, 677);
+    ctx.fillText(`【${rankTitle}】`, rankX + rankW / 2, 676);
 
-    // Stats strip
-    const chips = [
-      { label: `MAX COMBO ×${maxCombo}`, bg: '#FFFDF0' },
-      { label: `+${earnedFish} 小魚乾`, bg: '#FFF1B5' }
-    ];
-    chips.forEach((ch, idx) => {
-      const rx = idx === 0 ? 116 : 374;
+    if (highlightTitle) {
+      const tx = 368;
+      const tw = 280;
+      ctx.fillStyle = '#1A1A1A';
+      ctx.fillRect(tx + 6, 656, tw, 50);
+      ctx.fillStyle = '#FF5BB2';
+      ctx.fillRect(tx, 650, tw, 50);
+      ctx.strokeStyle = '#1A1A1A';
+      ctx.lineWidth = 5;
+      ctx.strokeRect(tx, 650, tw, 50);
+      ctx.font = '900 20px "Noto Sans TC", sans-serif';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(`🏆 ${highlightTitle}`, tx + tw / 2, 676);
+    }
+
+    // Stats strip (3 compact chips when survivalSec > 0, else 2 chips)
+    const chips = survivalSec > 0
+      ? [
+          { label: `⏱ ${survivalSec}s`, bg: '#E0F2FE', w: 162 },
+          { label: `COMBO ×${maxCombo}`, bg: '#FFFDF0', w: 204 },
+          { label: `+${earnedFish} 魚乾`, bg: '#FFF1B5', w: 186 }
+        ]
+      : [
+          { label: `MAX COMBO ×${maxCombo}`, bg: '#FFFDF0', w: 230 },
+          { label: `+${earnedFish} 小魚乾`, bg: '#FFF1B5', w: 230 }
+        ];
+    let chipX = survivalSec > 0 ? 72 : 116;
+    chips.forEach((ch) => {
       ctx.fillStyle = ch.bg;
-      ctx.fillRect(rx, 708, 230, 46);
+      ctx.fillRect(chipX, 712, ch.w, 46);
       ctx.strokeStyle = '#1A1A1A';
       ctx.lineWidth = 4;
-      ctx.strokeRect(rx, 708, 230, 46);
+      ctx.strokeRect(chipX, 712, ch.w, 46);
       ctx.font = '900 20px "Noto Sans TC", sans-serif';
       ctx.fillStyle = '#1A1A1A';
-      ctx.fillText(ch.label, rx + 115, 732);
+      ctx.fillText(ch.label, chipX + ch.w / 2, 736);
+      chipX += ch.w + (survivalSec > 0 ? 12 : 28);
     });
 
     // 6. Footer Challenge Panel with Scannable QR Code (zero username/URL text!)
@@ -982,7 +1008,7 @@
     }
     if (el.btnDownloadJpg) {
       el.btnDownloadJpg.setAttribute('href', currentJpgDataUrl);
-      el.btnDownloadJpg.setAttribute('download', `luna-milo-score-${currentJpgScore}.jpg`);
+      el.btnDownloadJpg.setAttribute('download', `can-catch-score-${currentJpgScore}.jpg`);
     }
     el.jpgModal.classList.remove('hidden');
   }

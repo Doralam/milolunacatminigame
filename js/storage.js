@@ -28,55 +28,55 @@
     'LV.3 MAX 傳說覺醒：彩虹結界＋星芒羽翼'
   ];
 
-  // 5 Unlockable Cats (ascending price; Milo starter, Luna most expensive!)
+  // 5 Unlockable Cats (pure Chinese names, ascending price; 布丁 starter, 雪球 most expensive!)
   const CATS = [
     {
       id: 'milo',
-      name: 'Milo',
+      name: '布丁',
       breed: '橘貓',
       color: '#E66B2C',
       cost: 0,
-      passive: '愈食愈肥（尾段移速 -15%）・Combo +0.5×',
+      passive: '3 段變肥減速（-12%/-24%/-36%）・Combo +0.5×',
       turboName: '閃電暴走 ×2.5！',
       turboShort: '⚡ 閃電暴走'
     },
     {
       id: 'shadow',
-      name: 'Kuro',
+      name: '煤球',
       breed: '幸運黑貓',
       color: '#334155',
       cost: 75,
-      passive: '食 2 個金罐頭即觸發 COMBO・22% 閃避陷阱',
+      passive: '食 2 個金罐頭自動觸發 COMBO・22% 暗影閃避',
       turboName: '暗影無敵分身！',
       turboShort: '⚡ 暗影無敵'
     },
     {
       id: 'munchkin',
-      name: 'Mochi',
+      name: '麻糬',
       breed: '短腿曼基貓',
       color: '#D97706',
       cost: 90,
-      passive: '腳短 -25% 移速・隨機彈開小陷阱',
+      passive: '移速 -30%・隨機將陷阱變做金罐頭',
       turboName: '彈力滾滾球！',
       turboShort: '⚡ 彈力滾球'
     },
     {
       id: 'maine',
-      name: 'Leon',
+      name: '毛毛',
       breed: '威風緬因貓',
       color: '#8D6E63',
       cost: 110,
-      passive: '接食範圍 +35%・厚毛陷阱減傷 40%',
+      passive: '接食範圍 +35%・厚毛護體隨機 50% 免疫陷阱',
       turboName: '貓王咆哮清場！',
       turboShort: '⚡ 貓王咆哮'
     },
     {
       id: 'luna',
-      name: 'Luna',
+      name: '雪球',
       breed: '灰白虎斑美短',
       color: '#FF5BB2',
       cost: 180,
-      passive: '爆發高移速・黑洞吸力（PUSH 彈大陷阱，中招 +25% 懲罰）',
+      passive: 'COMBO 自動吸食物＋大陷阱（需撳 PUSH 彈走，大陷阱快 15%、中招 +25% 懲罰）',
       turboName: '黑洞大吸力！',
       turboShort: '⚡ 黑洞吸力'
     }
@@ -148,6 +148,57 @@
     gamesPlayed5: { id: 'gamesPlayed5', label: '累積遊玩 5 局', target: 5 }
   };
 
+  // Cat Toys Shop (Active Skill Items)
+  const TOYS = [
+    {
+      id: 'catnip',
+      name: '貓草',
+      cost: 15,
+      type: 'consumable',
+      usesPerBuy: 1,
+      sprite: 'toy_catnip',
+      badge: '1次消耗',
+      skillName: '淨化吹風',
+      desc: '立即清走場上普通陷阱，並令之後 3 秒陷阱減速 40%'
+    },
+    {
+      id: 'silvervine',
+      name: '木天蓼',
+      cost: 35,
+      type: 'consumable',
+      usesPerBuy: 3,
+      sprite: 'toy_silvervine',
+      badge: '3次消耗',
+      skillName: '木天蓼狂喜',
+      desc: '5 秒無敵防護罩（撞陷阱唔扣心）＋全場零食分數 ×1.5'
+    },
+    {
+      id: 'teaser',
+      name: '逗貓棒',
+      cost: 75,
+      type: 'permanent',
+      usesPerBuy: 0,
+      sprite: 'toy_teaser',
+      badge: '永久持有',
+      skillName: '開局隨時 COMBO',
+      desc: '永久道具！一開局隨時一鍵發動 COMBO TIME（冷卻 22 秒）'
+    }
+  ];
+
+  // Breakthrough Achievement Titles (突破稱號)
+  const BREAKTHROUGH_TITLES = [
+    { id: 'combo_50',     name: '連擊新星',       desc: '單局連擊達 50 Combo',       category: 'combo' },
+    { id: 'combo_200',    name: '連擊狂魔 200+',   desc: '單局連擊突破 200 Combo！',   category: 'combo' },
+    { id: 'combo_400',    name: '神級連擊王 400+', desc: '單局連擊突破 400 Combo！',   category: 'combo' },
+    { id: 'trap_10',      name: '陷阱吸塵機',     desc: '累積中陷阱達 10 次',        category: 'trap' },
+    { id: 'trap_30',      name: '專業踩雷大王',   desc: '累積中陷阱達 30 次',        category: 'trap' },
+    { id: 'trap_60',      name: '洋蔥終極品鑑師', desc: '累積中陷阱達 60 次',        category: 'trap' },
+    { id: 'trap_round_3', name: '一局食晒三連雷', desc: '單局連中 3 次陷阱退場',      category: 'trap' },
+    { id: 'survive_60',   name: '一分鐘倖存貓',   desc: '單局無盡生存達 60 秒',       category: 'survive' },
+    { id: 'survive_120',  name: '不死九命神貓',   desc: '單局無盡生存達 120 秒',      category: 'survive' },
+    { id: 'score_1500',   name: '黃金罐頭大富翁', desc: '單局突破 1500 分',          category: 'score' }
+  ];
+
   function createDefaultState() {
     return {
       playerName: '',
@@ -161,6 +212,16 @@
       unlockedOutfits: [],
       equippedOutfit: null,
       outfitLevels: {},
+      toys: {
+        catnipUses: 0,
+        silvervineUses: 0,
+        teaserOwned: false,
+        equippedToy: null
+      },
+      unlockedTitles: [],
+      lifetimeTrapsHit: 0,
+      bestComboEver: 0,
+      bestSurvivalSec: 0,
       gachaPitySSR: 0,
       totalPulls: 0,
       hasCompletedIntroRound: false,
@@ -263,6 +324,23 @@
       });
     }
 
+    const validToyIds = new Set(TOYS.map((t) => t.id));
+    const rawToys = raw.toys && typeof raw.toys === 'object' ? raw.toys : {};
+    const toys = {
+      catnipUses: Math.max(0, Math.floor(Number(rawToys.catnipUses) || 0)),
+      silvervineUses: Math.max(0, Math.floor(Number(rawToys.silvervineUses) || 0)),
+      teaserOwned: Boolean(rawToys.teaserOwned),
+      equippedToy: rawToys.equippedToy && validToyIds.has(rawToys.equippedToy) ? rawToys.equippedToy : null
+    };
+    if (toys.equippedToy === 'teaser' && !toys.teaserOwned) {
+      toys.equippedToy = null;
+    }
+
+    const validTitleIds = new Set(BREAKTHROUGH_TITLES.map((t) => t.id));
+    const unlockedTitles = Array.isArray(raw.unlockedTitles)
+      ? Array.from(new Set(raw.unlockedTitles.filter((id) => validTitleIds.has(id))))
+      : [];
+
     return {
       playerName: sanitizeName(raw.playerName),
       highScore: Math.max(0, Math.floor(Number(raw.highScore) || 0)),
@@ -275,6 +353,11 @@
       unlockedOutfits,
       equippedOutfit,
       outfitLevels,
+      toys,
+      unlockedTitles,
+      lifetimeTrapsHit: Math.max(0, Math.floor(Number(raw.lifetimeTrapsHit) || 0)),
+      bestComboEver: Math.max(0, Math.floor(Number(raw.bestComboEver) || 0)),
+      bestSurvivalSec: Math.max(0, Math.floor(Number(raw.bestSurvivalSec) || 0)),
       gachaPitySSR: Math.max(0, Math.floor(Number(raw.gachaPitySSR) || 0)),
       totalPulls: Math.max(0, Math.floor(Number(raw.totalPulls) || 0)),
       hasCompletedIntroRound: Boolean(raw.hasCompletedIntroRound),
@@ -374,11 +457,14 @@
     };
   }
 
-  function recordRoundResult({ score, maxChickenStreak, bonusFish }) {
+  function recordRoundResult({ score, maxCombo, trapsHit, survivalSec, maxChickenStreak, bonusFish }) {
     const state = load();
     const safeScore = Math.max(0, Math.floor(Number(score) || 0));
     const safeStreak = Math.max(0, Math.floor(Number(maxChickenStreak) || 0));
     const safeBonus = Math.max(0, Math.floor(Number(bonusFish) || 0));
+    const safeMaxCombo = Math.max(0, Math.floor(Number(maxCombo) || 0));
+    const safeTrapsHit = Math.max(0, Math.floor(Number(trapsHit) || 0));
+    const safeSurvivalSec = Math.max(0, Math.floor(Number(survivalSec) || 0));
 
     const previousHighScore = state.highScore;
     const isNewRecord = safeScore > previousHighScore;
@@ -388,6 +474,10 @@
     if (isNewRecord) {
       state.highScore = safeScore;
     }
+
+    state.bestComboEver = Math.max(state.bestComboEver || 0, safeMaxCombo);
+    state.bestSurvivalSec = Math.max(state.bestSurvivalSec || 0, safeSurvivalSec);
+    state.lifetimeTrapsHit = (state.lifetimeTrapsHit || 0) + safeTrapsHit;
 
     const newlyUnlockedBadges = [];
     const updateBadge = (key, candidateValue) => {
@@ -406,6 +496,27 @@
     updateBadge('score400', safeScore);
     updateBadge('gamesPlayed5', (state.badges.gamesPlayed5.progress || 0) + 1);
 
+    const ownedTitles = new Set(state.unlockedTitles || []);
+    const newlyUnlockedTitles = [];
+    const checkTitle = (id, cond) => {
+      if (cond && !ownedTitles.has(id)) {
+        ownedTitles.add(id);
+        const meta = BREAKTHROUGH_TITLES.find((t) => t.id === id);
+        if (meta) newlyUnlockedTitles.push({ id: meta.id, name: meta.name, desc: meta.desc });
+      }
+    };
+    checkTitle('combo_50', safeMaxCombo >= 50 || state.bestComboEver >= 50);
+    checkTitle('combo_200', safeMaxCombo >= 200 || state.bestComboEver >= 200);
+    checkTitle('combo_400', safeMaxCombo >= 400 || state.bestComboEver >= 400);
+    checkTitle('trap_10', state.lifetimeTrapsHit >= 10);
+    checkTitle('trap_30', state.lifetimeTrapsHit >= 30);
+    checkTitle('trap_60', state.lifetimeTrapsHit >= 60);
+    checkTitle('trap_round_3', safeTrapsHit >= 3);
+    checkTitle('survive_60', safeSurvivalSec >= 60 || state.bestSurvivalSec >= 60);
+    checkTitle('survive_120', safeSurvivalSec >= 120 || state.bestSurvivalSec >= 120);
+    checkTitle('score_1500', safeScore >= 1500 || state.highScore >= 1500);
+    state.unlockedTitles = Array.from(ownedTitles);
+
     save(state);
 
     return {
@@ -416,6 +527,11 @@
       bonusFish: safeBonus,
       totalFish: state.totalFish,
       newlyUnlockedBadges,
+      newlyUnlockedTitles,
+      unlockedTitles: state.unlockedTitles.slice(),
+      lifetimeTrapsHit: state.lifetimeTrapsHit,
+      bestComboEver: state.bestComboEver,
+      bestSurvivalSec: state.bestSurvivalSec,
       closestBadgeHook: getClosestBadgeHook(state.badges)
     };
   }
@@ -713,11 +829,101 @@
     save(state);
   }
 
+  function getToyById(id) {
+    return TOYS.find((t) => t.id === id) || null;
+  }
+
+  function getToyUses(id, stateOverride) {
+    const state = stateOverride || getState();
+    const t = state && state.toys ? state.toys : { catnipUses: 0, silvervineUses: 0, teaserOwned: false };
+    if (id === 'teaser') return t.teaserOwned ? Infinity : 0;
+    if (id === 'catnip') return Math.max(0, Math.floor(Number(t.catnipUses) || 0));
+    if (id === 'silvervine') return Math.max(0, Math.floor(Number(t.silvervineUses) || 0));
+    return 0;
+  }
+
+  function buyToy(id) {
+    const state = load();
+    const toy = getToyById(id);
+    if (!toy) return { ok: false, reason: 'not_found', totalFish: state.totalFish };
+    if (!state.toys) state.toys = { catnipUses: 0, silvervineUses: 0, teaserOwned: false, equippedToy: null };
+
+    if (toy.type === 'permanent' && state.toys.teaserOwned) {
+      return { ok: false, reason: 'already_owned', toy, totalFish: state.totalFish, uses: Infinity };
+    }
+    if (state.totalFish < toy.cost) {
+      return { ok: false, reason: 'insufficient', missing: toy.cost - state.totalFish, toy, totalFish: state.totalFish };
+    }
+
+    state.totalFish -= toy.cost;
+    if (id === 'catnip') {
+      state.toys.catnipUses = (state.toys.catnipUses || 0) + toy.usesPerBuy;
+    } else if (id === 'silvervine') {
+      state.toys.silvervineUses = (state.toys.silvervineUses || 0) + toy.usesPerBuy;
+    } else if (id === 'teaser') {
+      state.toys.teaserOwned = true;
+    }
+
+    if (!state.toys.equippedToy || getToyUses(state.toys.equippedToy, state) <= 0) {
+      state.toys.equippedToy = id;
+    }
+
+    save(state);
+    return {
+      ok: true,
+      toy,
+      totalFish: state.totalFish,
+      uses: getToyUses(id, state),
+      equippedToy: state.toys.equippedToy
+    };
+  }
+
+  function equipToy(id) {
+    const state = load();
+    if (!state.toys) state.toys = { catnipUses: 0, silvervineUses: 0, teaserOwned: false, equippedToy: null };
+    if (id === null || id === 'none') {
+      state.toys.equippedToy = null;
+      save(state);
+      return true;
+    }
+    const toy = getToyById(id);
+    if (!toy) return false;
+    if (getToyUses(id, state) <= 0) return false;
+    state.toys.equippedToy = id;
+    save(state);
+    return true;
+  }
+
+  function consumeEquippedToy() {
+    const state = load();
+    if (!state.toys || !state.toys.equippedToy) return { ok: false, reason: 'none' };
+    const id = state.toys.equippedToy;
+    if (id === 'teaser') {
+      if (!state.toys.teaserOwned) return { ok: false, reason: 'not_owned' };
+      return { ok: true, id: 'teaser', remaining: Infinity };
+    }
+    if (id === 'catnip') {
+      if ((state.toys.catnipUses || 0) <= 0) return { ok: false, reason: 'empty' };
+      state.toys.catnipUses -= 1;
+      save(state);
+      return { ok: true, id: 'catnip', remaining: state.toys.catnipUses };
+    }
+    if (id === 'silvervine') {
+      if ((state.toys.silvervineUses || 0) <= 0) return { ok: false, reason: 'empty' };
+      state.toys.silvervineUses -= 1;
+      save(state);
+      return { ok: true, id: 'silvervine', remaining: state.toys.silvervineUses };
+    }
+    return { ok: false, reason: 'unknown' };
+  }
+
   load();
 
   global.GameStorage = {
     STORAGE_KEY,
     CATS,
+    TOYS,
+    BREAKTHROUGH_TITLES,
     ACCESSORIES,
     OUTFITS,
     ALL_COSMETICS,
@@ -734,6 +940,11 @@
     getState,
     getCatById,
     buyCat,
+    getToyById,
+    getToyUses,
+    buyToy,
+    equipToy,
+    consumeEquippedToy,
     getRankTitle,
     computeEarnedFish,
     getClosestBadgeHook,

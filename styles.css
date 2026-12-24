@@ -738,7 +738,7 @@ canvas {
   top: 0;
   left: 0;
   right: 0;
-  padding: 10px 88px 0 10px;
+  padding: 10px 132px 0 10px;
   z-index: 25;
   pointer-events: none;
   display: flex;
@@ -749,8 +749,9 @@ canvas {
 .hud-top-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 5px 6px;
 }
 
 .hud-score-card {
@@ -2782,4 +2783,619 @@ canvas {
   .gameover-body { padding: 8px 10px 10px; gap: 5px; }
   .go-big-icon-btn { min-height: 54px; padding: 5px 4px; }
   .wardrobe-grid-scroll { max-height: 138px; }
+}
+
+/* =================================================================
+   v12 罐罐大作戰 — Custom Logo, 3 Big Frameless Hearts, Pause,
+   Enlarged Rainbow-Fire Turbo Rail, Cat Toy Shop, Titles, 8s Vertical Tutorial
+   ================================================================= */
+.pause-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #FFD93D;
+  border: 2.5px solid var(--y2k-ink);
+  box-shadow: 2.5px 2.5px 0 var(--y2k-ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  color: var(--y2k-ink);
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.pause-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--y2k-ink);
+}
+
+.titles-pill {
+  cursor: pointer;
+  background: #FFF9D6;
+  gap: 3px;
+  touch-action: manipulation;
+}
+
+.titles-badge {
+  font-size: 8.5px;
+  font-weight: 900;
+  color: #FFFFFF;
+  background: var(--y2k-pink);
+  border: 1.5px solid var(--y2k-ink);
+  padding: 0 4px;
+  border-radius: 3px;
+  line-height: 1.25;
+}
+
+/* Custom Inline SVG Logo */
+.game-logo-svg {
+  display: block;
+  width: 100%;
+  max-width: 288px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.intro-logo-svg {
+  max-width: 320px;
+}
+
+.game-title-wrap {
+  padding: 0 4px;
+  margin-top: 2px;
+}
+
+/* 3-Column Compact Start Screen Feature Row */
+.home-feature-row.home-feature-3col {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.home-feature-3col .home-feature-card {
+  min-height: 76px;
+  padding: 6px 4px;
+  gap: 3px;
+}
+
+.home-feature-3col .home-feature-top canvas {
+  width: 28px;
+  height: 28px;
+}
+
+.home-feature-3col .home-feature-title {
+  font-size: 11.5px;
+}
+
+.home-feature-3col .home-feature-sub {
+  font-size: 8.5px;
+  padding: 1px 4px;
+}
+
+/* Frameless 3 Big Hearts + Survival Timer Pill */
+.hud-survive-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 2.5px solid var(--y2k-ink);
+  box-shadow: 2px 2px 0 var(--y2k-ink);
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--y2k-ink);
+  line-height: 1;
+}
+
+.hud-hearts-frameless {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 2px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  min-height: 28px;
+}
+
+.hud-hearts-frameless canvas.hp-heart-canvas {
+  width: 28px;
+  height: 26px;
+  display: block;
+  image-rendering: pixelated;
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+.hud-hearts-frameless canvas.hp-heart-canvas.lost {
+  opacity: 0.2;
+  transform: scale(0.84);
+}
+
+.hud-hearts-frameless .hp-heart-extra {
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* Enlarged Right-edge Turbo Energy Rail + Rainbow Psychedelic Fire at 100% */
+.turbo-meter-rail {
+  width: 40px;
+  height: 236px;
+  padding: 7px 5px;
+  border-width: 3px;
+  box-shadow: 3px 3px 0 var(--y2k-ink);
+  border-radius: 18px;
+  overflow: visible;
+}
+
+.turbo-rail-icon {
+  font-size: 16px;
+  position: relative;
+  z-index: 2;
+}
+
+.turbo-rail-track {
+  width: 22px;
+  border-width: 2.5px;
+  border-radius: 10px;
+  z-index: 2;
+}
+
+.turbo-rail-pct {
+  font-size: 8px;
+  position: relative;
+  z-index: 2;
+}
+
+.turbo-fire-flames {
+  display: none;
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 48px;
+  height: 34px;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.flame-tongue {
+  display: block;
+  border: 2px solid var(--y2k-ink);
+  border-bottom: none;
+  border-radius: 50% 50% 20% 20%;
+  background: linear-gradient(180deg, #FF2E63 0%, #FFD93D 35%, #B8F566 65%, #38BDF8 100%);
+  background-size: 100% 220%;
+  transform-origin: bottom center;
+  animation: rainbowFireFlame 0.36s steps(3) infinite alternate;
+}
+
+.flame-tongue.f1 {
+  width: 13px;
+  height: 20px;
+  animation-delay: 0s;
+}
+
+.flame-tongue.f2 {
+  width: 18px;
+  height: 32px;
+  animation-delay: 0.1s;
+}
+
+.flame-tongue.f3 {
+  width: 13px;
+  height: 22px;
+  animation-delay: 0.18s;
+}
+
+.turbo-meter-rail.ready .turbo-fire-flames {
+  display: flex;
+}
+
+.turbo-meter-rail.ready {
+  background: linear-gradient(180deg, #FFE4F2 0%, #FFF9C4 50%, #DCFCE7 100%);
+  border-color: #FF2E63;
+  animation: rainbowRailPulse 0.42s steps(2) infinite;
+}
+
+.turbo-meter-rail.ready .turbo-fill {
+  background: linear-gradient(180deg, #FF2E63 0%, #FF9F43 18%, #FFD93D 36%, #B8F566 54%, #38BDF8 72%, #C084FC 88%, #FF5BB2 100%);
+  background-size: 100% 260%;
+  animation: rainbowFillScroll 0.65s linear infinite;
+}
+
+@keyframes rainbowFireFlame {
+  0% {
+    transform: scaleY(0.84) skewX(-5deg);
+    background-position: 0% 0%;
+  }
+  100% {
+    transform: scaleY(1.16) skewX(5deg);
+    background-position: 0% 100%;
+  }
+}
+
+@keyframes rainbowRailPulse {
+  0% { transform: translateY(-50%) scale(1.0); border-color: #FF2E63; }
+  50% { transform: translateY(-50%) scale(1.07); border-color: #38BDF8; }
+}
+
+@keyframes rainbowFillScroll {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 0% 100%; }
+}
+
+/* Left-edge Active Cat Toy Skill Button */
+.toy-skill-btn {
+  position: absolute;
+  left: 8px;
+  top: 48%;
+  transform: translateY(-50%);
+  z-index: 27;
+  width: 58px;
+  min-height: 68px;
+  padding: 6px 4px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: #FFFDF2;
+  border: 3px solid var(--y2k-ink);
+  box-shadow: 3px 3px 0 var(--y2k-ink);
+  border-radius: 14px;
+  cursor: pointer;
+  touch-action: manipulation;
+  color: var(--y2k-ink);
+}
+
+.toy-skill-btn.ready {
+  background: #ECFCCB;
+  border-color: #1A1A1A;
+  animation: toyReadyBob 0.9s steps(2) infinite;
+}
+
+.toy-skill-btn.cooldown,
+.toy-skill-btn.empty {
+  opacity: 0.55;
+  background: #E5E7EB;
+  animation: none;
+}
+
+.toy-skill-btn:active {
+  transform: translateY(-46%) scale(0.95);
+  box-shadow: 1px 1px 0 var(--y2k-ink);
+}
+
+.toy-skill-btn canvas {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.toy-skill-uses {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  min-width: 22px;
+  padding: 1px 4px;
+  background: var(--y2k-pink);
+  color: #FFFFFF;
+  border: 2px solid var(--y2k-ink);
+  border-radius: 8px;
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.toy-skill-label {
+  font-size: 9.5px;
+  font-weight: 900;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+@keyframes toyReadyBob {
+  0%, 100% { transform: translateY(-50%) scale(1); }
+  50% { transform: translateY(-50%) scale(1.05); }
+}
+
+/* Interactive Tutorial Card: Prompt Mode (compact top strip) vs Explain Mode (vertical centered 8s window!) */
+.intro-trap-card.prompt-mode {
+  position: absolute;
+  top: 102px;
+  left: 10px;
+  right: 56px;
+  transform: none;
+  z-index: 34;
+  pointer-events: none;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: #FFFDF2;
+  border: 3px solid var(--y2k-ink);
+  box-shadow: 4px 4px 0 var(--y2k-ink);
+  border-radius: 8px;
+  width: auto;
+  min-height: 0;
+}
+
+.intro-trap-card.prompt-mode .intro-card-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.intro-trap-card.prompt-mode .intro-card-art canvas {
+  width: 36px;
+  height: 36px;
+  background: #FFF1B5;
+  border: 2px solid var(--y2k-ink);
+  padding: 2px;
+}
+
+.intro-trap-card.prompt-mode .intro-trap-name {
+  font-size: 12px;
+}
+
+.intro-trap-card.prompt-mode .intro-trap-effect {
+  font-size: 11.5px;
+}
+
+.intro-trap-card.explain {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  right: auto;
+  transform: translate(-50%, -50%);
+  width: 262px;
+  min-height: 318px;
+  z-index: 42;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  padding: 16px 14px;
+  gap: 10px;
+  background: #FFFDF2;
+  border: 4px solid var(--y2k-ink);
+  box-shadow: 6px 6px 0 var(--y2k-ink);
+  border-radius: 14px;
+}
+
+.intro-trap-card.explain .intro-card-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.intro-countdown-pill {
+  background: #1A1A1A;
+  color: #FFD93D;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  font-weight: 900;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.intro-card-art {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.intro-trap-card.explain .intro-card-art canvas {
+  width: 64px;
+  height: 64px;
+  background: #FFF1B5;
+  border: 3px solid var(--y2k-ink);
+  padding: 4px;
+  border-radius: 10px;
+}
+
+.intro-trap-subicons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.intro-trap-card.explain .intro-trap-subicons canvas {
+  width: 38px;
+  height: 38px;
+  padding: 2px;
+  background: #FFE4E6;
+  border: 2px solid var(--y2k-ink);
+  border-radius: 6px;
+}
+
+.intro-trap-card.explain .intro-trap-text {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.intro-trap-card.explain .intro-trap-name {
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--y2k-pink);
+  white-space: normal;
+}
+
+.intro-trap-card.explain .intro-trap-effect {
+  font-size: 13.5px;
+  font-weight: 900;
+  line-height: 1.48;
+  color: #1A1A1A;
+}
+
+.intro-next-btn {
+  width: 100%;
+  min-height: 44px;
+  font-size: 13.5px;
+  border-radius: 10px;
+}
+
+/* Stage Clear Additions */
+.result-survive-pill {
+  margin-left: 6px;
+  background: #E0F2FE;
+  border: 2px solid var(--y2k-ink);
+  padding: 2px 6px;
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #0C4A6E;
+  border-radius: 4px;
+}
+
+.result-title-unlock {
+  background: linear-gradient(90deg, #FFE4F2 0%, #FFF9C4 100%);
+  border: 2.5px solid var(--y2k-pink);
+  box-shadow: 2px 2px 0 var(--y2k-ink);
+  padding: 5px 8px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #1A1A1A;
+  text-align: center;
+  border-radius: 4px;
+}
+
+/* Pause Dialog */
+#pause-modal { z-index: 56; }
+.pause-dialog { max-width: 290px; }
+.pause-body {
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pause-stats-line {
+  background: #FFF9D6;
+  border: 2.5px solid var(--y2k-ink);
+  padding: 7px 10px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--y2k-ink);
+}
+
+.pause-body .pixel-btn {
+  width: 100%;
+  min-height: 46px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+
+/* Toy Shop & Titles Modals */
+#toy-shop-modal { z-index: 55; }
+#titles-modal { z-index: 55; }
+
+.toy-shop-hint {
+  background: #E0F2FE;
+  border: 2px solid var(--y2k-ink);
+  padding: 6px 8px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #0C4A6E;
+  text-align: center;
+}
+
+.toy-badge-pill {
+  font-size: 9px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border: 1.5px solid var(--y2k-ink);
+  background: #FFF1B5;
+  color: var(--y2k-ink);
+}
+
+.toy-badge-pill.permanent {
+  background: #FFAED7;
+}
+
+.toy-shop-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+  min-width: 78px;
+}
+
+.titles-stats-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  background: #FFF9D6;
+  border: 2.5px solid var(--y2k-ink);
+  padding: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.titles-stats-strip strong {
+  display: block;
+  font-size: 13px;
+  color: var(--y2k-pink);
+  font-weight: 900;
+}
+
+.titles-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.title-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 7px;
+  background: #F3F4F6;
+  border: 2.5px solid var(--y2k-ink);
+  box-shadow: 2px 2px 0 var(--y2k-ink);
+  opacity: 0.72;
+}
+
+.title-card.unlocked {
+  background: linear-gradient(180deg, #FFF9C4 0%, #FFE4F2 100%);
+  border-color: var(--y2k-pink);
+  opacity: 1;
+}
+
+.title-card-name {
+  font-size: 11.5px;
+  font-weight: 900;
+  color: var(--y2k-ink);
+}
+
+.title-card-desc {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #475569;
+  line-height: 1.25;
+}
+
+@media (max-height: 700px) {
+  .game-logo-svg { max-width: 244px; }
+  .turbo-meter-rail { width: 36px; height: 196px; }
+  .toy-skill-btn { width: 52px; min-height: 60px; }
+  .home-feature-3col .home-feature-card { min-height: 66px; padding: 4px 3px; }
+  .intro-trap-card.explain { width: 244px; min-height: 288px; padding: 12px 11px; }
 }
