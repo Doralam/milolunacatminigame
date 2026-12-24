@@ -238,14 +238,14 @@ canvas {
 
 .audio-tap-hint {
   position: absolute;
-  top: 48px;
-  right: 10px;
+  top: 46px;
+  right: 6px;
   z-index: 47;
   background: #B8F566;
-  border: 2.5px solid var(--y2k-ink);
-  box-shadow: 2.5px 2.5px 0 var(--y2k-ink);
-  padding: 4px 8px;
-  font-size: 11px;
+  border: 2px solid var(--y2k-ink);
+  box-shadow: 2px 2px 0 var(--y2k-ink);
+  padding: 2px 5px;
+  font-size: 9.5px;
   font-weight: 900;
   color: var(--y2k-ink);
   cursor: pointer;
@@ -961,14 +961,19 @@ canvas {
   cursor: pointer;
   touch-action: manipulation;
   will-change: transform;
-  animation: centerTurboPop 0.55s ease-in-out infinite;
+  animation: centerTurboPop 0.44s ease-in-out infinite;
+  box-shadow: 0 6px 0 var(--y2k-ink), 0 0 22px rgba(255, 91, 178, 0.72), 0 0 38px rgba(255, 217, 61, 0.55);
 }
 
-.turbo-btn:active { transform: translate(-50%, -50%) scale(0.92); box-shadow: 0 2px 0 var(--y2k-ink); }
+.turbo-btn:active { transform: translate(-50%, -50%) scale(0.88); box-shadow: 0 2px 0 var(--y2k-ink); }
 
 @keyframes centerTurboPop {
-  0%, 100% { transform: translate(-50%, -50%) scale(1); }
-  50% { transform: translate(-50%, -50%) scale(1.09); border-color: #FF5BB2; }
+  0%   { transform: translate(-50%, -50%) scale(0.93) rotate(-3deg); border-color: #1A1A1A; }
+  20%  { transform: translate(calc(-50% + 2.5px), calc(-50% - 2px)) scale(1.17) rotate(4deg); border-color: #FF5BB2; }
+  40%  { transform: translate(calc(-50% - 2.5px), calc(-50% + 1.5px)) scale(1.02) rotate(-5deg); border-color: #FFD93D; }
+  65%  { transform: translate(calc(-50% + 2px), calc(-50% + 2px)) scale(1.15) rotate(3deg); border-color: #FF5BB2; }
+  85%  { transform: translate(calc(-50% - 2px), calc(-50% - 1.5px)) scale(0.98) rotate(-2deg); border-color: #B8F566; }
+  100% { transform: translate(-50%, -50%) scale(0.93) rotate(-3deg); border-color: #1A1A1A; }
 }
 
 .turbo-content { position: relative; z-index: 1; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; line-height: 1.05; }
@@ -2839,6 +2844,10 @@ canvas {
   margin: 0 auto;
 }
 
+#start-screen .game-logo-svg {
+  max-width: 252px;
+}
+
 .intro-logo-svg {
   max-width: 320px;
 }
@@ -3399,3 +3408,216 @@ canvas {
   .home-feature-3col .home-feature-card { min-height: 66px; padding: 4px 3px; }
   .intro-trap-card.explain { width: 244px; min-height: 288px; padding: 12px 11px; }
 }
+
+/* ==========================================================================
+   v13 Styles — Bold Cat Names, Low-HP Red Alarm, Diagonal Rainbow Passive,
+   3-Tab Wardrobe (incl. SSR Wings), Home-Style Gacha Button, Rest Relay
+   ========================================================================== */
+.featured-cat-name,
+.hero-name-row .featured-cat-name,
+.cat-shop-name,
+.cat-shop-row-name {
+  font-weight: 900;
+  font-family: 'Huninn', 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+  -webkit-text-stroke: 0.45px var(--y2k-ink);
+  letter-spacing: 0.5px;
+}
+
+.cat-rest-badge {
+  position: absolute;
+  right: 8px;
+  top: 34px;
+  z-index: 6;
+  background: #334155;
+  color: #FEF08A;
+  border: 2.5px solid var(--y2k-ink);
+  box-shadow: 2px 2px 0 var(--y2k-ink);
+  padding: 2px 7px;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.cat-shop-card.resting,
+.cat-shop-row.resting {
+  background: #E2E8F0;
+  opacity: 0.78;
+}
+
+.cat-shop-card.relay-highlight,
+.cat-shop-row.relay-highlight {
+  border-color: var(--y2k-pink);
+  background: linear-gradient(180deg, #FFF9C4 0%, #FFE4F2 100%);
+}
+
+/* 1-Heart Emergency Red Side Lights + Full-Screen Gradient Alarm */
+#low-hp-alarm {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 23;
+  display: none;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(255, 0, 38, 0.88) 0%,
+      rgba(225, 29, 72, 0.62) 24%,
+      rgba(225, 29, 72, 0.24) 42%,
+      rgba(225, 29, 72, 0.16) 50%,
+      rgba(225, 29, 72, 0.24) 58%,
+      rgba(225, 29, 72, 0.62) 76%,
+      rgba(255, 0, 38, 0.88) 100%
+    );
+  box-shadow: inset 18px 0 36px rgba(255, 0, 38, 0.9), inset -18px 0 36px rgba(255, 0, 38, 0.9);
+  border-left: 6px solid #FF0026;
+  border-right: 6px solid #FF0026;
+}
+
+#low-hp-alarm.active {
+  display: block;
+  animation: lowHpFlash 0.65s ease-in-out infinite;
+}
+
+@keyframes lowHpFlash {
+  0%, 100% { opacity: 0.42; }
+  50%      { opacity: 0.95; }
+}
+
+/* Diagonal Rainbow Bold-Italic Passive Trigger Banner (center screen) */
+.passive-callout-banner {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%) rotate(-11deg);
+  z-index: 33;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+  white-space: nowrap;
+  will-change: transform, opacity;
+  animation: passiveBannerPop 2.2s ease-out forwards;
+}
+
+.passive-callout-banner.above-explain {
+  top: 17%;
+  z-index: 36;
+}
+
+.passive-callout-skill {
+  font-family: 'Huninn', 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+  font-style: italic;
+  font-weight: 900;
+  font-size: clamp(27px, 7.6vw, 35px);
+  line-height: 1.08;
+  letter-spacing: 1.5px;
+  padding: 0 8px;
+  background: linear-gradient(90deg, #FF4D6D, #FFD93D, #B8F566, #38BDF8, #C084FC, #FF5BB2, #FFD93D);
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(2px 2px 0 #1A1A1A) drop-shadow(-1.5px -1.5px 0 #1A1A1A) drop-shadow(0 0 10px rgba(255, 217, 61, 0.85));
+  animation: passiveRainbowShift 0.75s linear infinite;
+}
+
+.passive-callout-sub {
+  font-family: 'Huninn', 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+  font-style: italic;
+  font-weight: 900;
+  font-size: clamp(14px, 4vw, 18px);
+  line-height: 1.1;
+  letter-spacing: 2px;
+  padding: 0 6px;
+  background: linear-gradient(90deg, #FFD93D, #FFFFFF, #FF5BB2, #38BDF8, #FFD93D);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(1.5px 1.5px 0 #1A1A1A) drop-shadow(-1px -1px 0 #1A1A1A);
+  animation: passiveRainbowShift 0.85s linear infinite;
+}
+
+@keyframes passiveRainbowShift {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 240% 50%; }
+}
+
+@keyframes passiveBannerPop {
+  0%   { opacity: 0; transform: translate(-50%, -50%) rotate(-15deg) scale(0.45); }
+  12%  { opacity: 1; transform: translate(-50%, -50%) rotate(-10deg) scale(1.12); }
+  20%  { opacity: 1; transform: translate(-50%, -50%) rotate(-11deg) scale(1.0); }
+  82%  { opacity: 1; transform: translate(-50%, -50%) rotate(-11deg) scale(1.0); }
+  100% { opacity: 0; transform: translate(-50%, -58%) rotate(-11deg) scale(0.92); }
+}
+
+/* Wardrobe 3 Tabs + Home-Style Gold Gacha Button */
+.wardrobe-tabs.wardrobe-tabs-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.wardrobe-tabs-3 .wardrobe-tab {
+  font-size: 11px;
+  padding: 6px 2px;
+  white-space: nowrap;
+}
+
+.wardrobe-gacha-home-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 8px;
+  font-size: 11px;
+  font-weight: 900;
+  border-radius: 6px;
+}
+
+.wardrobe-gacha-home-btn canvas {
+  width: 18px;
+  height: 18px;
+}
+
+.wardrobe-gacha-cost {
+  background: #FFFFFF;
+  color: var(--y2k-ink);
+  border: 1.5px solid var(--y2k-ink);
+  border-radius: 4px;
+  padding: 0 4px;
+  font-size: 9.5px;
+  font-weight: 900;
+}
+
+/* Clear R < SR < SSR Wardrobe Card Contrast */
+.w-card.rarity-border-r {
+  background: #F8FAFC;
+  border-color: #64748B;
+}
+
+.w-card.rarity-border-sr {
+  background: linear-gradient(180deg, #F5F3FF 0%, #EDE9FE 100%);
+  border-color: #9333EA;
+  box-shadow: 2px 2px 0 #581C87, inset 0 0 8px rgba(168, 85, 247, 0.25);
+}
+
+.w-card.rarity-border-ssr {
+  background: linear-gradient(135deg, #FFF9C4 0%, #FFE4F2 50%, #E0F2FE 100%);
+  border-color: #FFD93D;
+  box-shadow: 0 0 0 2px #FF5BB2, 2.5px 2.5px 0 #1A1A1A;
+}
+
+.toy-skill-btn.used-round {
+  filter: grayscale(0.85);
+  opacity: 0.62;
+  cursor: default;
+}
+
+/* Flash Banner stays cleanly above center passive callout band */
+.flash-banner {
+  top: 22% !important;
+}
+

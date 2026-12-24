@@ -43,6 +43,9 @@
     el.unequipHead = document.getElementById('wardrobe-unequip-head');
     el.eqOutfitText = document.getElementById('wardrobe-eq-outfit-text');
     el.unequipOutfit = document.getElementById('wardrobe-unequip-outfit');
+    el.eqWingsText = document.getElementById('wardrobe-eq-wings-text');
+    el.unequipWings = document.getElementById('wardrobe-unequip-wings');
+    el.btnWardrobeGachaHome = document.getElementById('btn-wardrobe-gacha-home');
     el.inspectorIcon = document.getElementById('inspector-icon');
     el.inspectorRarity = document.getElementById('inspector-rarity');
     el.inspectorName = document.getElementById('inspector-name');
@@ -56,6 +59,7 @@
     el.btnInspectorGacha = document.getElementById('btn-inspector-gacha');
     el.wardrobeTabHead = document.getElementById('wardrobe-tab-headwear');
     el.wardrobeTabOutfit = document.getElementById('wardrobe-tab-outfit');
+    el.wardrobeTabWings = document.getElementById('wardrobe-tab-wings');
     el.wardrobeGrid = document.getElementById('wardrobe-grid');
 
     el.gachaModal = document.getElementById('gacha-modal');
@@ -117,23 +121,31 @@
     const state = GameStorage.getState();
     let accId = state.equippedAccessory;
     let outfitId = state.equippedOutfit;
+    let wingsId = state.equippedWings;
     if (selectedCategory === 'headwear' && selectedItemId) {
       accId = selectedItemId;
     } else if (selectedCategory === 'outfit' && selectedItemId) {
       outfitId = selectedItemId;
+    } else if (selectedCategory === 'wings' && selectedItemId) {
+      wingsId = selectedItemId;
     }
     const accItem = accId ? GameStorage.getAccessoryById(accId) : null;
     const outfitItem = outfitId ? GameStorage.getOutfitById(outfitId) : null;
+    const wingsItem = wingsId && GameStorage.getWingsById ? GameStorage.getWingsById(wingsId) : null;
     const accLv = accId ? (GameStorage.getCosmeticLevel('headwear', accId) || 1) : 0;
     const outfitLv = outfitId ? (GameStorage.getCosmeticLevel('outfit', outfitId) || 1) : 0;
+    const wingsLv = wingsId ? (GameStorage.getCosmeticLevel('wings', wingsId) || 1) : 0;
     return {
       catId: state.selectedCat,
       accId,
       outfitId,
+      wingsId,
       accItem,
       outfitItem,
+      wingsItem,
       accLv,
-      outfitLv
+      outfitLv,
+      wingsLv
     };
   }
 
@@ -162,15 +174,20 @@
     PixelSprites.drawCatWithAccessory(ctx, p.catId, pose, p.accId, x, y, scale, false, p.outfitId, {
       accLevel: p.accLv,
       outfitLevel: p.outfitLv,
+      wingsId: p.wingsId,
+      wingsLevel: p.wingsLv,
       accRarity: p.accItem ? p.accItem.rarity : 'R',
       outfitRarity: p.outfitItem ? p.outfitItem.rarity : 'R',
+      wingsRarity: p.wingsItem ? p.wingsItem.rarity : 'SSR',
       time: t
     });
   }
 
   function renderInspector() {
     const state = GameStorage.getState();
-    const list = selectedCategory === 'outfit' ? GameStorage.OUTFITS : GameStorage.ACCESSORIES;
+    const list = selectedCategory === 'outfit'
+      ? GameStorage.OUTFITS
+      : (selectedCategory === 'wings' ? (GameStorage.WINGS || []) : GameStorage.ACCESSORIES);
     const item = GameStorage.getCosmeticById(selectedCategory, selectedItemId) || list[0];
     if (!item) return;
     selectedItemId = item.id;
@@ -179,7 +196,7 @@
     const owned = lv > 0;
     const isEquipped = item.category === 'outfit'
       ? state.equippedOutfit === item.id
-      : state.equippedAccessory === item.id;
+      : (item.category === 'wings' ? state.equippedWings === item.id : state.equippedAccessory === item.id);
 
     if (el.inspectorIcon) {
       PixelSprites.drawCosmeticIcon(el.inspectorIcon, item.sprite, 2, owned ? lv : 1, item.rarity);
@@ -291,6 +308,16 @@
       el.wardrobeTabOutfit.classList.toggle('active', wardrobeTab === 'outfit');
       el.wardrobeTabOutfit.setAttribute('aria-selected', wardrobeTab === 'outfit' ? 'true' : 'false');
     }
+    if (el.wardrobeTabWings) {
+      el.wardrobeTabWings.textContent = `背翼 (${col.wingsOwned || 0}/${col.wingsTotal || 2})`;
+      el.wardrobeTabWings.classList.toggle('active', wardrobeTab === 'wings');
+      el.wardrobeTabWings.setAttribute('aria-selected', wardrobeTab === 'wings' ? 'true' : 'false');
+    }
+    if (el.wardrobeModal && el.wardrobeModal.querySelectorAll) {
+      el.wardrobeModal.querySelectorAll('.wardrobe-gacha-cost').forEach((n) => {
+        n.textContent = `${GameStorage.GACHA_COST_SINGLE}🐟`;
+      });
+    }
 
     const eqAcc = state.equippedAccessory ? GameStorage.getAccessoryById(state.equippedAccessory) : null;
     const eqAccLv = eqAcc ? GameStorage.getCosmeticLevel('headwear', eqAcc.id) : 0;
@@ -306,15 +333,24 @@
     }
     if (el.unequipOutfit) el.unequipOutfit.classList.toggle('hidden', !eqOut);
 
+    const eqWings = state.equippedWings && GameStorage.getWingsById ? GameStorage.getWingsById(state.equippedWings) : null;
+    const eqWingsLv = eqWings ? GameStorage.getCosmeticLevel('wings', eqWings.id) : 0;
+    if (el.eqWingsText) {
+      el.eqWingsText.textContent = eqWings ? `背翼：${eqWings.name} [${eqWings.rarity} LV.${eqWingsLv}]` : '背翼：未穿戴';
+    }
+    if (el.unequipWings) el.unequipWings.classList.toggle('hidden', !eqWings);
+
     if (el.wardrobeGrid) {
       el.wardrobeGrid.innerHTML = '';
-      const list = wardrobeTab === 'outfit' ? GameStorage.OUTFITS : GameStorage.ACCESSORIES;
+      const list = wardrobeTab === 'outfit'
+        ? GameStorage.OUTFITS
+        : (wardrobeTab === 'wings' ? (GameStorage.WINGS || []) : GameStorage.ACCESSORIES);
       list.forEach((item) => {
         const lv = GameStorage.getCosmeticLevel(item.category, item.id);
         const owned = lv > 0;
         const equipped = item.category === 'outfit'
           ? state.equippedOutfit === item.id
-          : state.equippedAccessory === item.id;
+          : (item.category === 'wings' ? state.equippedWings === item.id : state.equippedAccessory === item.id);
         const selected = selectedCategory === item.category && selectedItemId === item.id;
 
         const btn = document.createElement('button');
@@ -376,11 +412,17 @@
     if (!el.wardrobeModal) return;
     closeGacha(true);
     closeJpgModal();
-    wardrobeTab = initialTab === 'outfit' ? 'outfit' : (initialTab === 'headwear' ? 'headwear' : wardrobeTab);
+    if (initialTab === 'outfit' || initialTab === 'headwear' || initialTab === 'wings') {
+      wardrobeTab = initialTab;
+    }
     selectedCategory = wardrobeTab;
     const state = GameStorage.getState();
-    const list = wardrobeTab === 'outfit' ? GameStorage.OUTFITS : GameStorage.ACCESSORIES;
-    const eqId = wardrobeTab === 'outfit' ? state.equippedOutfit : state.equippedAccessory;
+    const list = wardrobeTab === 'outfit'
+      ? GameStorage.OUTFITS
+      : (wardrobeTab === 'wings' ? (GameStorage.WINGS || []) : GameStorage.ACCESSORIES);
+    const eqId = wardrobeTab === 'outfit'
+      ? state.equippedOutfit
+      : (wardrobeTab === 'wings' ? state.equippedWings : state.equippedAccessory);
     selectedItemId = eqId || (list[0] && list[0].id);
     wardrobeOpen = true;
     el.wardrobeModal.classList.remove('hidden');
@@ -523,6 +565,7 @@
     if (results.length === 1) {
       const r = results[0];
       const isOut = r.item.category === 'outfit';
+      const isWing = r.item.category === 'wings';
       if (el.gachaSingleReveal) {
         el.gachaSingleReveal.classList.remove('hidden');
         el.gachaSingleReveal.className = `gacha-hero-card reveal-${r.rarity.toLowerCase()}`;
@@ -544,21 +587,25 @@
         const st = GameStorage.getState();
         const eqAccItem = st.equippedAccessory ? GameStorage.getAccessoryById(st.equippedAccessory) : null;
         const eqOutItem = st.equippedOutfit ? GameStorage.getOutfitById(st.equippedOutfit) : null;
+        const eqWingsItem = st.equippedWings && GameStorage.getWingsById ? GameStorage.getWingsById(st.equippedWings) : null;
         PixelSprites.drawCatWithAccessory(
           cctx,
           st.selectedCat,
           'happy',
-          isOut ? st.equippedAccessory : r.item.id,
+          (!isOut && !isWing) ? r.item.id : st.equippedAccessory,
           12,
           10,
           4,
           false,
           isOut ? r.item.id : st.equippedOutfit,
           {
-            accLevel: isOut ? GameStorage.getCosmeticLevel('headwear', st.equippedAccessory) : r.newLevel,
+            accLevel: (!isOut && !isWing) ? r.newLevel : GameStorage.getCosmeticLevel('headwear', st.equippedAccessory),
             outfitLevel: isOut ? r.newLevel : GameStorage.getCosmeticLevel('outfit', st.equippedOutfit),
-            accRarity: isOut ? (eqAccItem ? eqAccItem.rarity : 'R') : r.rarity,
+            wingsId: isWing ? r.item.id : st.equippedWings,
+            wingsLevel: isWing ? r.newLevel : GameStorage.getCosmeticLevel('wings', st.equippedWings),
+            accRarity: (!isOut && !isWing) ? r.rarity : (eqAccItem ? eqAccItem.rarity : 'R'),
             outfitRarity: isOut ? r.rarity : (eqOutItem ? eqOutItem.rarity : 'R'),
+            wingsRarity: isWing ? r.rarity : (eqWingsItem ? eqWingsItem.rarity : 'SSR'),
             time: lastAnimTime
           }
         );
@@ -571,7 +618,7 @@
         nm.textContent = r.item.name;
         const catTag = document.createElement('div');
         catTag.className = 'gacha-item-cat';
-        catTag.textContent = `${isOut ? '服裝' : '頭飾'} • ${r.item.desc}`;
+        catTag.textContent = `${isWing ? '背翼' : (isOut ? '服裝' : '頭飾')} • ${r.item.desc}`;
         info.appendChild(nm);
         info.appendChild(catTag);
 
@@ -649,6 +696,7 @@
             RetroAudio.unlock();
             RetroAudio.playClick();
             if (r.item.category === 'outfit') GameStorage.equipOutfit(r.item.id);
+            else if (r.item.category === 'wings' && GameStorage.equipWings) GameStorage.equipWings(r.item.id);
             else GameStorage.equipAccessory(r.item.id);
             notifyChange();
             toast(miniSkill ? `已穿戴「${r.item.name}」(${miniSkill})` : `已穿戴「${r.item.name}」!`, 2000);
@@ -732,10 +780,13 @@
 
     const accId = state.equippedAccessory;
     const outfitId = state.equippedOutfit;
+    const wingsId = state.equippedWings;
     const accItem = accId ? GameStorage.getAccessoryById(accId) : null;
     const outfitItem = outfitId ? GameStorage.getOutfitById(outfitId) : null;
+    const wingsItem = wingsId && GameStorage.getWingsById ? GameStorage.getWingsById(wingsId) : null;
     const accLv = accId ? GameStorage.getCosmeticLevel('headwear', accId) : 0;
     const outfitLv = outfitId ? GameStorage.getCosmeticLevel('outfit', outfitId) : 0;
+    const wingsLv = wingsId ? GameStorage.getCosmeticLevel('wings', wingsId) : 0;
 
     const W = 720;
     const H = 960;
@@ -796,18 +847,18 @@
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '900 32px "Noto Sans TC", sans-serif';
+    ctx.font = '900 32px "Huninn", "Zen Maru Gothic", "Noto Sans TC", sans-serif';
     ctx.fillStyle = '#1A1A1A';
     ctx.fillText('罐罐大作戰', W / 2 + 2, 66);
     ctx.fillStyle = '#FFFFFF';
     ctx.fillText('罐罐大作戰', W / 2, 64);
 
-    // Stage Clear + Player + Date
+    // Game Over + Player + Date
     const now = new Date();
     const dateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
-    ctx.font = '900 20px "Press Start 2P", monospace';
+    ctx.font = '900 26px "Huninn", "Zen Maru Gothic", "Noto Sans TC", sans-serif';
     ctx.fillStyle = '#FF5BB2';
-    ctx.fillText('STAGE CLEAR!', W / 2, 138);
+    ctx.fillText(`${catName} Game Over`, W / 2, 138);
 
     ctx.font = '900 24px "Noto Sans TC", sans-serif';
     ctx.fillStyle = '#1A1A1A';
@@ -842,8 +893,11 @@
       {
         accLevel: accLv,
         outfitLevel: outfitLv,
+        wingsId,
+        wingsLevel: wingsLv,
         accRarity: accItem ? accItem.rarity : 'R',
         outfitRarity: outfitItem ? outfitItem.rarity : 'R',
+        wingsRarity: wingsItem ? wingsItem.rarity : 'SSR',
         time: 0.4
       }
     );
@@ -867,6 +921,7 @@
     const lookParts = [];
     if (accItem) lookParts.push(`${accItem.name} LV.${accLv}`);
     if (outfitItem) lookParts.push(`${outfitItem.name} LV.${outfitLv}`);
+    if (wingsItem) lookParts.push(`${wingsItem.name} LV.${wingsLv}`);
     const lookText = lookParts.length ? lookParts.join(' ・ ') : '純真原裝貓貓';
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(160, 480, 392, 36);
@@ -1047,6 +1102,18 @@
         renderWardrobe();
       });
     }
+    if (el.wardrobeTabWings) {
+      el.wardrobeTabWings.addEventListener('click', () => {
+        RetroAudio.unlock();
+        RetroAudio.playClick();
+        wardrobeTab = 'wings';
+        selectedCategory = 'wings';
+        const st = GameStorage.getState();
+        const wList = GameStorage.WINGS || [];
+        selectedItemId = st.equippedWings || (wList[0] && wList[0].id);
+        renderWardrobe();
+      });
+    }
     if (el.unequipHead) {
       el.unequipHead.addEventListener('click', () => {
         RetroAudio.unlock();
@@ -1065,6 +1132,22 @@
         notifyChange();
       });
     }
+    if (el.unequipWings) {
+      el.unequipWings.addEventListener('click', () => {
+        RetroAudio.unlock();
+        RetroAudio.playClick();
+        if (GameStorage.equipWings) GameStorage.equipWings(null);
+        renderWardrobe();
+        notifyChange();
+      });
+    }
+    if (el.btnWardrobeGachaHome) {
+      el.btnWardrobeGachaHome.addEventListener('click', () => {
+        RetroAudio.unlock();
+        RetroAudio.playClick();
+        openGacha('wardrobe');
+      });
+    }
     if (el.btnInspectorEquip) {
       el.btnInspectorEquip.addEventListener('click', () => {
         RetroAudio.unlock();
@@ -1073,9 +1156,11 @@
         if (!item) return;
         const st = GameStorage.getState();
         const isOut = item.category === 'outfit';
-        const cur = isOut ? st.equippedOutfit : st.equippedAccessory;
+        const isWing = item.category === 'wings';
+        const cur = isOut ? st.equippedOutfit : (isWing ? st.equippedWings : st.equippedAccessory);
         const next = cur === item.id ? null : item.id;
         if (isOut) GameStorage.equipOutfit(next);
+        else if (isWing && GameStorage.equipWings) GameStorage.equipWings(next);
         else GameStorage.equipAccessory(next);
         renderWardrobe();
         notifyChange();
@@ -1142,6 +1227,7 @@
         if (lastGachaResult && lastGachaResult.results && lastGachaResult.results[0]) {
           const item = lastGachaResult.results[0].item;
           if (item.category === 'outfit') GameStorage.equipOutfit(item.id);
+          else if (item.category === 'wings' && GameStorage.equipWings) GameStorage.equipWings(item.id);
           else GameStorage.equipAccessory(item.id);
           notifyChange();
           toast(`已穿戴「${item.name}」!`, 1600);

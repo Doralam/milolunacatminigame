@@ -13,9 +13,9 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&family=VT323&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=12" />
+  <link rel="stylesheet" href="styles.css?v=13" />
 
   <script>
     // =====================================================================
@@ -27,8 +27,8 @@
 <body>
   <!-- Mobile-first full-height game shell -->
   <main id="app-shell" role="application" aria-label="罐罐大作戰">
-    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=12" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
-    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=12" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=13" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=13" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
 
     <!-- Persistent Top-Right Pause, Help & Sound Toggle Buttons -->
     <div class="top-right-controls">
@@ -100,9 +100,11 @@
               <ellipse cx="16" cy="7.5" rx="5" ry="2.2" fill="none" stroke="#1A1A1A" stroke-width="2" />
               <rect x="6" y="11" width="4" height="21" rx="2" fill="#FFFFFF" opacity="0.7" />
             </g>
-            <!-- Layered Bold Title Text -->
-            <text x="176" y="45" text-anchor="middle" font-family="'Noto Sans TC', sans-serif" font-weight="900" font-size="31" letter-spacing="2" fill="#1A1A1A" stroke="#1A1A1A" stroke-width="9" stroke-linejoin="round">罐罐大作戰</text>
-            <text x="176" y="43" text-anchor="middle" font-family="'Noto Sans TC', sans-serif" font-weight="900" font-size="31" letter-spacing="2" fill="url(#logoFillA)" stroke="#FFFFFF" stroke-width="2.5" paint-order="stroke fill">罐罐大作戰</text>
+            <!-- Layered Rounded Bold Title Text (4-layer Fill OVER Stroke!) -->
+            <text x="177" y="47" text-anchor="middle" font-family="'Huninn', 'Zen Maru Gothic', 'PingFang HK', 'Noto Sans TC', sans-serif" font-weight="900" font-size="31" letter-spacing="2" fill="#1A1A1A" stroke="#1A1A1A" stroke-width="8.5" stroke-linejoin="round" stroke-linecap="round">罐罐大作戰</text>
+            <text x="176" y="45" text-anchor="middle" font-family="'Huninn', 'Zen Maru Gothic', 'PingFang HK', 'Noto Sans TC', sans-serif" font-weight="900" font-size="31" letter-spacing="2" fill="#1A1A1A" stroke="#1A1A1A" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="round">罐罐大作戰</text>
+            <text x="176" y="45" text-anchor="middle" font-family="'Huninn', 'Zen Maru Gothic', 'PingFang HK', 'Noto Sans TC', sans-serif" font-weight="900" font-size="31" letter-spacing="2" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">罐罐大作戰</text>
+            <text x="176" y="45" text-anchor="middle" font-family="'Huninn', 'Zen Maru Gothic', 'PingFang HK', 'Noto Sans TC', sans-serif" font-weight="900" font-size="31" letter-spacing="2" fill="url(#logoFillA)" stroke="none">罐罐大作戰</text>
             <!-- Y2K 4-point sparkles -->
             <path d="M12 20 L15 26 L21 29 L15 32 L12 38 L9 32 L3 29 L9 26 Z" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.8" />
             <path d="M306 24 L309 30 L315 33 L309 36 L306 42 L303 36 L297 33 L303 30 Z" fill="#FFD93D" stroke="#1A1A1A" stroke-width="1.8" />
@@ -122,9 +124,10 @@
             <button id="btn-open-wardrobe" class="pixel-btn pixel-btn-white hero-wardrobe-btn" type="button" aria-label="更換外觀">
               <canvas data-sprite-icon="icon_wardrobe" data-sprite-scale="1"></canvas>
               <span>更換外觀</span>
-              <span id="start-collection-count" class="hero-wardrobe-count">0/20</span>
+              <span id="start-collection-count" class="hero-wardrobe-count">0/22</span>
             </button>
             <span id="featured-mood-badge" class="cat-mood-badge hero-mood-badge hidden">UP!</span>
+            <span id="featured-rest-badge" class="cat-rest-badge hidden">💤 休息中</span>
             <canvas id="preview-active-cat" width="224" height="218"></canvas>
           </div>
           <div class="hero-cat-info">
@@ -132,7 +135,7 @@
               <span id="featured-cat-name" class="featured-cat-name">布丁</span>
               <span id="featured-cat-breed" class="featured-cat-breed">橘貓</span>
             </div>
-            <div id="featured-cat-passive" class="featured-cat-passive">3 段變肥減速（-12%/-24%/-36%）・Combo +0.5×</div>
+            <div id="featured-cat-passive" class="featured-cat-passive">吃零食 3 段變肥增橫（-12%/-24%/-36%，全程生效）・Combo +0.5×</div>
             <div class="hero-tag-row">
               <span id="featured-cat-turbo" class="cat-turbo-tag milo">⚡ 閃電暴走</span>
               <span id="start-skill-summary" class="equipped-skill-strip hidden"></span>
@@ -181,6 +184,11 @@
       <canvas id="game-canvas"></canvas>
       <div id="sprint-border" aria-hidden="true"></div>
       <div id="reverse-border" aria-hidden="true"></div>
+      <div id="low-hp-alarm" aria-hidden="true"></div>
+      <div id="passive-callout-banner" class="passive-callout-banner hidden" aria-live="polite">
+        <span id="passive-callout-skill" class="passive-callout-skill"></span>
+        <span class="passive-callout-sub">被動觸發</span>
+      </div>
 
       <!-- First-Entry Instant-Play Overlay (live 布丁 & seasonal canvas behind) -->
       <div id="intro-start-overlay" class="intro-start-overlay hidden">
@@ -212,8 +220,11 @@
               <ellipse cx="16" cy="7.5" rx="5" ry="2.2" fill="none" stroke="#1A1A1A" stroke-width="2" />
               <rect x="6" y="11" width="4" height="21" rx="2" fill="#FFFFFF" opacity="0.7" />
             </g>
-            <text x="176" y="45" text-anchor="middle" font-family="'Noto Sans TC', sans-serif" font-weight="900" font-size="31" letter-spacing="2" fill="#1A1A1A" stroke="#1A1A1A" stroke-width="9" stroke-linejoin="round">罐罐大作戰</text>
-            <text x="176" y="43" text-anchor="middle" font-family="'Noto Sans TC', sans-serif" font-weight="900" font-size="31" letter-spacing="2" fill="url(#logoFillB)" stroke="#FFFFFF" stroke-width="2.5" paint-order="stroke fill">罐罐大作戰</text>
+            <!-- Layered Rounded Bold Title Text (4-layer Fill OVER Stroke!) -->
+            <text x="177" y="47" text-anchor="middle" font-family="'Huninn', 'Zen Maru Gothic', 'PingFang HK', 'Noto Sans TC', sans-serif" font-weight="900" font-size="31" letter-spacing="2" fill="#1A1A1A" stroke="#1A1A1A" stroke-width="8.5" stroke-linejoin="round" stroke-linecap="round">罐罐大作戰</text>
+            <text x="176" y="45" text-anchor="middle" font-family="'Huninn', 'Zen Maru Gothic', 'PingFang HK', 'Noto Sans TC', sans-serif" font-weight="900" font-size="31" letter-spacing="2" fill="#1A1A1A" stroke="#1A1A1A" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="round">罐罐大作戰</text>
+            <text x="176" y="45" text-anchor="middle" font-family="'Huninn', 'Zen Maru Gothic', 'PingFang HK', 'Noto Sans TC', sans-serif" font-weight="900" font-size="31" letter-spacing="2" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">罐罐大作戰</text>
+            <text x="176" y="45" text-anchor="middle" font-family="'Huninn', 'Zen Maru Gothic', 'PingFang HK', 'Noto Sans TC', sans-serif" font-weight="900" font-size="31" letter-spacing="2" fill="url(#logoFillB)" stroke="none">罐罐大作戰</text>
             <path d="M12 20 L15 26 L21 29 L15 32 L12 38 L9 32 L3 29 L9 26 Z" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.8" />
             <path d="M306 24 L309 30 L315 33 L309 36 L306 42 L303 36 L297 33 L303 30 Z" fill="#FFD93D" stroke="#1A1A1A" stroke-width="1.8" />
             <circle cx="292" cy="10" r="3" fill="#B8F566" stroke="#1A1A1A" stroke-width="1.5" />
@@ -257,7 +268,7 @@
       <!-- Interactive Tutorial Card (compact top strip while prompting; vertical centered 8s window while explaining!) -->
       <div id="intro-trap-card" class="intro-trap-card prompt-mode hidden" role="dialog" aria-live="polite">
         <div class="intro-card-header">
-          <span id="intro-step-pill" class="intro-step-pill">教學 1/5</span>
+          <span id="intro-step-pill" class="intro-step-pill">教學 1/8</span>
           <span id="intro-countdown-pill" class="intro-countdown-pill hidden">8s</span>
         </div>
         <div class="intro-card-art">
@@ -362,6 +373,7 @@
               <span class="icon-chip"><canvas data-sprite-icon="item_onion" data-sprite-scale="1"></canvas>暈</span>
               <span class="icon-chip"><canvas data-sprite-icon="item_hairball" data-sprite-scale="1"></canvas>慢</span>
               <span class="icon-chip"><canvas data-sprite-icon="item_chocolate" data-sprite-scale="1"></canvas>反向</span>
+              <span class="icon-chip"><canvas data-sprite-icon="item_bad_can" data-sprite-scale="1"></canvas>壞罐</span>
             </div>
           </div>
 
@@ -393,12 +405,12 @@
     </div>
 
     <!-- =================================================================
-         SCREEN 3: GAME OVER / STAGE CLEAR MODAL (Clean 2x2 Big-Icon Layout)
+         SCREEN 3: GAME OVER MODAL (Clean 2x2 Big-Icon Layout)
          ================================================================= -->
     <div id="gameover-modal" class="hidden" role="dialog" aria-modal="true" aria-label="遊戲結算">
       <div class="gameover-dialog">
         <div class="gameover-titlebar">
-          <span class="gameover-titlebar-text">STAGE CLEAR!</span>
+          <span id="gameover-title-text" class="gameover-titlebar-text">布丁 Game Over</span>
         </div>
 
         <div class="gameover-body">
@@ -478,7 +490,7 @@
               </button>
             </div>
             <a id="btn-kofi" class="pixel-btn pixel-btn-gold" href="https://ko-fi.com/wishyouallthebest" target="_blank" rel="noopener noreferrer">
-              ☕ 請主子食肉泥 🐟
+              支持創作者❤️請貓咪食肉泥
             </a>
           </div>
         </div>
@@ -505,14 +517,14 @@
     </div>
 
     <!-- =================================================================
-         MODAL: WARDROBE STUDIO (20 Items + Live Showcase + LV.3 Max)
+         MODAL: WARDROBE STUDIO (22 Items incl. 2 SSR Wings + Live Showcase + LV.3 Max)
          ================================================================= -->
     <div id="wardrobe-modal" class="cosmetic-modal hidden" role="dialog" aria-modal="true" aria-label="更換外觀">
       <div class="cosmetic-dialog">
         <div class="gameover-titlebar">
           <span class="gameover-titlebar-text titlebar-with-sprite">
             <canvas data-sprite-icon="icon_wardrobe" data-sprite-scale="1"></canvas>
-            <span>更換外觀 <span id="wardrobe-collection-count">0/20</span></span>
+            <span>更換外觀 <span id="wardrobe-collection-count">0/22</span></span>
           </span>
           <div style="display:flex;align-items:center;gap:6px;">
             <span class="modal-fish-pill">🐟 <span id="wardrobe-fish-count">0</span></span>
@@ -536,6 +548,15 @@
                 <span id="wardrobe-eq-outfit-text" class="eq-chip-text">服裝：無</span>
                 <button id="wardrobe-unequip-outfit" class="eq-clear-btn hidden" type="button" aria-label="除下服裝">✕</button>
               </div>
+              <div class="eq-chip">
+                <span id="wardrobe-eq-wings-text" class="eq-chip-text">背翼：無</span>
+                <button id="wardrobe-unequip-wings" class="eq-clear-btn hidden" type="button" aria-label="除下背翼">✕</button>
+              </div>
+              <button id="btn-wardrobe-gacha-home" class="pixel-btn pixel-btn-gold wardrobe-gacha-home-btn" type="button" aria-label="扭蛋機扭外觀">
+                <canvas data-sprite-icon="icon_gacha" data-sprite-scale="1"></canvas>
+                <span>扭蛋機</span>
+                <span class="wardrobe-gacha-cost">23🐟</span>
+              </button>
             </div>
           </div>
 
@@ -559,13 +580,18 @@
             <div class="inspector-actions">
               <button id="btn-inspector-equip" class="pixel-btn pixel-btn-pink inspector-btn" type="button">✓ 穿戴</button>
               <button id="btn-inspector-upgrade" class="pixel-btn pixel-btn-gold inspector-btn" type="button">⬆ LV.2 (15🐟)</button>
-              <button id="btn-inspector-gacha" class="pixel-btn pixel-btn-gold inspector-btn hidden" type="button">🎰 扭蛋</button>
+              <button id="btn-inspector-gacha" class="pixel-btn pixel-btn-gold inspector-btn wardrobe-gacha-home-btn hidden" type="button">
+                <canvas data-sprite-icon="icon_gacha" data-sprite-scale="1"></canvas>
+                <span>扭蛋機</span>
+                <span class="wardrobe-gacha-cost">23🐟</span>
+              </button>
             </div>
           </div>
 
-          <div class="wardrobe-tabs" role="tablist">
+          <div class="wardrobe-tabs wardrobe-tabs-3" role="tablist">
             <button id="wardrobe-tab-headwear" class="wardrobe-tab active" type="button" role="tab" aria-selected="true">頭飾 (0/10)</button>
             <button id="wardrobe-tab-outfit" class="wardrobe-tab" type="button" role="tab" aria-selected="false">服裝 (0/10)</button>
+            <button id="wardrobe-tab-wings" class="wardrobe-tab" type="button" role="tab" aria-selected="false">背翼 (0/2)</button>
           </div>
 
           <div id="wardrobe-grid" class="wardrobe-grid-scroll" role="tabpanel"></div>
@@ -579,7 +605,7 @@
     <div id="gacha-modal" class="cosmetic-modal hidden" role="dialog" aria-modal="true" aria-label="扭蛋盲盒">
       <div class="cosmetic-dialog">
         <div class="gameover-titlebar">
-          <span class="gameover-titlebar-text">🎰 <span id="gacha-collection-count">0/20</span></span>
+          <span class="gameover-titlebar-text">🎰 <span id="gacha-collection-count">0/22</span></span>
           <div style="display:flex;align-items:center;gap:6px;">
             <span class="modal-fish-pill">🐟 <span id="gacha-fish-count">0</span></span>
             <button id="btn-close-gacha" class="pixel-btn pixel-btn-white icon-sq-btn" type="button" aria-label="關閉">✕</button>
@@ -680,7 +706,7 @@
         <div class="cat-shop-body">
           <div id="toy-shop-equipped-strip" class="cat-shop-owned-strip">裝備中：未裝備</div>
           <div id="toy-shop-list" class="cat-shop-list"></div>
-          <div class="toy-shop-hint">💡 遊戲入面撳左邊玩具掣，即可發動主動技能！</div>
+          <div class="toy-shop-hint">💡 每局最多發動 1 次玩具，用完先可以再補貨！</div>
         </div>
       </div>
     </div>
@@ -708,11 +734,11 @@
     <div id="pixel-toast" class="hidden" role="status" aria-live="polite">已複製！</div>
   </main>
 
-  <script src="js/sprites.js?v=12"></script>
-  <script src="js/audio.js?v=12"></script>
-  <script src="js/storage.js?v=12"></script>
-  <script src="js/qrcode.js?v=12"></script>
-  <script src="js/cosmetics_ui.js?v=12"></script>
-  <script src="js/game.js?v=12"></script>
+  <script src="js/sprites.js?v=13"></script>
+  <script src="js/audio.js?v=13"></script>
+  <script src="js/storage.js?v=13"></script>
+  <script src="js/qrcode.js?v=13"></script>
+  <script src="js/cosmetics_ui.js?v=13"></script>
+  <script src="js/game.js?v=13"></script>
 </body>
 </html>

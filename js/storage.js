@@ -36,7 +36,7 @@
       breed: '橘貓',
       color: '#E66B2C',
       cost: 0,
-      passive: '3 段變肥減速（-12%/-24%/-36%）・Combo +0.5×',
+      passive: '吃零食 3 段變肥增橫（-12%/-24%/-36%，全程生效）・Combo +0.5×',
       turboName: '閃電暴走 ×2.5！',
       turboShort: '⚡ 閃電暴走'
     },
@@ -46,27 +46,27 @@
       breed: '幸運黑貓',
       color: '#334155',
       cost: 75,
-      passive: '食 2 個金罐頭自動觸發 COMBO・22% 暗影閃避',
+      passive: '2 個金罐自動 COMBO・COMBO 變出 3 隻暗影分身（中陷阱消分身，否則 6 秒消失）',
       turboName: '暗影無敵分身！',
       turboShort: '⚡ 暗影無敵'
     },
     {
       id: 'munchkin',
       name: '麻糬',
-      breed: '短腿曼基貓',
+      breed: '三色花貓',
       color: '#D97706',
       cost: 90,
-      passive: '移速 -30%・隨機將陷阱變做金罐頭',
+      passive: '移速 -30%・接近陷阱時，有 50% 機會率將陷阱變為金罐頭',
       turboName: '彈力滾滾球！',
       turboShort: '⚡ 彈力滾球'
     },
     {
       id: 'maine',
       name: '毛毛',
-      breed: '威風緬因貓',
-      color: '#8D6E63',
+      breed: '長毛灰色英短',
+      color: '#8B95A5',
       cost: 110,
-      passive: '接食範圍 +35%・厚毛護體隨機 50% 免疫陷阱',
+      passive: '接食範圍 +35%・厚毛護體隨機 50% 免疫所有陷阱（含大陷阱）',
       turboName: '貓王咆哮清場！',
       turboShort: '⚡ 貓王咆哮'
     },
@@ -76,7 +76,7 @@
       breed: '灰白虎斑美短',
       color: '#FF5BB2',
       cost: 180,
-      passive: 'COMBO 自動吸食物＋大陷阱（需撳 PUSH 彈走，大陷阱快 15%、中招 +25% 懲罰）',
+      passive: 'COMBO 自動吸食物＋大陷阱（第2次起 PUSH 0.25s/0.15s 閃動，大陷阱快 15%）',
       turboName: '黑洞大吸力！',
       turboShort: '⚡ 黑洞吸力'
     }
@@ -131,7 +131,7 @@
       skill: { kind: 'comboGuard', comboTimeBonus: [1.0, 1.5, 2.2], hazardDmgReducePct: [30, 30, 30] }
     },
     {
-      id: 'angel', category: 'outfit', name: '聖潔天使翼', rarity: 'SSR', sprite: 'outfit_angel', desc: '蓬鬆發光冰藍羽翼裝',
+      id: 'angel', category: 'outfit', name: '聖潔天使禮服', rarity: 'SSR', sprite: 'outfit_angel', desc: '蓬鬆發光冰藍羽翼禮服',
       skill: { kind: 'hpSpeed', extraHp: [2, 3, 4], speedBonusPct: [18, 24, 32] }
     },
     {
@@ -140,7 +140,19 @@
     }
   ];
 
-  const ALL_COSMETICS = [...ACCESSORIES, ...OUTFITS];
+  // 2 SSR-Only Back Wings Items (背翼)
+  const WINGS = [
+    {
+      id: 'seraph_wings', category: 'wings', name: '熾天使光翼', rarity: 'SSR', sprite: 'wing_seraph', desc: '純白金邊神聖背翼，附帶星光羽翼光環',
+      skill: { kind: 'shieldHp', extraHp: [1, 2, 3], shieldIntervalSec: [10.0, 8.5, 7.0] }
+    },
+    {
+      id: 'demon_wings', category: 'wings', name: '暗夜幻彩魔翼', rarity: 'SSR', sprite: 'wing_demon', desc: '紫金暗夜傳說背翼，散發炫目幻彩星芒',
+      skill: { kind: 'scoreTurbo', scoreBonusPct: [25, 35, 50], turboChargeBonusPct: [25, 35, 50] }
+    }
+  ];
+
+  const ALL_COSMETICS = [...ACCESSORIES, ...OUTFITS, ...WINGS];
 
   const BADGE_META = {
     chickenStreak10: { id: 'chickenStreak10', label: '連續接中 10 塊雞肉乾', target: 10 },
@@ -148,7 +160,7 @@
     gamesPlayed5: { id: 'gamesPlayed5', label: '累積遊玩 5 局', target: 5 }
   };
 
-  // Cat Toys Shop (Active Skill Items)
+  // Cat Toys Shop (Active Skill Items — max 1 use per round, consumables cannot stack!)
   const TOYS = [
     {
       id: 'catnip',
@@ -158,8 +170,8 @@
       usesPerBuy: 1,
       sprite: 'toy_catnip',
       badge: '1次消耗',
-      skillName: '淨化吹風',
-      desc: '立即清走場上普通陷阱，並令之後 3 秒陷阱減速 40%'
+      skillName: '直線淨化',
+      desc: '消除距離貓咪直線範圍內最接近的陷阱（每局限用 1 次，用完先可再買）'
     },
     {
       id: 'silvervine',
@@ -169,8 +181,8 @@
       usesPerBuy: 3,
       sprite: 'toy_silvervine',
       badge: '3次消耗',
-      skillName: '木天蓼狂喜',
-      desc: '5 秒無敵防護罩（撞陷阱唔扣心）＋全場零食分數 ×1.5'
+      skillName: '召喚金罐頭',
+      desc: '立即掉落 3 個金罐頭！（每局限用 1 次，用完先可再買）'
     },
     {
       id: 'teaser',
@@ -181,7 +193,7 @@
       sprite: 'toy_teaser',
       badge: '永久持有',
       skillName: '開局隨時 COMBO',
-      desc: '永久道具！一開局隨時一鍵發動 COMBO TIME（冷卻 22 秒）'
+      desc: '永久道具！一開局隨時一鍵發動 COMBO TIME（每局限用 1 次）'
     }
   ];
 
@@ -206,12 +218,16 @@
       totalFish: 0,
       unlockedCats: ['milo'],
       selectedCat: 'milo',
+      restingCatId: null,
       unlockedAccessories: [],
       equippedAccessory: null,
       accessoryLevels: {},
       unlockedOutfits: [],
       equippedOutfit: null,
       outfitLevels: {},
+      unlockedWings: [],
+      equippedWings: null,
+      wingsLevels: {},
       toys: {
         catnipUses: 0,
         silvervineUses: 0,
@@ -307,6 +323,24 @@
       outfitLevels[id] = clampLevel(rawOutfitLevels[id] || 1);
     });
 
+    const validWingIds = new Set(WINGS.map((w) => w.id));
+    const unlockedWings = Array.isArray(raw.unlockedWings)
+      ? Array.from(new Set(raw.unlockedWings.filter((id) => validWingIds.has(id))))
+      : [];
+    const equippedWings = raw.equippedWings && unlockedWings.includes(raw.equippedWings)
+      ? raw.equippedWings
+      : null;
+
+    const wingsLevels = {};
+    const rawWingsLevels = raw.wingsLevels && typeof raw.wingsLevels === 'object' ? raw.wingsLevels : {};
+    unlockedWings.forEach((id) => {
+      wingsLevels[id] = clampLevel(rawWingsLevels[id] || 1);
+    });
+
+    const restingCatId = (unlockedCats.length > 1 && raw.restingCatId && unlockedCats.includes(raw.restingCatId))
+      ? raw.restingCatId
+      : null;
+
     const badges = def.badges;
     if (raw.badges && typeof raw.badges === 'object') {
       Object.keys(BADGE_META).forEach((k) => {
@@ -327,8 +361,8 @@
     const validToyIds = new Set(TOYS.map((t) => t.id));
     const rawToys = raw.toys && typeof raw.toys === 'object' ? raw.toys : {};
     const toys = {
-      catnipUses: Math.max(0, Math.floor(Number(rawToys.catnipUses) || 0)),
-      silvervineUses: Math.max(0, Math.floor(Number(rawToys.silvervineUses) || 0)),
+      catnipUses: Math.min(1, Math.max(0, Math.floor(Number(rawToys.catnipUses) || 0))),
+      silvervineUses: Math.min(3, Math.max(0, Math.floor(Number(rawToys.silvervineUses) || 0))),
       teaserOwned: Boolean(rawToys.teaserOwned),
       equippedToy: rawToys.equippedToy && validToyIds.has(rawToys.equippedToy) ? rawToys.equippedToy : null
     };
@@ -347,12 +381,16 @@
       totalFish: Math.max(0, Math.floor(Number(raw.totalFish) || 0)),
       unlockedCats,
       selectedCat,
+      restingCatId,
       unlockedAccessories: unlockedAcc,
       equippedAccessory: equippedAcc,
       accessoryLevels,
       unlockedOutfits,
       equippedOutfit,
       outfitLevels,
+      unlockedWings,
+      equippedWings,
+      wingsLevels,
       toys,
       unlockedTitles,
       lifetimeTrapsHit: Math.max(0, Math.floor(Number(raw.lifetimeTrapsHit) || 0)),
@@ -406,6 +444,26 @@
     return { ok: true, alreadyUnlocked: false, cat, totalFish: state.totalFish };
   }
 
+  function isCatResting(catId, stateOverride) {
+    const st = stateOverride || getState();
+    return Boolean(
+      st &&
+      Array.isArray(st.unlockedCats) &&
+      st.unlockedCats.length > 1 &&
+      st.restingCatId &&
+      st.restingCatId === catId
+    );
+  }
+
+  function setRestingCat(catId) {
+    const state = load();
+    state.restingCatId = (state.unlockedCats.length > 1 && catId && state.unlockedCats.includes(catId))
+      ? catId
+      : null;
+    save(state);
+    return state.restingCatId;
+  }
+
   function setSelectedCat(catId) {
     const state = load();
     if (!state.unlockedCats.includes(catId)) return false;
@@ -457,7 +515,7 @@
     };
   }
 
-  function recordRoundResult({ score, maxCombo, trapsHit, survivalSec, maxChickenStreak, bonusFish }) {
+  function recordRoundResult({ score, maxCombo, trapsHit, survivalSec, maxChickenStreak, bonusFish, isNormalRound }) {
     const state = load();
     const safeScore = Math.max(0, Math.floor(Number(score) || 0));
     const safeStreak = Math.max(0, Math.floor(Number(maxChickenStreak) || 0));
@@ -478,6 +536,11 @@
     state.bestComboEver = Math.max(state.bestComboEver || 0, safeMaxCombo);
     state.bestSurvivalSec = Math.max(state.bestSurvivalSec || 0, safeSurvivalSec);
     state.lifetimeTrapsHit = (state.lifetimeTrapsHit || 0) + safeTrapsHit;
+
+    // Multi-cat 1-round rest rule: after a normal round with >1 owned cat, played cat must rest 1 round
+    if (isNormalRound && state.unlockedCats.length > 1) {
+      state.restingCatId = state.selectedCat;
+    }
 
     const newlyUnlockedBadges = [];
     const updateBadge = (key, candidateValue) => {
@@ -526,6 +589,7 @@
       earnedFish,
       bonusFish: safeBonus,
       totalFish: state.totalFish,
+      restingCatId: state.restingCatId,
       newlyUnlockedBadges,
       newlyUnlockedTitles,
       unlockedTitles: state.unlockedTitles.slice(),
@@ -544,8 +608,14 @@
     return OUTFITS.find((o) => o.id === id) || null;
   }
 
+  function getWingsById(id) {
+    return WINGS.find((w) => w.id === id) || null;
+  }
+
   function getCosmeticById(category, id) {
-    return category === 'outfit' ? getOutfitById(id) : getAccessoryById(id);
+    if (category === 'outfit') return getOutfitById(id);
+    if (category === 'wings') return getWingsById(id);
+    return getAccessoryById(id);
   }
 
   function getCosmeticLevel(category, id) {
@@ -554,6 +624,10 @@
     if (category === 'outfit') {
       if (!state.unlockedOutfits.includes(id)) return 0;
       return clampLevel(state.outfitLevels[id] || 1);
+    }
+    if (category === 'wings') {
+      if (!state.unlockedWings || !state.unlockedWings.includes(id)) return 0;
+      return clampLevel((state.wingsLevels && state.wingsLevels[id]) || 1);
     }
     if (!state.unlockedAccessories.includes(id)) return 0;
     return clampLevel(state.accessoryLevels[id] || 1);
@@ -625,6 +699,13 @@
         : 0;
       applyItem(outfit, lv);
     }
+    if (state.equippedWings) {
+      const wings = getWingsById(state.equippedWings);
+      const lv = state.unlockedWings && state.unlockedWings.includes(state.equippedWings)
+        ? clampLevel((state.wingsLevels && state.wingsLevels[state.equippedWings]) || 1)
+        : 0;
+      applyItem(wings, lv);
+    }
 
     return sum;
   }
@@ -643,9 +724,12 @@
     const item = getCosmeticById(category, id);
     if (!item) return { ok: false, reason: 'not_found', missing: 0 };
 
-    const isOutfit = category === 'outfit';
-    const ownedList = isOutfit ? state.unlockedOutfits : state.unlockedAccessories;
-    const levelsMap = isOutfit ? state.outfitLevels : state.accessoryLevels;
+    const ownedList = category === 'outfit'
+      ? state.unlockedOutfits
+      : (category === 'wings' ? state.unlockedWings : state.unlockedAccessories);
+    const levelsMap = category === 'outfit'
+      ? state.outfitLevels
+      : (category === 'wings' ? state.wingsLevels : state.accessoryLevels);
     if (!ownedList.includes(id)) {
       return { ok: false, reason: 'not_owned', missing: 0, item };
     }
@@ -682,10 +766,13 @@
 
   function pickWeightedCosmetic(pool, state) {
     const weights = pool.map((item) => {
-      const isOutfit = item.category === 'outfit';
-      const owned = isOutfit ? state.unlockedOutfits.includes(item.id) : state.unlockedAccessories.includes(item.id);
+      const cat = item.category;
+      const owned = cat === 'outfit'
+        ? state.unlockedOutfits.includes(item.id)
+        : (cat === 'wings' ? state.unlockedWings.includes(item.id) : state.unlockedAccessories.includes(item.id));
       if (!owned) return 2.5;
-      const lv = clampLevel((isOutfit ? state.outfitLevels[item.id] : state.accessoryLevels[item.id]) || 1);
+      const lMap = cat === 'outfit' ? state.outfitLevels : (cat === 'wings' ? state.wingsLevels : state.accessoryLevels);
+      const lv = clampLevel((lMap && lMap[item.id]) || 1);
       return lv < MAX_COSMETIC_LEVEL ? 1.0 : 0.5;
     });
     const total = weights.reduce((a, b) => a + b, 0);
@@ -722,9 +809,13 @@
 
       const pool = ALL_COSMETICS.filter((c) => c.rarity === rarity);
       const item = pickWeightedCosmetic(pool, state);
-      const isOutfit = item.category === 'outfit';
-      const ownedList = isOutfit ? state.unlockedOutfits : state.unlockedAccessories;
-      const levelsMap = isOutfit ? state.outfitLevels : state.accessoryLevels;
+      const cat = item.category;
+      const ownedList = cat === 'outfit'
+        ? state.unlockedOutfits
+        : (cat === 'wings' ? state.unlockedWings : state.unlockedAccessories);
+      const levelsMap = cat === 'outfit'
+        ? state.outfitLevels
+        : (cat === 'wings' ? state.wingsLevels : state.accessoryLevels);
 
       if (!ownedList.includes(item.id)) {
         ownedList.push(item.id);
@@ -760,13 +851,16 @@
     const state = getState();
     const headwearOwned = state.unlockedAccessories.length;
     const outfitOwned = state.unlockedOutfits.length;
+    const wingsOwned = state.unlockedWings ? state.unlockedWings.length : 0;
     return {
-      ownedCount: headwearOwned + outfitOwned,
+      ownedCount: headwearOwned + outfitOwned + wingsOwned,
       totalCount: ALL_COSMETICS.length,
       headwearOwned,
       headwearTotal: ACCESSORIES.length,
       outfitOwned,
-      outfitTotal: OUTFITS.length
+      outfitTotal: OUTFITS.length,
+      wingsOwned,
+      wingsTotal: WINGS.length
     };
   }
 
@@ -794,6 +888,21 @@
     }
     if (state.unlockedOutfits.includes(id)) {
       state.equippedOutfit = id;
+      save(state);
+      return true;
+    }
+    return false;
+  }
+
+  function equipWings(id) {
+    const state = load();
+    if (id === null || id === 'none') {
+      state.equippedWings = null;
+      save(state);
+      return true;
+    }
+    if (state.unlockedWings && state.unlockedWings.includes(id)) {
+      state.equippedWings = id;
       save(state);
       return true;
     }
@@ -851,15 +960,21 @@
     if (toy.type === 'permanent' && state.toys.teaserOwned) {
       return { ok: false, reason: 'already_owned', toy, totalFish: state.totalFish, uses: Infinity };
     }
+    if (id === 'catnip' && (state.toys.catnipUses || 0) > 0) {
+      return { ok: false, reason: 'already_stocked', toy, totalFish: state.totalFish, uses: state.toys.catnipUses };
+    }
+    if (id === 'silvervine' && (state.toys.silvervineUses || 0) > 0) {
+      return { ok: false, reason: 'already_stocked', toy, totalFish: state.totalFish, uses: state.toys.silvervineUses };
+    }
     if (state.totalFish < toy.cost) {
       return { ok: false, reason: 'insufficient', missing: toy.cost - state.totalFish, toy, totalFish: state.totalFish };
     }
 
     state.totalFish -= toy.cost;
     if (id === 'catnip') {
-      state.toys.catnipUses = (state.toys.catnipUses || 0) + toy.usesPerBuy;
+      state.toys.catnipUses = 1;
     } else if (id === 'silvervine') {
-      state.toys.silvervineUses = (state.toys.silvervineUses || 0) + toy.usesPerBuy;
+      state.toys.silvervineUses = 3;
     } else if (id === 'teaser') {
       state.toys.teaserOwned = true;
     }
@@ -926,6 +1041,7 @@
     BREAKTHROUGH_TITLES,
     ACCESSORIES,
     OUTFITS,
+    WINGS,
     ALL_COSMETICS,
     RARITY_CONFIG,
     LEVEL_TIERS,
@@ -940,6 +1056,8 @@
     getState,
     getCatById,
     buyCat,
+    isCatResting,
+    setRestingCat,
     getToyById,
     getToyUses,
     buyToy,
@@ -951,6 +1069,7 @@
     recordRoundResult,
     getAccessoryById,
     getOutfitById,
+    getWingsById,
     getCosmeticById,
     getCosmeticLevel,
     formatCosmeticSkill,
@@ -961,6 +1080,7 @@
     getCollectionStats,
     equipAccessory,
     equipOutfit,
+    equipWings,
     setPlayerName,
     setSelectedCat,
     markIntroRoundCompleted,

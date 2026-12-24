@@ -74,9 +74,9 @@
     'k': '#2A2D3E', // Black cat dark charcoal coat
     'z': '#434861', // Black cat fur sheen
     'y': '#FFE066', // Black cat glowing golden eyes
-    'm': '#8D6E63', // Maine Coon warm taupe coat
-    'q': '#5D4037', // Maine Coon dark mocha stripe
-    'j': '#BCAAA4'  // Maine Coon light fur highlight
+    'm': '#8B95A5', // 長毛灰色英短 plush blue-grey fur
+    'q': '#5C6678', // 長毛灰色英短 deep grey fluff shade
+    'j': '#CDD5E1'  // 長毛灰色英短 soft silver-grey long-hair highlight
   };
 
   // Cat sprites: 18 x 18
@@ -244,51 +244,74 @@
   const SHADOW_HAPPY = toShadow(LUNA_HAPPY, false);
   const SHADOW_DIZZY = toShadow(LUNA_DIZZY, true);
 
-  // Leon (Majestic Maine Coon): tall lynx ear tufts + fluffy cream mane + taupe tabby
-  const toMaine = (rows, shiftDown) => rows.map((r, rowIdx) => {
-    const baseIdx = rowIdx - (shiftDown ? 1 : 0);
+  // 毛毛 (長毛灰色英短貓): plush round blue-grey head, wide fluffy silver-grey cheeks & chest ruff, warm amber eyes
+  const toGreyBSH = (rows, isDizzy, isHappy) => rows.map((r, rowIdx) => {
     let out = r
       .replaceAll('G', 'm')
       .replaceAll('D', 'q')
-      .replaceAll('L', 'j')
-      .replaceAll('WWWWWW', 'CCCCCC');
-    // Fluffy lynx ear tufts on top corners
-    if (baseIdx === 0) {
-      out = 'KKK' + out.slice(3, 15) + 'KKK';
-    } else if (baseIdx === 1) {
-      out = 'Kq' + out.slice(2, 16) + 'qK';
-    }
-    // Wide royal fluffy cream mane on torso
-    if (baseIdx >= 10 && baseIdx <= 13) {
-      out = out.replace('mCCCCCCm', 'CCCCCCCC');
-      out = out.replace('jCCCCCCj', 'CCCCCCCC');
+      .replaceAll('L', 'j');
+    // Make head & cheeks extra fluffy and round (long-haired ruff!)
+    if (rowIdx === 0) out = '.KKK..........KKK.';
+    else if (rowIdx === 1) out = 'KqPKK..KKKK..KKPqK';
+    else if (rowIdx === 3) out = 'KjmmmmjmmmmjmmmmjK';
+    else if (rowIdx === 4) out = 'KjmmjmjmmmmjmjmmjK';
+    else if (rowIdx === 8) out = isHappy ? 'KjPPjmWWNNWWmjPPjK' : 'KjPPmmWWNNWWmmPPjK';
+    else if (rowIdx === 9) out = isDizzy ? 'KjjjmmWWKKWWmmjjjK' : 'KjjjmmWWKKWWmmjjjK';
+    else if (rowIdx === 10) out = 'KjWWjjjWWWWjjjWWjK';
+    else if (rowIdx === 11) out = 'KjqWWWWWWWWWWWWqjK';
+    else if (rowIdx === 12) out = '.KmjWWWWWWWWWWjmK.';
+    else if (rowIdx === 13) out = '.KmmjWWWWWWWWjmmK.';
+    else if (rowIdx === 14) out = '.KmmqWWWWWWWWqmqqK';
+    else if (rowIdx === 15) out = '..KKKWWWWWWWWKKqK.';
+    // Warm amber-gold British Shorthair eyes on non-dizzy, non-happy frames
+    if (!isDizzy && !isHappy && rowIdx >= 5 && rowIdx <= 7) {
+      out = out.replaceAll('KWKK', 'KoKK');
     }
     return out;
   });
-  const MAINE_IDLE_0 = toMaine(fixMouth(LUNA_IDLE_0), false);
-  const MAINE_IDLE_1 = toMaine(fixMouth(LUNA_IDLE_1), true);
-  const MAINE_RUN_0 = toMaine(fixMouth(LUNA_RUN_0), false);
-  const MAINE_RUN_1 = toMaine(fixMouth(LUNA_RUN_1), false);
-  const MAINE_HAPPY = toMaine(LUNA_HAPPY, false);
-  const MAINE_DIZZY = toMaine(LUNA_DIZZY, false);
+  const MAINE_IDLE_0 = toGreyBSH(fixMouth(LUNA_IDLE_0), false, false);
+  const MAINE_IDLE_1 = [
+    '..................',
+    '.KKK..........KKK.',
+    'KqPKK..KKKK..KKPqK',
+    'KqmqqKKmmmmKKqqmqK',
+    'KjmmmmjmmmmjmmmmjK',
+    'KjmmjmjmmmmjmjmmjK',
+    'KmmmmKKKKmmKKKKmmK',
+    'KmmmKyoKKmmKyoKmmK',
+    'KmmmmKKKKmmKKKKmmK',
+    'KjPPmmWWNNWWmmPPjK',
+    'KjjjmmWWKKWWmmjjjK',
+    'KjWWjjjWWWWjjjWWjK',
+    'KjqWWWWWWWWWWWWqjK',
+    '.KmjWWWWWWWWWWjmK.',
+    '.KmmqWWWWWWWWqmqqK',
+    '..KKKWWWWWWWWKKqK.',
+    '...KjjK.KK.KjjK...',
+    '...KKKK....KKKK...'
+  ];
+  const MAINE_RUN_0 = toGreyBSH(fixMouth(LUNA_RUN_0), false, false);
+  const MAINE_RUN_1 = toGreyBSH(fixMouth(LUNA_RUN_1), false, false);
+  const MAINE_HAPPY = toGreyBSH(LUNA_HAPPY, false, true);
+  const MAINE_DIZZY = toGreyBSH(LUNA_DIZZY, true, false);
 
-  // Mochi (Short-legged Munchkin): cream-caramel calico drawn 2px lower with stubby legs!
+  // 麻糬 (三色花曼基貓): crisp white base coat + orange patch (left) + black patch (right), stubby legs!
   const MUNCHKIN_IDLE_0 = [
     '..................',
     '..................',
     '.KKK..........KKK.',
-    'KYPKK..KKKK..KKPYK',
-    'KYOYOKKOOOOOOKOOYK',
-    'KYYYYWYYYYYYWYYYYK',
-    'KYYYYKKYYYYKKYYYYK',
-    'KYYYKWKKYYKWKKYYYK',
-    'KYYYKKKKYYKKKKYYYK',
-    'KPPYGGWWNNWWGGYPPK',
-    '.KYYYOOWKKWOOYYYK.',
-    '.KKWWWWWWWWWWWWKK.',
-    'KOOOWWWWWWWWWWOOOK',
-    'KYYWWWWWWWWWWWWYYK',
-    'KOOOOWWWWWWWWOOOOK',
+    'KOPKK..KKKK..KKzkK',
+    'KOOTOKKWWWWKKzzkkK',
+    'KOTTOWWWWWWWWkkzkK',
+    'KOOOWKKWWWWKKWzkkK',
+    'KWWWKWKKWWKWKKWkkK',
+    'KWWWKKKKWWKKKKWWWK',
+    'KPPWWWWWNNWWWWWPPK',
+    '.KOWWWWWKKWWWWzkK.',
+    '.KKOTWWWWWWWWkkKK.',
+    'KOOTWWWWWWWWWWzzkK',
+    'KOOOWWWWWWWWWWWzkK',
+    'KOTWWWWWWWWWWWWkkK',
     '.KKKWWWWWWWWWWKKK.',
     '..KWWKK....KKWWK..',
     '..KKKK......KKKK..'
@@ -298,17 +321,17 @@
     '..................',
     '..................',
     '.KKK..........KKK.',
-    'KYPKK..KKKK..KKPYK',
-    'KYOYOKKOOOOOOKOOYK',
-    'KYYYYWYYYYYYWYYYYK',
-    'KYYYYKKYYYYKKYYYYK',
-    'KYYYKWKKYYKWKKYYYK',
-    'KYYYKKKKYYKKKKYYYK',
-    'KPPYGGWWNNWWGGYPPK',
-    '.KYYYOOWKKWOOYYYK.',
-    '.KKWWWWWWWWWWWWKK.',
-    'KOOOWWWWWWWWWWOOOK',
-    'KYYWWWWWWWWWWWWYYK',
+    'KOPKK..KKKK..KKzkK',
+    'KOOTOKKWWWWKKzzkkK',
+    'KOTTOWWWWWWWWkkzkK',
+    'KOOOWKKWWWWKKWzkkK',
+    'KWWWKWKKWWKWKKWkkK',
+    'KWWWKKKKWWKKKKWWWK',
+    'KPPWWWWWNNWWWWWPPK',
+    '.KOWWWWWKKWWWWzkK.',
+    '.KKOTWWWWWWWWkkKK.',
+    'KOOTWWWWWWWWWWzzkK',
+    'KOTWWWWWWWWWWWWkkK',
     '.KKKWWWWWWWWWWKKK.',
     '..KWWKK....KKWWK..',
     '..KKKK......KKKK..'
@@ -317,17 +340,17 @@
     '..................',
     '..................',
     '.KKK..........KKK.',
-    'KYPKK..KKKK..KKPYK',
-    'KYOYOKKOOOOOOKOOYK',
-    'KYYYYWYYYYYYWYYYYK',
-    'KYYYYKKYYYYKKYYYYK',
-    'KYYYKWKKYYKWKKYYYK',
-    'KYYYKKKKYYKKKKYYYK',
-    'KPPYGGWWNNWWGGYPPK',
-    '.KYYYOOWKKWOOYYYK.',
-    '.KKWWWWWWWWWWWWKK.',
-    'KOOOWWWWWWWWWWOOOK',
-    'KYYWWWWWWWWWWWWYYK',
+    'KOPKK..KKKK..KKzkK',
+    'KOOTOKKWWWWKKzzkkK',
+    'KOTTOWWWWWWWWkkzkK',
+    'KOOOWKKWWWWKKWzkkK',
+    'KWWWKWKKWWKWKKWkkK',
+    'KWWWKKKKWWKKKKWWWK',
+    'KPPWWWWWNNWWWWWPPK',
+    '.KOWWWWWKKWWWWzkK.',
+    '.KKOTWWWWWWWWkkKK.',
+    'KOOTWWWWWWWWWWzzkK',
+    'KOTWWWWWWWWWWWWkkK',
     '.KKKWWWWWWWWWWKKK.',
     '.KWWKKK....KKKWWK.',
     '.KKKK........KKKK.',
@@ -337,17 +360,17 @@
     '..................',
     '..................',
     '.KKK..........KKK.',
-    'KYPKK..KKKK..KKPYK',
-    'KYOYOKKOOOOOOKOOYK',
-    'KYYYYWYYYYYYWYYYYK',
-    'KYYYYKKYYYYKKYYYYK',
-    'KYYYKWKKYYKWKKYYYK',
-    'KYYYKKKKYYKKKKYYYK',
-    'KPPYGGWWNNWWGGYPPK',
-    '.KYYYOOWKKWOOYYYK.',
-    '.KKWWWWWWWWWWWWKK.',
-    'KOOOWWWWWWWWWWOOOK',
-    'KYYWWWWWWWWWWWWYYK',
+    'KOPKK..KKKK..KKzkK',
+    'KOOTOKKWWWWKKzzkkK',
+    'KOTTOWWWWWWWWkkzkK',
+    'KOOOWKKWWWWKKWzkkK',
+    'KWWWKWKKWWKWKKWkkK',
+    'KWWWKKKKWWKKKKWWWK',
+    'KPPWWWWWNNWWWWWPPK',
+    '.KOWWWWWKKWWWWzkK.',
+    '.KKOTWWWWWWWWkkKK.',
+    'KOOTWWWWWWWWWWzzkK',
+    'KOTWWWWWWWWWWWWkkK',
     '.KKKWWWWWWWWWWKKK.',
     '...KWWKKKKKKWWK...',
     '...KKKK....KKKK...',
@@ -357,18 +380,18 @@
     '..................',
     '..................',
     '.KKK..........KKK.',
-    'KYPKK..KKKK..KKPYK',
-    'KYOYOKKOOOOOOKOOYK',
-    'KYYYYWYYYYYYWYYYYK',
-    'KYYYYKKYYYYKKYYYYK',
-    'KYYYKYYKYYKYYKYYYK',
-    'KPPYYYYYYYYYYYYPPK',
-    'KPPPYYWWNNWWYYPPPK',
-    '.KYYYOOWKKWOOYYYK.',
-    '.KKWWWWWWWWWWWWKK.',
-    'KOOOWWWWWWWWWWOOOK',
-    'KYYWWWWWWWWWWWWYYK',
-    'KOOOOWWWWWWWWOOOOK',
+    'KOPKK..KKKK..KKzkK',
+    'KOOTOKKWWWWKKzzkkK',
+    'KOTTOWWWWWWWWkkzkK',
+    'KOOOWKKWWWWKKWzkkK',
+    'KWWWKWWKWWKWWKWkkK',
+    'KPPWWWWWWWWWWWWPPK',
+    'KPPPWWWWNNWWWWPPPK',
+    '.KOWWWWWKKWWWWzkK.',
+    '.KKOTWWWWWWWWkkKK.',
+    'KOOTWWWWWWWWWWzzkK',
+    'KOOOWWWWWWWWWWWzkK',
+    'KOTWWWWWWWWWWWWkkK',
     '.KKKWWWWWWWWWWKKK.',
     '..KWWKK....KKWWK..',
     '..KKKK......KKKK..'
@@ -377,18 +400,18 @@
     '..................',
     '..................',
     '.KKK..........KKK.',
-    'KYPKK..KKKK..KKPYK',
-    'KYOYOKKOOOOOOKOOYK',
-    'KYYYYWYYYYYYWYYYYK',
-    'KYYKYKYYYYYYKYKYYK',
-    'KYYYKKYYYYYYKKYYYK',
-    'KYYKYKYYYYYYKYKYYK',
-    'KPPYGGWWNNWWGGYPPK',
-    '.KYYYOOWKKWOOYYYK.',
-    '.KKWWWWWWWWWWWWKK.',
-    'KOOOWWWWWWWWWWOOOK',
-    'KYYWWWWWWWWWWWWYYK',
-    'KOOOOWWWWWWWWOOOOK',
+    'KOPKK..KKKK..KKzkK',
+    'KOOTOKKWWWWKKzzkkK',
+    'KOTTOWWWWWWWWkkzkK',
+    'KWWKWKWWWWWWKWKzkK',
+    'KWWWKKWWWWWWKKWkkK',
+    'KWWKWKWWWWWWKWKWWK',
+    'KPPWWWWWNNWWWWWPPK',
+    '.KOWWWWWKKWWWWzkK.',
+    '.KKOTWWWWWWWWkkKK.',
+    'KOOTWWWWWWWWWWzzkK',
+    'KOOOWWWWWWWWWWWzkK',
+    'KOTWWWWWWWWWWWWkkK',
     '.KKKWWWWWWWWWWKKK.',
     '..KWWKK....KKWWK..',
     '..KKKK......KKKK..'
@@ -942,6 +965,58 @@
     '................'
   ];
 
+  // Spoiled Bad Can Trap (16x16 — crooked dented toxic can w/ green stink fumes & red X!)
+  const ITEM_BAD_CAN = [
+    '..E...E...g.....',
+    '...E...g...E....',
+    '....KKKKKKKK....',
+    '..KKhhUUUUhhKK..',
+    '.KhUUUUhhUUhVhK.',
+    '.KKVVKKKKKKVVKK.',
+    '.KhhhUUUUUUUhKK.',
+    '.KhUgvvvvvvgUhK.',
+    '.KhUgvWvvWvUhKK.',
+    '.KhUgvvWWvvUhKK.',
+    '.KhUgvWvvWvUhKK.',
+    '.KhUgvvvvvvgUhK.',
+    '.KhhhUUUUUUUhKK.',
+    '.KVhUUUUUUUUhVK.',
+    '..KKhhhhhhhhKK..',
+    '....KKKKKKKK....'
+  ];
+
+  // SSR Back Wing 1: 熾天使光翼 (24x12 — symmetrical feathered white/ice-cyan/gold)
+  const WING_SERAPH = [
+    '.KKKKKK..........KKKKKK.',
+    'KWWWWSSK........KSSWWWWK',
+    'KWWwwwWSK......KSWwwwWWK',
+    'KWWwaaWSK......KSWaawWWK',
+    '.KKWwaWWK......KWWawWKK.',
+    '..KWWwwWK......KWwwWWK..',
+    '..KWWwaWK......KWawWWK..',
+    '...KWWSSK......KSSWWK...',
+    '...KKwWAK......KAWwKK...',
+    '....KWWK........KWWK....',
+    '.....KK..........KK.....',
+    '........................'
+  ];
+
+  // SSR Back Wing 2: 暗夜幻彩魔翼 (24x12 — symmetrical scalloped obsidian/violet/neon-pink/gold)
+  const WING_DEMON = [
+    'KKKKKK............KKKKKK',
+    'KMSkkkKK........KKkkkSMK',
+    'KkvUUzzkK......KkzzUUvkK',
+    'KkkvUUzzK......KzzUUvkkK',
+    '.KKkkMzKK......KKzMkkKK.',
+    '..KkvUUzK......KzUUvkK..',
+    '..KKkMzKK......KKzMkKK..',
+    '...KMSKK........KKSMK...',
+    '....KK............KK....',
+    '........................',
+    '........................',
+    '........................'
+  ];
+
   // Align Luna's idle/run frames cleanly
   const RAW_GRIDS = {
     luna_idle_0: fixMouth(LUNA_IDLE_0),
@@ -994,9 +1069,12 @@
     outfit_kimono: OUTFIT_KIMONO,
     outfit_angel: OUTFIT_ANGEL,
     outfit_galaxy: OUTFIT_GALAXY,
+    wing_seraph: WING_SERAPH,
+    wing_demon: WING_DEMON,
     item_chicken: ITEM_CHICKEN,
     item_salmon: ITEM_SALMON,
     item_golden: ITEM_GOLDEN,
+    item_bad_can: ITEM_BAD_CAN,
     item_onion: ITEM_ONION,
     item_chocolate: ITEM_CHOCOLATE,
     item_hairball: ITEM_HAIRBALL,
@@ -1051,6 +1129,12 @@
     kimono: { sprite: 'outfit_kimono', ox: 1, oy: 10, dizzyOy: 10, idle1Oy: 11 },
     angel: { sprite: 'outfit_angel', ox: 0, oy: 10, dizzyOy: 10, idle1Oy: 11 },
     galaxy: { sprite: 'outfit_galaxy', ox: 0, oy: 10, dizzyOy: 10, idle1Oy: 11 }
+  };
+
+  // SSR Back Wings anchor offsets relative to the 18x18 cat sprite grid (2 total)
+  const WING_OFFSETS = {
+    seraph_wings: { sprite: 'wing_seraph', ox: -3, oy: 7, dizzyOy: 7, idle1Oy: 8 },
+    demon_wings: { sprite: 'wing_demon', ox: -3, oy: 7, dizzyOy: 7, idle1Oy: 8 }
   };
 
   const cache = {};
@@ -1145,22 +1229,76 @@
     const eff = opts || {};
     const accLv = (accessoryId && ACC_OFFSETS[accessoryId]) ? Math.max(1, Math.min(3, Number(eff.accLevel) || 1)) : 0;
     const outLv = (outfitId && OUTFIT_OFFSETS[outfitId]) ? Math.max(1, Math.min(3, Number(eff.outfitLevel) || 1)) : 0;
+    const wingsId = eff.wingsId || null;
+    const wingsLv = (wingsId && WING_OFFSETS[wingsId]) ? Math.max(1, Math.min(3, Number(eff.wingsLevel) || 1)) : 0;
     const accRarity = eff.accRarity || 'R';
     const outRarity = eff.outfitRarity || 'R';
+    const wingsRarity = eff.wingsRarity || 'SSR';
     const t = Number(eff.time) || 0;
-    const maxLv = Math.max(accLv, outLv);
-    const topRarity = accLv >= outLv ? accRarity : outRarity;
+    const maxLv = Math.max(accLv, outLv, wingsLv);
+    const rRank = (r) => (r === 'SSR' ? 3 : (r === 'SR' ? 2 : 1));
+    let highestRarityRank = 0;
+    if (accLv > 0) highestRarityRank = Math.max(highestRarityRank, rRank(accRarity));
+    if (outLv > 0) highestRarityRank = Math.max(highestRarityRank, rRank(outRarity));
+    if (wingsLv > 0) highestRarityRank = Math.max(highestRarityRank, rRank(wingsRarity));
+    const topRarity = highestRarityRank >= 3 ? 'SSR' : (highestRarityRank === 2 ? 'SR' : 'R');
 
-    // 1. Behind-cat aura (LV.2+) & rotating prismatic rainbow halo ring + beams (LV.3 MAX)
-    if (maxLv >= 2) {
+    // 1. Rarity-driven Aura (CLEAR R < SR < SSR distinction even at LV.1!)
+    if (highestRarityRank >= 2 || maxLv >= 2) {
       ctx.save();
-      const auraR = (catW * s) * (maxLv >= 3 ? 0.86 : 0.68);
-      const glowCol = RARITY_GLOW[topRarity] || '#38BDF8';
-      ctx.globalAlpha = maxLv >= 3 ? 0.30 : 0.22;
+      const auraScale = highestRarityRank >= 3
+        ? (maxLv >= 3 ? 0.94 : (maxLv >= 2 ? 0.84 : 0.74))
+        : (highestRarityRank === 2
+          ? (maxLv >= 3 ? 0.82 : (maxLv >= 2 ? 0.72 : 0.60))
+          : (maxLv >= 2 ? 0.58 : 0.45));
+      const auraR = (catW * s) * auraScale;
+      const glowCol = highestRarityRank >= 3
+        ? (Math.sin(t * 6) > 0 ? '#FF5BB2' : '#FFD93D')
+        : (RARITY_GLOW[topRarity] || '#38BDF8');
+      ctx.globalAlpha = highestRarityRank >= 3
+        ? (0.24 + Math.sin(t * 5.5) * 0.06)
+        : (highestRarityRank === 2 ? 0.20 : 0.16);
       ctx.fillStyle = glowCol;
       ctx.beginPath();
       ctx.arc(Math.round(cx), Math.round(cy - 1 * s), Math.round(auraR), 0, Math.PI * 2);
       ctx.fill();
+
+      // SR+ even at LV.1: violet rising starlight dots flanking cat
+      if (highestRarityRank === 2) {
+        for (let i = 0; i < 4; i++) {
+          const ang = t * 1.4 + (i * Math.PI) / 2;
+          const sx = cx + Math.cos(ang) * (auraR * 0.92);
+          const sy = (cy - 1 * s) + Math.sin(ang) * (auraR * 0.78);
+          drawPixelSparkle(ctx, sx, sy, s * 0.75, i % 2 === 0 ? '#C084FC' : '#FFFFFF');
+        }
+      }
+
+      // SSR even at LV.1: radiant pulsing golden-magenta rays + orbiting stars!
+      if (highestRarityRank >= 3) {
+        const rayCount = maxLv >= 3 ? 8 : (maxLv >= 2 ? 6 : 4);
+        ctx.globalAlpha = maxLv >= 3 ? 0.66 : 0.45;
+        for (let r = 0; r < rayCount; r++) {
+          const ra = t * 0.95 + (r * Math.PI * 2) / rayCount;
+          const x1 = cx + Math.cos(ra) * (auraR * 0.74);
+          const y1 = cy - 2 * s + Math.sin(ra) * (auraR * 0.74);
+          const x2 = cx + Math.cos(ra) * (auraR * (maxLv >= 3 ? 1.32 : 1.15));
+          const y2 = cy - 2 * s + Math.sin(ra) * (auraR * (maxLv >= 3 ? 1.32 : 1.15));
+          ctx.strokeStyle = r % 2 === 0 ? '#FFD93D' : RAINBOW_COLS[r % RAINBOW_COLS.length];
+          ctx.lineWidth = Math.max(1.5, s * 0.72);
+          ctx.beginPath();
+          ctx.moveTo(Math.round(x1), Math.round(y1));
+          ctx.lineTo(Math.round(x2), Math.round(y2));
+          ctx.stroke();
+        }
+        const starCount = maxLv >= 3 ? 6 : 3;
+        ctx.globalAlpha = 0.92;
+        for (let k = 0; k < starCount; k++) {
+          const ang = t * 2.2 + (k * Math.PI * 2) / starCount;
+          const sx = cx + Math.cos(ang) * (auraR * 0.98);
+          const sy = (cy - 2 * s) + Math.sin(ang) * (auraR * 0.80);
+          drawPixelSparkle(ctx, sx, sy, s * 0.95, RAINBOW_COLS[k % RAINBOW_COLS.length]);
+        }
+      }
 
       if (maxLv >= 3) {
         // Rotating 12-segment Rainbow Y2K Halo Ring
@@ -1175,23 +1313,37 @@
           ctx.fillStyle = RAINBOW_COLS[i % RAINBOW_COLS.length];
           ctx.fillRect(Math.round(rx - dotSz / 2), Math.round(ry - dotSz / 2), dotSz, dotSz);
         }
-        // 8 golden starlight beams behind cat
-        ctx.globalAlpha = 0.62;
-        for (let r = 0; r < 8; r++) {
-          const ra = t * 0.95 + (r * Math.PI) / 4;
-          const x1 = cx + Math.cos(ra) * (auraR * 0.78);
-          const y1 = cy - 2 * s + Math.sin(ra) * (auraR * 0.78);
-          const x2 = cx + Math.cos(ra) * (auraR * 1.28);
-          const y2 = cy - 2 * s + Math.sin(ra) * (auraR * 1.28);
-          ctx.strokeStyle = r % 2 === 0 ? '#FFD93D' : RAINBOW_COLS[r % RAINBOW_COLS.length];
-          ctx.lineWidth = Math.max(1.5, s * 0.72);
-          ctx.beginPath();
-          ctx.moveTo(Math.round(x1), Math.round(y1));
-          ctx.lineTo(Math.round(x2), Math.round(y2));
-          ctx.stroke();
-        }
       }
       ctx.restore();
+    }
+
+    // 1b. SSR Back Wings Layer (drawn BEHIND base cat sprite with gentle flap animation!)
+    if (wingsId && WING_OFFSETS[wingsId]) {
+      const wcfg = WING_OFFSETS[wingsId];
+      let woy = wcfg.oy + catYOff;
+      if (pose === 'idle_1') woy = wcfg.idle1Oy + catYOff;
+      if (pose === 'dizzy') woy = wcfg.dizzyOy + catYOff;
+      const wSpr = getSpriteCanvas(wcfg.sprite);
+      const wScaleBoost = wingsLv >= 3 ? 1.20 : (wingsLv >= 2 ? 1.10 : 1.0);
+      const ws = s * wScaleBoost;
+      const baseWW = wSpr.width * s;
+      const baseWH = wSpr.height * s;
+      const ww = wSpr.width * ws;
+      const wh = wSpr.height * ws;
+      const flapScaleY = 1 + Math.sin(t * 7.5) * 0.08;
+      const flapLift = Math.sin(t * 7.5) * s * 0.65;
+      const wox = flipX ? (catW - wcfg.ox - wSpr.width) : wcfg.ox;
+      const wxPx = x + wox * s - (ww - baseWW) / 2;
+      const wyPx = y + woy * s - (wh - baseWH) / 2 + flapLift;
+      ctx.save();
+      ctx.translate(Math.round(wxPx + ww / 2), Math.round(wyPx + wh / 2));
+      ctx.scale(1, flapScaleY);
+      draw(ctx, wcfg.sprite, -ww / 2, -wh / 2, ws, flipX);
+      ctx.restore();
+      // Shimmering wingtip sparkles
+      const tipCol = wingsId === 'demon_wings' ? '#FF5BB2' : '#FFD93D';
+      drawPixelSparkle(ctx, wxPx + s * 1.2, wyPx + wh * 0.25, s * (wingsLv >= 2 ? 1.0 : 0.72), tipCol);
+      drawPixelSparkle(ctx, wxPx + ww - s * 1.2, wyPx + wh * 0.25, s * (wingsLv >= 2 ? 1.0 : 0.72), '#FFFFFF');
     }
 
     // 2. Base Cat Sprite
@@ -1346,7 +1498,10 @@
     if (!spr) return;
     const s = scale || 2;
     const lv = Math.max(0, Math.min(3, Number(level) || 0));
-    const pad = lv >= 2 ? 5 : 2;
+    const rar = rarity || 'R';
+    const isSSR = rar === 'SSR';
+    const isSR = rar === 'SR';
+    const pad = (isSSR || isSR || lv >= 2) ? 5 : 2;
     const w = spr.width * s + pad * 2;
     const h = spr.height * s + pad * 2;
     canvasEl.width = w;
@@ -1354,27 +1509,52 @@
     const ctx = canvasEl.getContext('2d');
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, w, h);
-    if (lv >= 2) {
+
+    if (isSSR) {
+      // Luminous golden-pink halo + double rainbow/gold frame even at LV.1!
       ctx.save();
-      ctx.globalAlpha = lv >= 3 ? 0.38 : 0.24;
-      ctx.fillStyle = RARITY_GLOW[rarity] || '#38BDF8';
+      ctx.globalAlpha = lv >= 3 ? 0.44 : (lv >= 2 ? 0.36 : 0.28);
+      ctx.fillStyle = '#FFD93D';
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, Math.max(w, h) * 0.48, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.92;
+      ctx.strokeStyle = '#FFD93D';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(1, 1, w - 2, h - 2);
+      ctx.strokeStyle = '#FF5BB2';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(3, 3, w - 6, h - 6);
+      ctx.restore();
+    } else if (isSR || lv >= 2) {
+      // Crisp violet aura (SR even at LV.1) or sky-blue glow (R LV.2+)
+      ctx.save();
+      ctx.globalAlpha = lv >= 3 ? 0.36 : (isSR ? 0.26 : 0.20);
+      ctx.fillStyle = isSR ? '#A855F7' : (RARITY_GLOW[rar] || '#38BDF8');
       ctx.beginPath();
       ctx.arc(w / 2, h / 2, Math.max(w, h) * 0.44, 0, Math.PI * 2);
       ctx.fill();
-      if (lv >= 3) {
-        ctx.globalAlpha = 0.85;
-        ctx.strokeStyle = '#FFD93D';
-        ctx.lineWidth = 2;
+      if (isSR || lv >= 3) {
+        ctx.globalAlpha = 0.80;
+        ctx.strokeStyle = lv >= 3 ? '#FFD93D' : '#C084FC';
+        ctx.lineWidth = 1.5;
         ctx.strokeRect(1, 1, w - 2, h - 2);
       }
       ctx.restore();
     }
+
     ctx.drawImage(spr, pad, pad, spr.width * s, spr.height * s);
-    if (lv >= 2) {
-      drawPixelSparkle(ctx, w - 5, 5, 1.5, '#FFD93D');
+
+    if (isSSR) {
+      drawPixelSparkle(ctx, w - 5, 5, 1.8, '#FFD93D');
+      drawPixelSparkle(ctx, 5, h - 5, 1.6, '#FF5BB2');
+      drawPixelSparkle(ctx, w / 2, 4, 1.8, '#FFFFFF');
+      drawPixelSparkle(ctx, w - 6, h - 5, 1.5, '#38BDF8');
+    } else if (isSR || lv >= 2) {
+      drawPixelSparkle(ctx, w - 5, 5, 1.5, isSR ? '#E9D5FF' : '#FFD93D');
       drawPixelSparkle(ctx, 5, h - 5, 1.2, '#FFFFFF');
     }
-    if (lv >= 3) {
+    if (lv >= 3 && !isSSR) {
       drawPixelSparkle(ctx, w / 2, 4, 2, '#FF5BB2');
       drawPixelSparkle(ctx, w - 6, h - 5, 1.5, '#38BDF8');
     }
@@ -1385,6 +1565,7 @@
     RAW_GRIDS,
     ACC_OFFSETS,
     OUTFIT_OFFSETS,
+    WING_OFFSETS,
     getSpriteCanvas,
     draw,
     drawCatWithAccessory,
