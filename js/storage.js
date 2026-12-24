@@ -56,7 +56,7 @@
       breed: '三色花貓',
       color: '#D97706',
       cost: 90,
-      passive: '移速 -30%・50% 將近身小陷阱變金罐',
+      passive: '移速大幅減慢・50% 將近身小陷阱變金罐',
       turboName: '彈力滾滾球！',
       turboShort: '⚡ 彈力滾球'
     },
@@ -114,7 +114,7 @@
   // 10 Outfit Items (5 R / 3 SR / 2 SSR — SR & SSR have gameplay skills!)
   const OUTFITS = [
     { id: 'sailor',   category: 'outfit', name: '粉紅水手服',   rarity: 'R',   sprite: 'outfit_sailor',   desc: '經典粉白水手領制服',   skill: null },
-    { id: 'scarf',    category: 'outfit', name: '暖呼呼圍巾',   rarity: 'R',   sprite: 'outfit_scarf',    desc: '紅白條紋冬日針織頸巾', skill: null },
+    { id: 'scarf',    category: 'outfit', name: '暖呼呼圍巾',   rarity: 'R',   sprite: 'outfit_scarf',    desc: '紅白條紋冬日針織圍巾', skill: null },
     { id: 'apron',    category: 'outfit', name: '薄荷咖啡圍裙', rarity: 'R',   sprite: 'outfit_apron',    desc: '愛心點綴咖啡廳圍裙',   skill: null },
     { id: 'overalls', category: 'outfit', name: '牛仔吊帶褲',   rarity: 'R',   sprite: 'outfit_overalls', desc: '金鈕扣俏皮工裝吊帶褲', skill: null },
     { id: 'bell',     category: 'outfit', name: '開運金鈴鐺',   rarity: 'R',   sprite: 'outfit_bell',     desc: '紅繩配響亮好運大鈴鐺', skill: null },
@@ -143,11 +143,11 @@
   // 2 SSR-Only Back Wings Items (背翼)
   const WINGS = [
     {
-      id: 'seraph_wings', category: 'wings', name: '熾天使光翼', rarity: 'SSR', sprite: 'wing_seraph', desc: '純白金邊神聖背翼，附帶星光羽翼光環',
+      id: 'seraph_wings', category: 'wings', name: '熾天使光翼', rarity: 'SSR', sprite: 'wing_seraph', desc: '純白金邊神聖光翼，自帶星光光環',
       skill: { kind: 'shieldHp', extraHp: [1, 2, 3], shieldIntervalSec: [10.0, 8.5, 7.0] }
     },
     {
-      id: 'demon_wings', category: 'wings', name: '暗夜幻彩魔翼', rarity: 'SSR', sprite: 'wing_demon', desc: '紫金暗夜傳說背翼，散發炫目幻彩星芒',
+      id: 'demon_wings', category: 'wings', name: '暗夜幻彩魔翼', rarity: 'SSR', sprite: 'wing_demon', desc: '紫金暗夜魔翼，散發幻彩星芒',
       skill: { kind: 'scoreTurbo', scoreBonusPct: [25, 35, 50], turboChargeBonusPct: [25, 35, 50] }
     }
   ];
@@ -171,7 +171,7 @@
       sprite: 'toy_catnip',
       badge: '1次消耗',
       skillName: '直線淨化',
-      desc: '消除貓咪正上方最近陷阱（每局 1 次）'
+      desc: '消除貓咪正上方最近嘅陷阱（每局 1 次）'
     },
     {
       id: 'silvervine',
@@ -199,16 +199,16 @@
 
   // Breakthrough Achievement Titles (突破稱號)
   const BREAKTHROUGH_TITLES = [
-    { id: 'combo_50',     name: '連擊新星',       desc: '單局連擊達 50 Combo',       category: 'combo' },
-    { id: 'combo_200',    name: '連擊狂魔 200+',   desc: '單局連擊突破 200 Combo！',   category: 'combo' },
-    { id: 'combo_400',    name: '神級連擊王 400+', desc: '單局連擊突破 400 Combo！',   category: 'combo' },
-    { id: 'trap_10',      name: '陷阱吸塵機',     desc: '累積中陷阱達 10 次',        category: 'trap' },
-    { id: 'trap_30',      name: '專業踩雷大王',   desc: '累積中陷阱達 30 次',        category: 'trap' },
-    { id: 'trap_60',      name: '洋蔥終極品鑑師', desc: '累積中陷阱達 60 次',        category: 'trap' },
-    { id: 'trap_round_3', name: '一局食晒三連雷', desc: '單局連中 3 次陷阱退場',      category: 'trap' },
-    { id: 'survive_60',   name: '一分鐘倖存貓',   desc: '單局無盡生存達 60 秒',       category: 'survive' },
-    { id: 'survive_120',  name: '不死九命神貓',   desc: '單局無盡生存達 120 秒',      category: 'survive' },
-    { id: 'score_1500',   name: '黃金罐頭大富翁', desc: '單局突破 1500 分',          category: 'score' }
+    { id: 'combo_50',     name: '連擊新星',       desc: '單局達 50 Combo',         category: 'combo' },
+    { id: 'combo_200',    name: '連擊狂魔 200+',   desc: '單局突破 200 Combo',      category: 'combo' },
+    { id: 'combo_400',    name: '神級連擊王 400+', desc: '單局突破 400 Combo',      category: 'combo' },
+    { id: 'trap_10',      name: '陷阱吸塵機',     desc: '累積中陷阱達 10 次',      category: 'trap' },
+    { id: 'trap_30',      name: '專業踩雷大王',   desc: '累積中陷阱達 30 次',      category: 'trap' },
+    { id: 'trap_60',      name: '洋蔥終極品鑑師', desc: '累積中陷阱達 60 次',      category: 'trap' },
+    { id: 'trap_round_3', name: '一局食晒三連雷', desc: '單局中 3 次陷阱退場',     category: 'trap' },
+    { id: 'survive_60',   name: '一分鐘倖存貓',   desc: '單局生存達 60 秒',        category: 'survive' },
+    { id: 'survive_120',  name: '不死九命神貓',   desc: '單局生存達 120 秒',       category: 'survive' },
+    { id: 'score_1500',   name: '黃金罐頭大富翁', desc: '單局達 1500 分',          category: 'score' }
   ];
 
   function createDefaultState() {
@@ -639,7 +639,7 @@
     const sk = item.skill;
     const parts = [];
     if (sk.extraHp && sk.extraHp[idx]) parts.push(`❤️ 生命 +${sk.extraHp[idx]}`);
-    if (sk.shieldIntervalSec && sk.shieldIntervalSec[idx]) parts.push(`🛡️ 每 ${sk.shieldIntervalSec[idx]} 秒護盾`);
+    if (sk.shieldIntervalSec && sk.shieldIntervalSec[idx]) parts.push(`🛡️ 每 ${sk.shieldIntervalSec[idx]} 秒補護盾`);
     if (sk.speedBonusPct && sk.speedBonusPct[idx]) parts.push(`💨 移速 +${sk.speedBonusPct[idx]}%`);
     if (sk.scoreBonusPct && sk.scoreBonusPct[idx]) parts.push(`✨ 得分 +${sk.scoreBonusPct[idx]}%`);
     if (sk.turboChargeBonusPct && sk.turboChargeBonusPct[idx]) parts.push(`⚡ 儲氣 +${sk.turboChargeBonusPct[idx]}%`);

@@ -10,17 +10,22 @@
   const BASE_HP = 3;
   const BASE_FEVER_THRESHOLD = 10;
   const BASE_RUSH_DURATION = 2.5;
-  const SLOW_DURATION = 2.2;
-  const STUN_ONION_DURATION = 0.65;
-  const REVERSE_DURATION = 1.80;
+  const SLOW_DURATION = 2.0;
+  const STUN_ONION_DURATION = 2.0;
+  const REVERSE_DURATION = 2.0;
+  const BAD_CAN_DURATION = 2.0;
+  const HAIRBALL_SLOW_MULT = 0.29; // v15: 35% slower than v14 (0.45 * 0.65)
+  const PANT_SLOW_MULT = 0.38;     // v15: 35% slower than v14 (0.58 * 0.65)
+  const HEART_SPAWN_MIN = 4.0;
+  const HEART_SPAWN_MAX = 8.0;
   const TURBO_DURATION = 5.5;
   const COMBO_TIME_BASE = 4.2;
   const COMBO_TIME_BOOST = 5.0;
   const INTRO_EXPLAIN_DURATION = 8.0;
   const MILO_FAT_STAGES = [
-    { snacks: 5,  slowPct: 12, widthScale: 1.35, label: '1段微胖' },
-    { snacks: 11, slowPct: 24, widthScale: 1.68, label: '2段圓滾滾' },
-    { snacks: 18, slowPct: 36, widthScale: 2.05, label: '3段巨肥' }
+    { snacks: 5,  slowPct: 43, widthScale: 1.35, label: '1段微胖' },   // 0.88 * 0.65 ≈ 0.57
+    { snacks: 11, slowPct: 51, widthScale: 1.68, label: '2段圓滾滾' }, // 0.76 * 0.65 ≈ 0.49
+    { snacks: 18, slowPct: 58, widthScale: 2.05, label: '3段巨肥' }    // 0.64 * 0.65 ≈ 0.42
   ];
   const COMBO_MILESTONES = {
     5: '5 COMBO!!',
@@ -55,7 +60,7 @@
       name: '🧅 洋蔥陷阱',
       sprite: 'item_onion',
       prompt: '試下掂一下 🧅 洋蔥！',
-      explain: '中洋蔥會暈眩（X_X）、扣分同扣 1 粒心！',
+      explain: '中洋蔥會暈眩 2 秒（X_X）、扣分同扣 1 粒心！',
       tag: '👆 試下!'
     },
     {
@@ -65,7 +70,7 @@
       name: '🍫 反向朱古力',
       sprite: 'item_chocolate',
       prompt: '試下掂一下 🍫 朱古力！',
-      explain: '中朱古力會左右反向、扣分同扣 1 粒心！',
+      explain: '中朱古力會左右反向 2 秒、扣分同扣 1 粒心！',
       tag: '👆 試下!'
     },
     {
@@ -75,7 +80,7 @@
       name: '🟣 毛球陷阱',
       sprite: 'item_hairball',
       prompt: '試下掂一下 🟣 毛球！',
-      explain: '中毛球會大幅減速、扣分同扣 1 粒心！',
+      explain: '中毛球會減速 2 秒、扣分同扣 1 粒心！',
       tag: '👆 試下!'
     },
     {
@@ -85,7 +90,7 @@
       name: '☠️ 壞罐頭',
       sprite: 'item_bad_can',
       prompt: '試下掂一下 ☠️ 壞罐頭！',
-      explain: '壞罐頭會左右飄，中招會暈眩、扣分同扣 1 粒心！',
+      explain: '壞罐頭會左右飄，中招暈眩 2 秒、扣 1 粒心同減 1 罐 Turbo 能量！',
       tag: '👆 試下!'
     },
     {
@@ -195,8 +200,8 @@
       name: '麻糬',
       breed: '三色花貓',
       snackHitboxMult: 1.0,
-      keySpeed: 435, // -30% slower (extra -5% vs v11)
-      dragLerp: 0.26,
+      keySpeed: 283, // v15: 35% slower than v14 (435 * 0.65)
+      dragLerp: 0.17, // v15: 35% slower than v14 (0.26 * 0.65)
       comboExtraMult: 0,
       visualScale: 1.0,
       hazardPenaltyMult: 1.0,
@@ -259,11 +264,12 @@
     bad_can:   { key: 'bad_can',   sprite: 'item_bad_can',   baseScore: -30, kind: 'bad_can', speedMin: 115, speedMax: 275, turboGain: 0 },
     onion:     { key: 'onion',     sprite: 'item_onion',     baseScore: -25, kind: 'onion',   speedMin: 190, speedMax: 260, turboGain: 0 },
     chocolate: { key: 'chocolate', sprite: 'item_chocolate', baseScore: -30, kind: 'reverse', speedMin: 195, speedMax: 265, turboGain: 0 },
-    hairball:  { key: 'hairball',  sprite: 'item_hairball',  baseScore: -15, kind: 'slow',    speedMin: 160, speedMax: 225, turboGain: 0 }
+    hairball:  { key: 'hairball',  sprite: 'item_hairball',  baseScore: -15, kind: 'slow',    speedMin: 160, speedMax: 225, turboGain: 0 },
+    heart:     { key: 'heart',     sprite: 'icon_heart',     baseScore: 0,   kind: 'heart',   speedMin: 480, speedMax: 540, turboGain: 0 }
   };
 
   function isHazardDef(def) {
-    return def && def.kind !== 'snack' && def.kind !== 'golden';
+    return def && def.kind !== 'snack' && def.kind !== 'golden' && def.kind !== 'heart';
   }
 
   function getKofiUrl() {
@@ -522,6 +528,11 @@
   let score = 0;
   let hp = BASE_HP;
   let maxBaseHp = BASE_HP;
+  let heartSpawnTimer = 0;
+  let wasLowHpForHeart = false;
+  function nextHeartInterval() {
+    return HEART_SPAWN_MIN + Math.random() * (HEART_SPAWN_MAX - HEART_SPAWN_MIN);
+  }
   let survivalSec = 0;
   let trapsHitThisRound = 0;
   let isPaused = false;
@@ -1161,7 +1172,7 @@
               showToast('用完先可再買！', 1800);
             } else if (res.reason === 'insufficient') {
               RetroAudio.playClick();
-              showToast(`仲差 ${res.missing} 條魚乾`, 1800);
+              showToast(`小魚乾唔夠！仲差 ${res.missing} 條`, 1800);
             }
           });
         }
@@ -1313,7 +1324,7 @@
           PixelSprites.renderToCanvas(el.homeToyIcon, toy.sprite, 2);
         }
       } else {
-        el.startEquippedToyText.textContent = '買道具';
+        el.startEquippedToyText.textContent = '買玩具';
         if (el.homeToyIcon && global.PixelSprites) {
           PixelSprites.renderToCanvas(el.homeToyIcon, 'toy_teaser', 2);
         }
@@ -1376,7 +1387,7 @@
     if (el.welcomeIntroBanner) {
       if (postIntroInfo) {
         el.welcomeIntroBanner.classList.remove('hidden');
-        el.welcomeIntroBanner.textContent = `🎉 熱身完成！${postIntroInfo.score}分 ｜ +${postIntroInfo.earnedFish}🐟`;
+        el.welcomeIntroBanner.textContent = `🎉 教學完成！${postIntroInfo.score} 分 ｜ +${postIntroInfo.earnedFish}🐟`;
       } else {
         el.welcomeIntroBanner.classList.add('hidden');
       }
@@ -1443,7 +1454,7 @@
         RetroAudio.setBgmMode(mode === 'playing' ? getDesiredPlayBgm() : 'menu');
         closeWelcomeModal();
         syncStartScreenUI();
-        showToast(wasPostIntro ? `歡迎 ${getDisplayName()}！試下抽扭蛋或再開一鋪！` : `你好 ${getDisplayName()}！`, 1800);
+        showToast(wasPostIntro ? `歡迎 ${getDisplayName()}！快啲抽扭蛋或開局玩啦！` : `你好 ${getDisplayName()}！`, 1800);
       });
     }
 
@@ -1745,9 +1756,9 @@
         const url = (global.location && global.location.href && !global.location.href.startsWith('about:') && !global.location.href.startsWith('file:'))
           ? global.location.href
           : '';
-        const text = `「${lastRoundSummary.playerName}」用 ${lastRoundSummary.catName} 喺《罐罐大作戰》生存咗 ${lastRoundSummary.survivalSec || 0} 秒攞咗 ${lastRoundSummary.score} 分【${lastRoundSummary.rankTitle}】！夠膽就破我紀錄：${url}`;
+        const text = `「${lastRoundSummary.playerName}」用 ${lastRoundSummary.catName} 喺《罐罐大作戰》生存咗 ${lastRoundSummary.survivalSec || 0} 秒，攞到 ${lastRoundSummary.score} 分【${lastRoundSummary.rankTitle}】！夠膽就嚟破我紀錄：${url}`;
         const copied = await copyToClipboard(text);
-        showToast(copied ? '已複製！快啲挑機朋友啦' : '複製失敗，請手動分享', 2000);
+        showToast(copied ? '已複製！快啲搵朋友挑機啦！' : '複製失敗，請手動分享', 2000);
       });
     }
   }
@@ -1942,6 +1953,8 @@
     resetPadInput();
     reverseTimer = 0;
     stunTimer = 0;
+    heartSpawnTimer = 0;
+    wasLowHpForHeart = false;
     calmSnapTimer = 0;
     lunaPushActive = false;
     lunaPushVisible = false;
@@ -2013,6 +2026,8 @@
     calmSnapTimer = 0;
     reverseTimer = 0;
     stunTimer = 0;
+    heartSpawnTimer = 0;
+    wasLowHpForHeart = false;
     lunaPushActive = false;
     lunaPushVisible = false;
     lunaPushRemaining = 0;
@@ -2108,6 +2123,10 @@
   function advanceIntroExplain() {
     if (!isIntroRound) return;
     introExplainTimer = 0;
+    stunTimer = 0;
+    dizzyTimer = 0;
+    reverseTimer = 0;
+    slowTimer = 0;
     if (introStep >= 8) {
       // Tutorial finishes immediately into Welcome modal + 23🐟!
       endRound();
@@ -2202,6 +2221,8 @@
     score = 0;
     hp = BASE_HP;
     maxBaseHp = BASE_HP;
+    heartSpawnTimer = 0;
+    wasLowHpForHeart = false;
     survivalSec = 0;
     trapsHitThisRound = 0;
     phase15Announced = false;
@@ -2614,25 +2635,28 @@
 
   function spawnItem(forcedType, forcedX, forcedDelayY, opts) {
     const isGiant = Boolean(opts && opts.isGiant);
-    if (!isGiant && items.length >= MAX_ITEMS) return;
+    const isHeart = forcedType === 'heart';
+    if (!isGiant && !isHeart && items.length >= MAX_ITEMS) return;
     const diff = getDifficultyParams();
     let type = forcedType || pickItemType(diff);
     if (!ITEM_DEFS[type]) type = 'onion';
     const def = ITEM_DEFS[type];
-    const scale = isGiant ? (2.6 * 3) : 2.6; // Giant traps are literally 3× food size!
-    const size = 16 * scale;
+    const scale = isHeart ? 3.2 : (isGiant ? (2.6 * 3) : 2.6); // Giant traps are literally 3× food size!
+    const size = isHeart ? Math.round(11 * scale) : (16 * scale);
     const margin = isGiant ? Math.min(viewW * 0.32, size * 0.5 + 10) : 28;
     const x = typeof forcedX === 'number'
       ? clamp(forcedX, margin, viewW - margin)
       : margin + Math.random() * Math.max(40, viewW - margin * 2);
     const isHazard = isHazardDef(def);
     const diveBoost = (!isGiant && (type === 'onion' || type === 'chocolate') && survivalSec >= 15) ? 1.15 : 1.0;
-    const foodGlobalBoost = !isHazard ? 1.10 : 1.0; // v12: +10% global food falling speed!
+    const foodGlobalBoost = (!isHazard && !isHeart) ? 1.10 : 1.0; // v12: +10% global food falling speed!
     const speedScale = (opts && opts.speedScale) ? opts.speedScale : (isGiant ? 0.80 : 1.0);
 
     let rawSpeed;
     if (opts && typeof opts.forcedSpeed === 'number') {
       rawSpeed = opts.forcedSpeed;
+    } else if (isHeart) {
+      rawSpeed = def.speedMin + Math.random() * (def.speedMax - def.speedMin);
     } else if (type === 'golden' || type === 'bad_can') {
       // Non-repeating 4 speed tiers so every Golden Can & Bad Can drops at a noticeably different speed!
       let tier = Math.floor(Math.random() * 4);
@@ -2651,14 +2675,14 @@
       rawSpeed = def.speedMin + Math.random() * (def.speedMax - def.speedMin);
     }
 
-    const baseSpeed = rawSpeed * diveBoost * speedScale * foodGlobalBoost;
-    const speedRatio = !isHazard
+    const baseSpeed = isHeart ? (rawSpeed * speedScale) : (rawSpeed * diveBoost * speedScale * foodGlobalBoost);
+    const speedRatio = (!isHazard && !isHeart)
       ? clamp((rawSpeed - def.speedMin) / Math.max(1, def.speedMax - def.speedMin), 0, 1)
       : 0;
-    const speedScoreMult = !isHazard ? (1 + speedRatio * 1.0) : 1.0;
+    const speedScoreMult = (!isHazard && !isHeart) ? (1 + speedRatio * 1.0) : 1.0;
 
-    const wobbleAmp = isGiant
-      ? 4
+    const wobbleAmp = (isHeart || isGiant)
+      ? (isHeart ? 0 : 4)
       : (type === 'hairball'
         ? Math.min(34, 18 * diff.swayMult)
         : (type === 'golden' || type === 'bad_can' ? 4 : (isHazard ? Math.min(22, 11 * diff.swayMult) : 5)));
@@ -2691,7 +2715,9 @@
       mochiTransformed: false
     });
 
-    if (isGiant) {
+    if (isHeart) {
+      warnings.push({ x, life: 0.50, maxLife: 0.50, kind: 'heart' });
+    } else if (isGiant) {
       warnings.push({ x, life: 0.55, maxLife: 0.55, kind: 'giant' });
     } else if (isHazard && (survivalSec >= 10 || baseSpeed > 220)) {
       warnings.push({ x, life: 0.34, maxLife: 0.34, kind: 'warn' });
@@ -2917,7 +2943,7 @@
     if (turboCharge >= 100 && !turboReadyNotified && !suppressToast) {
       turboReadyNotified = true;
       RetroAudio.playTurboReady();
-      showToast('⚡ 滿氣啦！撳正中間絕招波波！', 2200);
+      showToast('⚡ 滿氣啦！快啲撳正中間 TURBO 掣！', 2200);
     }
   }
 
@@ -2966,7 +2992,7 @@
     if (extraHp > 0) {
       extraHp -= 1;
       renderHudHearts();
-      spawnPopup(hitX, hitY - 40, '💚 額外生命擋格!', '#16A34A', true, 2.2);
+      spawnPopup(hitX, hitY - 40, '💚 額外生命擋住！', '#16A34A', true, 2.2);
       return false;
     }
     hp = Math.max(0, hp - 1);
@@ -2979,10 +3005,40 @@
     return false;
   }
 
+  function drainOneGoldenCanTurbo(stateObj) {
+    const drainAmt = (stateObj && stateObj.selectedCat === 'shadow') ? 50 : (ITEM_DEFS.golden.turboGain || 34);
+    const drained = Math.min(turboCharge, drainAmt);
+    turboCharge = Math.max(0, turboCharge - drainAmt);
+    if (turboCharge < 100) turboReadyNotified = false;
+    if (drained > 0) railChargePulseTimer = 0.34;
+    return { drainAmt, drained };
+  }
+
   function handleCatch(item) {
     const state = GameStorage.getState();
     const catStats = CAT_STATS[state.selectedCat] || CAT_STATS.milo;
     const type = item.type;
+
+    if (type === 'heart') {
+      if (hp < maxBaseHp) hp += 1;
+      if (hp !== 1) {
+        wasLowHpForHeart = false;
+        heartSpawnTimer = 0;
+      }
+      renderHudHearts();
+      updateHud();
+      RetroAudio.playGoldenRush();
+      vibrate([20, 15, 30]);
+      happyTimer = 0.45;
+      catScaleX = 1.3;
+      catScaleY = 0.78;
+      screenFlashAlpha = 0.32;
+      screenFlashColor = '#FF5BB2';
+      spawnShockwave(item.x, item.y, '#FF5BB2', 78);
+      spawnBurst(item.x, item.y, ['#FF5BB2', '#FFD93D', '#FFFFFF'], 12, true);
+      spawnPopup(item.x, item.y - 20, '❤️ 回復生命 +1！', '#E11D48', true, 2.2);
+      return;
+    }
 
     if (type === 'chicken' || type === 'salmon' || type === 'golden') {
       const wasFever = isFever;
@@ -2997,7 +3053,7 @@
       catScaleX = 1.24;
       catScaleY = 0.80;
 
-      // 布丁 (Orange Cat) 3 very distinct fat/slowdown stages (5 / 11 / 18 snacks: -12% / -24% / -36%, width 1.35 / 1.68 / 2.05)
+      // 布丁 (Orange Cat) 3 very distinct fat/slowdown stages (5 / 11 / 18 snacks: -43% / -51% / -58%, width 1.35 / 1.68 / 2.05)
       // Works continuously OUTSIDE & INSIDE Combo Time, and live during tutorial Step 8!
       if ((state.selectedCat === 'milo' && !isIntroRound) || (isIntroRound && introStep === 7 && introPassivePhase === 'eat')) {
         miloSnacksEaten += 1;
@@ -3088,7 +3144,7 @@
         spawnBurst(item.x, item.y, ['#FFD93D', '#FF5BB2', '#FFFFFF'], 12, true);
 
         if (willAutoCombo) {
-          spawnPassiveCallout('雙罐自動COMBO');
+          spawnPassiveCallout('雙罐自動 COMBO');
           triggerTurbo();
         }
 
@@ -3155,13 +3211,14 @@
       if (type === expectedStepObj.targetType) {
         RetroAudio.playTrapHit(type);
         if (type === 'onion' || type === 'bad_can') {
-          stunTimer = 0.65;
-          dizzyTimer = 0.65;
+          const d = type === 'bad_can' ? BAD_CAN_DURATION : STUN_ONION_DURATION;
+          stunTimer = d;
+          dizzyTimer = d;
           catPose = 'dizzy';
         } else if (type === 'chocolate') {
-          reverseTimer = 1.1;
+          reverseTimer = REVERSE_DURATION;
         } else if (type === 'hairball') {
-          slowTimer = 1.1;
+          slowTimer = SLOW_DURATION;
         }
         const demoLabel = type === 'onion'
           ? '暈眩 X_X!'
@@ -3195,7 +3252,7 @@
     if (toyShieldTimer > 0) {
       RetroAudio.playShieldBlock();
       vibrate([20, 15, 25]);
-      spawnPopup(item.x, item.y - 14, '🪵 無敵擋格!', '#D97706', true, 2.2);
+      spawnPopup(item.x, item.y - 14, '🪵 無敵擋住！', '#D97706', true, 2.2);
       spawnShockwave(catX, getFloorY() - 28, '#FFD93D', 86);
       spawnBurst(item.x, item.y, ['#FFD93D', '#38BDF8', '#FFFFFF'], 12, false);
       return;
@@ -3207,7 +3264,7 @@
       shieldCooldown = activeSkills.shieldIntervalSec || 9.0;
       RetroAudio.playShieldBlock();
       vibrate([20, 15, 25]);
-      spawnPopup(item.x, item.y - 14, '🛡️ 護盾擋格!', '#0284C7', true, 2.2);
+      spawnPopup(item.x, item.y - 14, '🛡️ 護盾擋住！', '#0284C7', true, 2.2);
       spawnShockwave(catX, getFloorY() - 28, '#38BDF8', 84);
       spawnBurst(item.x, item.y, ['#38BDF8', '#FFD93D', '#FFFFFF'], 12, false);
       return;
@@ -3247,10 +3304,13 @@
         const penalty = Math.max(1, Math.round(basePen * pMult * 1.25));
         score = Math.max(0, score - penalty);
 
+        let badDrain = 0;
         if (type === 'onion' || type === 'bad_can') {
-          stunTimer = STUN_ONION_DURATION * sMult * 1.25;
-          dizzyTimer = STUN_ONION_DURATION * sMult * 1.25;
+          const d = type === 'bad_can' ? BAD_CAN_DURATION : STUN_ONION_DURATION;
+          stunTimer = d * sMult * 1.25;
+          dizzyTimer = d * sMult * 1.25;
           catPose = 'dizzy';
+          if (type === 'bad_can') badDrain = drainOneGoldenCanTurbo(state).drained;
         } else if (type === 'chocolate') {
           reverseTimer = REVERSE_DURATION * sMult * 1.25;
         } else if (type === 'hairball') {
@@ -3262,7 +3322,14 @@
         screenFlashAlpha = 0.45;
         screenFlashColor = '#E11D48';
         vibrate([45, 25, 45]);
-        spawnPopup(item.x, item.y - 22, `💥 -${penalty} (+25%懲罰!)`, '#E11D48', true, 2.3);
+        spawnPopup(
+          item.x,
+          item.y - 22,
+          badDrain > 0 ? `💥 -${penalty} (+25%懲罰・⚡-1罐)` : `💥 -${penalty} (+25%懲罰!)`,
+          '#E11D48',
+          true,
+          2.3
+        );
         spawnShockwave(item.x, item.y, '#E11D48', 96);
         spawnBurst(item.x, item.y, ['#E11D48', '#1A1A1A', '#FF5BB2'], 12, false);
         if (!isIntroRound) applyHeartDamage(item.x, item.y);
@@ -3298,13 +3365,14 @@
     const penaltyMult = (catStats.hazardPenaltyMult || 1.0) * (1 - (activeSkills.hazardDmgReducePct || 0) / 100);
     const stunMult = catStats.stunMult || 1.0;
 
-    // Spoiled Bad Can Trap (-30, 0.45s stun + 0.65s dizzy + toxic green burst + -1 heart!)
+    // Spoiled Bad Can Trap (-30, 2.0s stun/dizzy + drains 1 Golden Can Turbo + toxic green burst + -1 heart!)
     if (type === 'bad_can') {
       triggerComboCalmBreak(item.x, item.y);
       const penalty = Math.max(1, Math.round(30 * penaltyMult));
       score = Math.max(0, score - penalty);
-      stunTimer = 0.45 * stunMult;
-      dizzyTimer = 0.65 * stunMult;
+      stunTimer = BAD_CAN_DURATION * stunMult;
+      dizzyTimer = BAD_CAN_DURATION * stunMult;
+      const { drained } = drainOneGoldenCanTurbo(state);
       shakeTimer = 0.30;
       shakeIntensity = 9;
       screenFlashAlpha = 0.36;
@@ -3313,14 +3381,21 @@
       catScaleX = 0.82;
       catScaleY = 1.22;
       vibrate([35, 25, 45]);
-      spawnPopup(item.x, item.y - 14, `🤢 壞罐頭! -${penalty}`, '#4D7C0F', true, 2.2);
+      spawnPopup(
+        item.x,
+        item.y - 14,
+        drained > 0 ? `🤢 壞罐 -${penalty} ⚡-1罐` : `🤢 壞罐 -${penalty}`,
+        '#4D7C0F',
+        true,
+        2.2
+      );
       spawnShockwave(item.x, item.y, '#84CC16', 74);
       spawnBurst(item.x, item.y, ['#84CC16', '#8E44AD', '#1A1A1A'], 12, false);
       if (!isIntroRound) applyHeartDamage(item.x, item.y);
       return;
     }
 
-    // Reverse Chocolate (-30, inverts Left/Right controls for 1.8s + -1 heart!)
+    // Reverse Chocolate (-30, inverts Left/Right controls for 2.0s + -1 heart!)
     if (type === 'chocolate') {
       triggerComboCalmBreak(item.x, item.y);
       const penalty = Math.max(1, Math.round(30 * penaltyMult));
@@ -3340,7 +3415,7 @@
       return;
     }
 
-    // Onion (-25, 0.65s stun + X_X + -1 heart!)
+    // Onion (-25, 2.0s stun + X_X + -1 heart!)
     if (type === 'onion') {
       triggerComboCalmBreak(item.x, item.y);
       const penalty = Math.max(1, Math.round(25 * penaltyMult));
@@ -3362,7 +3437,7 @@
       return;
     }
 
-    // Soft hazard (hairball: -15, heavy 55% slow for 2.2s + -1 heart!)
+    // Soft hazard (hairball: -15, heavy slow 0.29× for 2.0s + -1 heart!)
     if (type === 'hairball') {
       triggerComboCalmBreak(item.x, item.y);
       const penalty = Math.max(1, Math.round(15 * penaltyMult));
@@ -3883,15 +3958,15 @@
     const prevX = catX;
     if (stunTimer <= 0) {
       const skillSpeedMult = 1 + (activeSkills.speedBonusPct || 0) / 100;
-      // 布丁 3 very distinct slowdown stages: -12% / -24% / -36%
+      // 布丁 3 very distinct slowdown stages: -43% / -51% / -58% (v15: 35% heavier slows)
       const miloFatMult = (state.selectedCat === 'milo' && turboActiveTimer <= 0 && miloFatStage > 0)
         ? (1 - MILO_FAT_STAGES[miloFatStage - 1].slowPct / 100)
         : 1.0;
-      const pantMult = (pantTimer > 0 && turboActiveTimer <= 0) ? 0.58 : 1.0;
+      const pantMult = (pantTimer > 0 && turboActiveTimer <= 0) ? PANT_SLOW_MULT : 1.0;
       const turboSpeedMult = turboActiveTimer > 0
         ? (state.selectedCat === 'milo' ? 1.45 : (state.selectedCat === 'munchkin' ? 1.25 : 1.15))
         : 1.0;
-      const speedFactor = (slowTimer > 0 ? 0.45 : 1.0) * skillSpeedMult * miloFatMult * pantMult * turboSpeedMult;
+      const speedFactor = Math.max(0.14, (slowTimer > 0 ? HAIRBALL_SLOW_MULT : 1.0) * skillSpeedMult * miloFatMult * pantMult * turboSpeedMult);
       const rawKeyMove = ((keysHeld.right || padHeld.right) ? 1 : 0) - ((keysHeld.left || padHeld.left) ? 1 : 0);
       const keyMove = reverseTimer > 0 ? -rawKeyMove : rawKeyMove;
       if (keyMove !== 0) {
@@ -4081,6 +4156,26 @@
       }
     }
 
+    // v15: When player has 1 heart left in normal play, drop a fast vertical rescue heart every 4–8s!
+    if (!isIntroRound && hp === 1) {
+      if (!wasLowHpForHeart) {
+        wasLowHpForHeart = true;
+        heartSpawnTimer = nextHeartInterval();
+      } else {
+        heartSpawnTimer -= dt;
+        if (heartSpawnTimer <= 0) {
+          const hasHeart = items.some((it) => it.type === 'heart');
+          if (!hasHeart) {
+            spawnItem('heart', undefined, 0);
+          }
+          heartSpawnTimer = nextHeartInterval();
+        }
+      }
+    } else if (wasLowHpForHeart || heartSpawnTimer > 0) {
+      wasLowHpForHeart = false;
+      heartSpawnTimer = 0;
+    }
+
     // Tick 雪球 PUSH timing:
     // - 1st time ever: visible [0, 3.0s)
     // - Thereafter forever: continuously loops 0.25s visible / 0.15s hidden until trap exits or pushed!
@@ -4143,8 +4238,12 @@
       }
 
       const isHazard = isHazardDef(it.def);
-      const toySlowMult = (isHazard && toySlowTrapsTimer > 0) ? 0.60 : 1.0;
-      it.y += it.baseSpeed * fallSpeedMult * toySlowMult * dt;
+      if (it.type === 'heart') {
+        it.y += it.baseSpeed * dt;
+      } else {
+        const toySlowMult = (isHazard && toySlowTrapsTimer > 0) ? 0.60 : 1.0;
+        it.y += it.baseSpeed * fallSpeedMult * toySlowMult * dt;
+      }
       it.wobblePhase += dt * 3.1;
 
       // Moving Golden Can glides horizontally left-right and bounces off screen edges!
@@ -4168,9 +4267,9 @@
       if (inComboTime && state.selectedCat === 'luna' && it.y >= -20) {
         if (!lunaSuctionNotified && it.y > 0) {
           lunaSuctionNotified = true;
-          spawnPassiveCallout('黑洞吸力!');
+          spawnPassiveCallout('黑洞吸力');
         }
-        if (!isHazard && it.y > 0) {
+        if (!isHazard && it.type !== 'heart' && it.y > 0) {
           const dxPull = catRect.cx - it.x;
           it.x += dxPull * Math.min(1, dt * 7.2);
           it.y += (floorY - 24 - it.y) * Math.min(1, dt * 2.2);
@@ -4252,7 +4351,7 @@
               RetroAudio.playTrapBounce();
               spawnShockwave(drawX, it.y, '#9EA6FF', 72);
               spawnPassiveCallout('暗影分身');
-              spawnPopup(drawX, it.y - 16, '👤 分身擋劫!', '#6366F1', true, 2.1);
+              spawnPopup(drawX, it.y - 16, '👤 分身擋住！', '#6366F1', true, 2.1);
               items.splice(i, 1);
               continue;
             }
@@ -4559,6 +4658,17 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('⚠ 3×大陷阱', wx, wy + 1);
+      } else if (w.kind === 'heart') {
+        ctx.fillStyle = '#FF5BB2';
+        ctx.fillRect(wx - 28, wy - 12, 56, 24);
+        ctx.strokeStyle = '#FFD93D';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(wx - 28, wy - 12, 56, 24);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '900 11px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('❤️ +1!', wx, wy + 1);
       } else {
         ctx.fillStyle = '#E11D48';
         ctx.fillRect(wx - 9, wy - 9, 18, 18);
@@ -4639,6 +4749,45 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(dir > 0 ? '⚡ ▶' : '◀ ⚡', dx, drawY - 9);
+      } else if (it.type === 'heart') {
+        // Fast vertical rescue heart: glowing speed streaks, pulsing pink/white halo, and mini +1 tag!
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 91, 178, 0.85)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(dx, dy - 46);
+        ctx.lineTo(dx, dy - 8);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 217, 61, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(dx - 9, dy - 38);
+        ctx.lineTo(dx - 9, dy - 10);
+        ctx.moveTo(dx + 9, dy - 38);
+        ctx.lineTo(dx + 9, dy - 10);
+        ctx.stroke();
+
+        const pulse = 0.5 + 0.5 * Math.sin(animTime * 16);
+        const haloGrad = ctx.createRadialGradient(dx, dy, 4, dx, dy, it.size * 0.9 + pulse * 6);
+        haloGrad.addColorStop(0, 'rgba(255, 255, 255, 0.78)');
+        haloGrad.addColorStop(0.55, 'rgba(255, 91, 178, 0.45)');
+        haloGrad.addColorStop(1, 'rgba(255, 91, 178, 0)');
+        ctx.fillStyle = haloGrad;
+        ctx.beginPath();
+        ctx.arc(dx, dy, it.size * 0.9 + pulse * 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = '#FF5BB2';
+        ctx.fillRect(dx - 20, drawY - 17, 40, 14);
+        ctx.strokeStyle = '#1A1A1A';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(dx - 20, drawY - 17, 40, 14);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '900 9px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('❤️ +1', dx, drawY - 10);
       } else if (isHazardDef(it.def)) {
         const isReverse = it.type === 'chocolate';
         const isSlow = it.type === 'hairball';
@@ -4698,7 +4847,7 @@
       }
 
       // Fast-snack upward wind-streak cue (faster = higher score!) & Combo rain streaks
-      if (!isHazardDef(it.def) && (psychedelic || (it.speedRatio || 0) >= 0.6)) {
+      if (!isHazardDef(it.def) && it.type !== 'heart' && (psychedelic || (it.speedRatio || 0) >= 0.6)) {
         const isFast = (it.speedRatio || 0) >= 0.6;
         ctx.strokeStyle = it.type === 'golden'
           ? 'rgba(255, 217, 61, 0.90)'
@@ -5124,6 +5273,8 @@
     resetPadInput();
     reverseTimer = 0;
     stunTimer = 0;
+    heartSpawnTimer = 0;
+    wasLowHpForHeart = false;
     calmSnapTimer = 0;
     lunaPushActive = false;
     lunaPushVisible = false;
@@ -5243,20 +5394,20 @@
     }
     if (el.resultFishEarned) {
       el.resultFishEarned.textContent = summary.bonusFish > 0
-        ? `+${summary.earnedFish} (含技能+${summary.bonusFish})`
+        ? `+${summary.earnedFish}（含加成 +${summary.bonusFish}）`
         : `+${summary.earnedFish}`;
     }
     if (el.resultFishTotal) el.resultFishTotal.textContent = `總數 ${summary.totalFish}`;
 
     if (el.nearmissBox) {
       if (summary.isNewRecord && summary.previousHighScore > 0) {
-        el.nearmissBox.textContent = '🎉 破個人新紀錄！';
+        el.nearmissBox.textContent = '🎉 破個人紀錄！';
         el.nearmissBox.classList.add('new-record');
       } else if (summary.isNewRecord) {
-        el.nearmissBox.textContent = '🎉 首次新紀錄！';
+        el.nearmissBox.textContent = '🎉 首次創下紀錄！';
         el.nearmissBox.classList.add('new-record');
       } else if (score === summary.previousHighScore) {
-        el.nearmissBox.textContent = '平紀錄！差 1 分破紀錄';
+        el.nearmissBox.textContent = '平紀錄！差 1 分破紀錄！';
         el.nearmissBox.classList.remove('new-record');
       } else {
         el.nearmissBox.textContent = `差 ${summary.previousHighScore - score} 分破紀錄！`;
@@ -5279,7 +5430,7 @@
         if (el.badgeHookCount) el.badgeHookCount.textContent = `${hook.current}/${hook.target}`;
         if (el.badgeHookFill) el.badgeHookFill.style.width = `${hook.percent}%`;
       } else {
-        if (el.badgeHookLabel) el.badgeHookLabel.textContent = '🏆 全 3 個徽章已解鎖！';
+        if (el.badgeHookLabel) el.badgeHookLabel.textContent = '🏆 全部徽章已解鎖！';
         if (el.badgeHookCount) el.badgeHookCount.textContent = 'MAX';
         if (el.badgeHookFill) el.badgeHookFill.style.width = '100%';
       }
@@ -5408,6 +5559,21 @@
           teaserCooldownSec: TEASER_COOLDOWN_SEC,
           hp,
           maxBaseHp,
+          heartSpawnTimer,
+          wasLowHpForHeart,
+          trapDurations: {
+            onion: STUN_ONION_DURATION,
+            chocolate: REVERSE_DURATION,
+            hairball: SLOW_DURATION,
+            bad_can: BAD_CAN_DURATION
+          },
+          slowMults: {
+            hairball: HAIRBALL_SLOW_MULT,
+            pant: PANT_SLOW_MULT,
+            miloFat: MILO_FAT_STAGES.map((s) => s.slowPct),
+            munchkinKeySpeed: CAT_STATS.munchkin.keySpeed,
+            munchkinDragLerp: CAT_STATS.munchkin.dragLerp
+          },
           lowHpActive: Boolean(el.lowHpAlarm && el.lowHpAlarm.classList.contains('active')),
           mood,
           moodsCount: GAME_MOODS.length,
@@ -5478,6 +5644,7 @@
             x: it.x,
             y: it.y,
             vx: it.vx || 0,
+            wobbleAmp: it.wobbleAmp || 0,
             baseSpeed: it.baseSpeed,
             speedRatio: it.speedRatio || 0,
             speedScoreMult: it.speedScoreMult || 1,

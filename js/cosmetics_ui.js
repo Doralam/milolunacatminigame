@@ -740,7 +740,7 @@
     const res = GameStorage.pullGacha(count);
     if (!res.ok) {
       RetroAudio.playClick();
-      toast(`小魚乾唔夠！仲差 ${res.missing} 條魚乾`, 2200);
+      toast(`小魚乾唔夠！仲差 ${res.missing} 條`, 2200);
       return;
     }
     lastGachaResult = res;
@@ -948,7 +948,7 @@
     if (accItem) lookParts.push(`${accItem.name} LV.${accLv}`);
     if (outfitItem) lookParts.push(`${outfitItem.name} LV.${outfitLv}`);
     if (wingsItem) lookParts.push(`${wingsItem.name} LV.${wingsLv}`);
-    const lookText = lookParts.length ? lookParts.join(' ・ ') : '純真原裝貓貓';
+    const lookText = lookParts.length ? lookParts.join(' ・ ') : '原裝可愛貓貓';
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(160, 480, 392, 36);
     ctx.strokeStyle = '#1A1A1A';
@@ -999,7 +999,7 @@
       ? [
           { label: `⏱ ${survivalSec}s`, bg: '#E0F2FE', w: 162 },
           { label: `COMBO ×${maxCombo}`, bg: '#FFFDF0', w: 204 },
-          { label: `+${earnedFish} 魚乾`, bg: '#FFF1B5', w: 186 }
+          { label: `+${earnedFish} 小魚乾`, bg: '#FFF1B5', w: 186 }
         ]
       : [
           { label: `MAX COMBO ×${maxCombo}`, bg: '#FFFDF0', w: 230 },
@@ -1043,7 +1043,7 @@
     ctx.textBaseline = 'middle';
     ctx.font = '900 32px "Noto Sans TC", sans-serif';
     ctx.fillStyle = '#FF5BB2';
-    ctx.fillText('夠膽就破我紀錄！', 84, 824);
+    ctx.fillText('夠膽就嚟破我紀錄！', 84, 824);
     ctx.font = '900 22px "Noto Sans TC", sans-serif';
     ctx.fillStyle = '#1A1A1A';
     ctx.fillText('📱 掃描右邊 QR Code', 84, 864);
@@ -1210,7 +1210,7 @@
           toast(`「${res.item.name}」升至 LV.${res.newLevel}！`, 2000);
         } else if (res.reason === 'insufficient') {
           RetroAudio.playClick();
-          toast(`仲差 ${res.missing} 條小魚乾升級！`, 2000);
+          toast(`小魚乾唔夠，仲差 ${res.missing} 條！`, 2000);
         }
       });
     }
@@ -1297,7 +1297,7 @@
         if (el.btnDownloadJpg) {
           try { el.btnDownloadJpg.click(); } catch (_err) {}
         }
-        toast('已觸發下載，或長按圖片儲存分享！', 2200);
+        toast('圖片已準備好，亦可長按儲存分享！', 2200);
       });
     }
   }

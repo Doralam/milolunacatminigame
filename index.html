@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#9EA6FF" />
   <title>罐罐大作戰 | 復古 Y2K 像素手機遊戲</title>
-  <meta name="description" content="無盡 3 心生存制復古 Y2K 像素貓貓接零食手機遊戲！追移動金罐頭充 Turbo，避開洋蔥、毛球同反向朱古力！" />
+  <meta name="description" content="無盡 3 心生存制復古 Y2K 像素貓貓接零食手機遊戲！追移動金罐頭充 Turbo，避開洋蔥、毛球、反向朱古力同壞罐頭！" />
   <meta property="og:title" content="罐罐大作戰" />
   <meta property="og:description" content="無盡 3 心生存制復古 Y2K 像素貓貓接零食手機挑戰！" />
   <meta property="og:type" content="website" />
@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Huninn&family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&family=VT323&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=14" />
+  <link rel="stylesheet" href="styles.css?v=15" />
 
   <script>
     // =====================================================================
@@ -27,8 +27,8 @@
 <body>
   <!-- Mobile-first full-height game shell -->
   <main id="app-shell" role="application" aria-label="罐罐大作戰">
-    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=14" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
-    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=14" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=15" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=15" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
 
     <!-- Persistent Top-Right Pause, Help & Sound Toggle Buttons -->
     <div class="top-right-controls">
@@ -115,7 +115,7 @@
         <!-- Compact Daily Mood Pill -->
         <div class="mood-banner" role="status">
           <span class="mood-tag">Mood</span>
-          <span id="mood-text">今日 布丁 瘋狂愛上雞肉乾 ×1.5</span>
+          <span id="mood-text">布丁：雞肉乾 ×1.5</span>
         </div>
 
         <!-- Hero Active Cat Showcase Card (2.5× enlarged cat + top-left 更換外觀!) -->
@@ -135,7 +135,7 @@
               <span id="featured-cat-name" class="featured-cat-name">布丁</span>
               <span id="featured-cat-breed" class="featured-cat-breed">橘貓</span>
             </div>
-            <div id="featured-cat-passive" class="featured-cat-passive">吃零食 3 段變肥增橫（-12%/-24%/-36%，全程生效）・Combo +0.5×</div>
+            <div id="featured-cat-passive" class="featured-cat-passive">3 段變肥減速（全程生效）・Combo +0.5×</div>
             <div class="hero-tag-row">
               <span id="featured-cat-turbo" class="cat-turbo-tag milo">⚡ 閃電暴走</span>
               <span id="start-skill-summary" class="equipped-skill-strip hidden"></span>
@@ -158,7 +158,7 @@
               <canvas id="home-toy-icon" data-sprite-icon="toy_teaser" data-sprite-scale="2"></canvas>
             </div>
             <span class="home-feature-title">貓玩具</span>
-            <span id="start-equipped-toy-text" class="home-feature-sub">未裝備</span>
+            <span id="start-equipped-toy-text" class="home-feature-sub">買玩具</span>
           </button>
 
           <button id="btn-open-gacha" class="pixel-btn pixel-btn-gold home-feature-card" type="button" aria-label="扭蛋機扭外觀">
@@ -430,7 +430,7 @@
           <div id="result-title-unlock" class="result-title-unlock hidden"></div>
 
           <div id="nearmiss-box" class="nearmiss-box">
-            只差 10 分破紀錄！
+            差 10 分破紀錄！
           </div>
 
           <div id="badge-hook-box" class="badge-hook-box">
@@ -564,10 +564,10 @@
                 <div id="inspector-desc" class="inspector-desc">經典可愛千禧蝴蝶結</div>
               </div>
             </div>
-            <div id="inspector-skill" class="inspector-skill skill-none">無額外技能（純外觀）</div>
+            <div id="inspector-skill" class="inspector-skill skill-none">純外觀</div>
             <div class="inspector-tier-row">
-              <span id="inspector-tier">LV.1 基礎像素外型</span>
-              <span id="inspector-next" class="inspector-next">下級：LV.2 寶石雙翼</span>
+              <span id="inspector-tier">基礎像素外型</span>
+              <span id="inspector-next" class="inspector-next">下級：光邊＋寶石雙翼</span>
             </div>
             <div class="inspector-actions">
               <button id="btn-inspector-equip" class="pixel-btn pixel-btn-pink inspector-btn" type="button">✓ 穿戴</button>
@@ -604,7 +604,7 @@
             <span class="rarity-pill rarity-r">R 60%</span>
             <span class="rarity-pill rarity-sr">SR 30%</span>
             <span class="rarity-pill rarity-ssr">SSR 10%</span>
-            <span id="gacha-pity-text" class="gacha-pity-text">保底 15 抽</span>
+            <span id="gacha-pity-text" class="gacha-pity-text">保底剩 15 抽</span>
           </div>
 
           <div id="gacha-idle-stage" class="gacha-stage">
@@ -721,11 +721,11 @@
     <div id="pixel-toast" class="hidden" role="status" aria-live="polite">已複製！</div>
   </main>
 
-  <script src="js/sprites.js?v=14"></script>
-  <script src="js/audio.js?v=14"></script>
-  <script src="js/storage.js?v=14"></script>
-  <script src="js/qrcode.js?v=14"></script>
-  <script src="js/cosmetics_ui.js?v=14"></script>
-  <script src="js/game.js?v=14"></script>
+  <script src="js/sprites.js?v=15"></script>
+  <script src="js/audio.js?v=15"></script>
+  <script src="js/storage.js?v=15"></script>
+  <script src="js/qrcode.js?v=15"></script>
+  <script src="js/cosmetics_ui.js?v=15"></script>
+  <script src="js/game.js?v=15"></script>
 </body>
 </html>
