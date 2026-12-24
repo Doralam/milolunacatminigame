@@ -59,9 +59,10 @@
       stepLabel: '教學 2/8',
       name: '🧅 洋蔥陷阱',
       sprite: 'item_onion',
-      prompt: '試下掂一下 🧅 洋蔥！',
+      prompt: '接住 🧅 洋蔥！',
+      demoHint: '體驗 2 秒暈眩效果！',
       explain: '中洋蔥會暈眩 2 秒（X_X）、扣分同扣 1 粒心！',
-      tag: '👆 試下!'
+      tag: '👆 接住!'
     },
     {
       id: 'chocolate',
@@ -69,9 +70,10 @@
       stepLabel: '教學 3/8',
       name: '🍫 反向朱古力',
       sprite: 'item_chocolate',
-      prompt: '試下掂一下 🍫 朱古力！',
+      prompt: '接住 🍫 朱古力！',
+      demoHint: '左右郁動，體驗 2 秒反向效果！',
       explain: '中朱古力會左右反向 2 秒、扣分同扣 1 粒心！',
-      tag: '👆 試下!'
+      tag: '👆 接住!'
     },
     {
       id: 'hairball',
@@ -79,29 +81,31 @@
       stepLabel: '教學 4/8',
       name: '🟣 毛球陷阱',
       sprite: 'item_hairball',
-      prompt: '試下掂一下 🟣 毛球！',
+      prompt: '接住 🟣 毛球！',
+      demoHint: '左右郁動，體驗 2 秒減速效果！',
       explain: '中毛球會減速 2 秒、扣分同扣 1 粒心！',
-      tag: '👆 試下!'
-    },
-    {
-      id: 'bad_can',
-      targetType: 'bad_can',
-      stepLabel: '教學 5/8',
-      name: '☠️ 壞罐頭',
-      sprite: 'item_bad_can',
-      prompt: '試下掂一下 ☠️ 壞罐頭！',
-      explain: '壞罐頭會左右飄，中招暈眩 2 秒、扣 1 粒心同減 1 罐 Turbo 能量！',
-      tag: '👆 試下!'
+      tag: '👆 接住!'
     },
     {
       id: 'golden',
       targetType: 'golden',
-      stepLabel: '教學 6/8',
+      stepLabel: '教學 5/8',
       name: '🥫 金罐頭',
       sprite: 'item_golden',
-      prompt: '追住左右郁嘅 🥫 金罐頭！',
+      prompt: '接住左右郁嘅 🥫 金罐頭！',
       explain: '接金罐頭充右邊 ⚡ Turbo 條，儲滿 100% 即着火！',
-      tag: '⚡ 接住!'
+      tag: '👆 接住!'
+    },
+    {
+      id: 'bad_can',
+      targetType: 'bad_can',
+      stepLabel: '教學 6/8',
+      name: '☠️ 壞罐頭',
+      sprite: 'item_bad_can',
+      prompt: '接住 ☠️ 壞罐頭！',
+      demoHint: '右邊 Turbo 條減 1 罐氣＋體驗 2 秒暈眩！',
+      explain: '壞罐頭會左右飄，中招暈眩 2 秒、扣 1 粒心同減 1 罐 Turbo 能量！',
+      tag: '👆 接住!'
     },
     {
       id: 'turbo',
@@ -109,7 +113,7 @@
       stepLabel: '教學 7/8',
       name: '⚡ COMBO TIME',
       sprite: 'item_golden',
-      prompt: '撳正中間 ⚡ 發動 COMBO！',
+      prompt: '已補滿 Turbo！撳正中間 ⚡ 發動 COMBO！',
       explain: '落零食大雨＋分數暴增！避開 3 倍大陷阱，撞中即斷 COMBO！',
       tag: ''
     },
@@ -482,6 +486,8 @@
   let introDone = false;
   let introPassivePhase = 'idle'; // 'idle' | 'eat' | 'blink' | 'done'
   let introPassiveTimer = 0;
+  let introTrapDemoTimer = 0;
+  let introTrapDemoStepIdx = -1;
   let catBlinkTimer = 0;
   let goldenSpawnTimer = 2.8;
   let goldenSpawnedCount = 0;
@@ -1967,6 +1973,8 @@
     passiveBannerSkill = '';
     introPassivePhase = 'idle';
     introPassiveTimer = 0;
+    introTrapDemoTimer = 0;
+    introTrapDemoStepIdx = -1;
     catBlinkTimer = 0;
     passiveCallouts = [];
     if (calmSnapTimeoutId) {
@@ -2028,6 +2036,8 @@
     stunTimer = 0;
     heartSpawnTimer = 0;
     wasLowHpForHeart = false;
+    introTrapDemoTimer = 0;
+    introTrapDemoStepIdx = -1;
     lunaPushActive = false;
     lunaPushVisible = false;
     lunaPushRemaining = 0;
@@ -2123,6 +2133,8 @@
   function advanceIntroExplain() {
     if (!isIntroRound) return;
     introExplainTimer = 0;
+    introTrapDemoTimer = 0;
+    introTrapDemoStepIdx = -1;
     stunTimer = 0;
     dizzyTimer = 0;
     reverseTimer = 0;
@@ -2151,7 +2163,14 @@
         });
       }
     } else if (introStep <= 6) {
+      if (introStep === 6 && turboCharge < 100) {
+        turboCharge = 100;
+        turboReadyNotified = true;
+        railChargePulseTimer = 0.34;
+        RetroAudio.playTurboReady();
+      }
       showIntroStepPrompt(introStep);
+      updateHud();
     } else if (el.introTrapCard) {
       el.introTrapCard.classList.add('hidden');
     }
@@ -2169,6 +2188,8 @@
     introDone = false;
     introPassivePhase = 'idle';
     introPassiveTimer = 0;
+    introTrapDemoTimer = 0;
+    introTrapDemoStepIdx = -1;
     catBlinkTimer = 0;
     goldenSpawnTimer = 2.8;
     goldenSpawnedCount = 0;
@@ -2331,6 +2352,7 @@
 
   function triggerTurbo() {
     if (mode !== 'playing' || isPaused) return false;
+    if (isIntroRound && introStep !== 6) return false;
     if (turboCharge < 100 || turboActiveTimer > 0) return false;
 
     const state = GameStorage.getState();
@@ -3120,7 +3142,7 @@
         const willAutoCombo = !isIntroRound && isKuro && (turboCharge + gainAmt >= 100) && turboActiveTimer <= 0;
         addTurboCharge(gainAmt, item.x, item.y, {
           skipSkillMult: isKuro && !isIntroRound,
-          suppressToast: willAutoCombo
+          suppressToast: willAutoCombo || isIntroRound
         });
         hitStopTimer = 0.045;
         screenFlashAlpha = 0.42;
@@ -3148,21 +3170,22 @@
           triggerTurbo();
         }
 
-        if (isIntroRound && introStep === 5) {
-          const st6 = INTRO_STEPS[5];
-          introStep = 6;
+        if (isIntroRound && introStep === 4) {
+          const st5 = INTRO_STEPS[4];
+          introStep = 5;
           introStepElapsed = 0;
           introExplainTimer = INTRO_EXPLAIN_DURATION;
           showIntroBanner({
-            stepLabel: st6.stepLabel,
-            name: st6.name,
-            text: st6.explain,
-            sprite: st6.sprite,
+            stepLabel: st5.stepLabel,
+            name: st5.name,
+            text: st5.explain,
+            sprite: st5.sprite,
             isExplain: true
           });
           for (let i = items.length - 1; i >= 0; i--) {
             if (items[i] !== item && items[i].type === 'golden') items.splice(i, 1);
           }
+          updateHud();
         }
       } else {
         RetroAudio.playCatch(combo);
@@ -3205,24 +3228,31 @@
       return;
     }
 
-    // Individual Trap Tutorial Lessons (Steps 2/8 onion, 3/8 chocolate, 4/8 hairball, 5/8 bad_can — ZERO heart loss!)
-    if (isIntroRound && introStep >= 1 && introStep <= 4 && isHazardDef(item.def)) {
+    // Individual Trap Tutorial Lessons (Steps 2/8 onion, 3/8 chocolate, 4/8 hairball, 6/8 bad_can — live 2s demo, ZERO heart loss!)
+    if (isIntroRound && (introStep === 1 || introStep === 2 || introStep === 3 || introStep === 5) && isHazardDef(item.def)) {
+      if (introTrapDemoTimer > 0) return;
       const expectedStepObj = INTRO_STEPS[introStep];
       if (type === expectedStepObj.targetType) {
         RetroAudio.playTrapHit(type);
+        let drained = 0;
         if (type === 'onion' || type === 'bad_can') {
           const d = type === 'bad_can' ? BAD_CAN_DURATION : STUN_ONION_DURATION;
           stunTimer = d;
           dizzyTimer = d;
           catPose = 'dizzy';
+          if (type === 'bad_can') drained = drainOneGoldenCanTurbo(state).drained;
         } else if (type === 'chocolate') {
           reverseTimer = REVERSE_DURATION;
         } else if (type === 'hairball') {
           slowTimer = SLOW_DURATION;
         }
         const demoLabel = type === 'onion'
-          ? '暈眩 X_X!'
-          : (type === 'chocolate' ? '反向 ?!' : (type === 'hairball' ? '減速!' : '壞罐頭!'));
+          ? '暈眩 2秒 X_X!'
+          : (type === 'chocolate'
+            ? '反向 2秒 ?!'
+            : (type === 'hairball'
+              ? '減速 2秒!'
+              : (drained > 0 ? '🤢 壞罐 ⚡-1罐!' : '🤢 壞罐 2秒!')));
         spawnPopup(item.x, Math.min(item.y - 14, getFloorY() - 128), demoLabel, '#E11D48', true, 2.3);
         shakeTimer = 0.22;
         shakeIntensity = 7;
@@ -3230,19 +3260,19 @@
         spawnShockwave(item.x, item.y, '#FF5BB2', 74);
         spawnBurst(item.x, item.y, ['#FFD93D', '#FF5BB2', '#FFFFFF'], 10, false);
 
-        introStep += 1;
-        introStepElapsed = 0;
-        introExplainTimer = INTRO_EXPLAIN_DURATION;
+        introTrapDemoStepIdx = introStep;
+        introTrapDemoTimer = 2.0;
         showIntroBanner({
           stepLabel: expectedStepObj.stepLabel,
           name: expectedStepObj.name,
-          text: expectedStepObj.explain,
+          text: expectedStepObj.demoHint || expectedStepObj.explain,
           sprite: expectedStepObj.sprite,
-          isExplain: true
+          isExplain: false
         });
         for (let i = items.length - 1; i >= 0; i--) {
           if (items[i] !== item && isHazardDef(items[i].def)) items.splice(i, 1);
         }
+        updateHud();
         return;
       }
       return;
@@ -3620,7 +3650,7 @@
       }
     }
     if (el.btnTurbo) {
-      const showOrb = mode === 'playing' && isTurboReady && !(isIntroRound && introExplainTimer > 0);
+      const showOrb = mode === 'playing' && isTurboReady && (!isIntroRound || (introStep === 6 && introExplainTimer <= 0));
       if (hudCache.showOrb !== showOrb) {
         hudCache.showOrb = showOrb;
         el.btnTurbo.classList.toggle('hidden', !showOrb);
@@ -4034,9 +4064,26 @@
     const diff = getDifficultyParams();
     const inComboTime = turboActiveTimer > 0;
 
-    // v13 Interactive 8-Step Self-Ending Intro Director (each trap taught one by one + live passive!)
+    // v16 Interactive 8-Step Self-Ending Intro Director (live 2s trap buffs + Golden before Bad Can!)
     if (isIntroRound && !introDone) {
-      if (introStep <= 5) {
+      if (introTrapDemoTimer > 0) {
+        introTrapDemoTimer = Math.max(0, introTrapDemoTimer - dt);
+        if (introTrapDemoTimer <= 0 && introTrapDemoStepIdx >= 0) {
+          const completedIdx = introTrapDemoStepIdx;
+          introTrapDemoStepIdx = -1;
+          const completedStep = INTRO_STEPS[completedIdx];
+          introStep = completedIdx + 1;
+          introStepElapsed = 0;
+          introExplainTimer = INTRO_EXPLAIN_DURATION;
+          showIntroBanner({
+            stepLabel: completedStep.stepLabel,
+            name: completedStep.name,
+            text: completedStep.explain,
+            sprite: completedStep.sprite,
+            isExplain: true
+          });
+        }
+      } else if (introStep <= 5) {
         const stepObj = INTRO_STEPS[introStep];
         introStepElapsed += dt;
         introSpawnTimer -= dt;
@@ -4046,7 +4093,7 @@
             ? catX
             : clamp(catX + (Math.random() - 0.5) * 96, 56, viewW - 56);
           spawnItem(stepObj.targetType, sx, 0, {
-            speedScale: introStep === 5 ? 0.52 : 0.62,
+            speedScale: (introStep === 4 || introStep === 5) ? 0.52 : 0.62,
             introTag: stepObj.tag
           });
           introSpawnTimer = 1.5;
@@ -5286,6 +5333,8 @@
     passiveBannerSkill = '';
     introPassivePhase = 'idle';
     introPassiveTimer = 0;
+    introTrapDemoTimer = 0;
+    introTrapDemoStepIdx = -1;
     catBlinkTimer = 0;
     if (el.lowHpAlarm) el.lowHpAlarm.classList.remove('active');
     if (el.passiveCalloutBanner) {
@@ -5555,6 +5604,15 @@
           introDone,
           introPassivePhase,
           introPassiveTimer,
+          introTrapDemoTimer,
+          introTrapDemoStepIdx,
+          introSteps: INTRO_STEPS.map((s) => ({
+            id: s.id,
+            targetType: s.targetType,
+            stepLabel: s.stepLabel,
+            prompt: s.prompt,
+            tag: s.tag
+          })),
           catBlinkTimer,
           teaserCooldownSec: TEASER_COOLDOWN_SEC,
           hp,

@@ -2073,10 +2073,24 @@ canvas {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 24px;
+  gap: 16px;
   padding: 24px 16px;
   pointer-events: auto;
   background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.22) 0%, rgba(26, 26, 26, 0.08) 100%);
+}
+
+.intro-start-heading {
+  background: linear-gradient(180deg, #FFF59D 0%, #FFD93D 100%);
+  border: 3px solid var(--y2k-ink);
+  box-shadow: 4px 4px 0 var(--y2k-ink);
+  border-radius: 999px;
+  padding: 6px 22px;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: var(--y2k-ink);
+  line-height: 1.2;
+  margin-bottom: -4px;
 }
 
 .intro-logo-box {
@@ -2738,6 +2752,7 @@ canvas {
   .hero-name-row .featured-cat-breed { font-size: 14px; }
   .home-feature-card { min-height: 58px; padding: 5px 4px; }
   .home-feature-top canvas { width: 26px; height: 26px; }
+  .intro-start-heading { font-size: 16px; padding: 5px 18px; }
   .intro-start-btn { width: 134px; height: 134px; }
   .turbo-meter-rail { height: 174px; }
   .turbo-btn { width: 84px; height: 84px; }
