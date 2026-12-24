@@ -13,9 +13,9 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&family=VT323&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Huninn&family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&family=VT323&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="styles.css?v=14" />
 
   <script>
     // =====================================================================
@@ -27,8 +27,8 @@
 <body>
   <!-- Mobile-first full-height game shell -->
   <main id="app-shell" role="application" aria-label="罐罐大作戰">
-    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=13" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
-    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=13" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=14" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=14" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
 
     <!-- Persistent Top-Right Pause, Help & Sound Toggle Buttons -->
     <div class="top-right-controls">
@@ -234,7 +234,7 @@
           <span class="intro-play-tri" aria-hidden="true">▶</span>
           <span class="font-pixel">START</span>
         </button>
-        <div class="intro-cue-pill">🎮 撳左右掣或拖曳・先玩新手教學！</div>
+        <div class="intro-cue-pill">🎮 撳左右掣或拖曳開始教學</div>
       </div>
 
       <!-- Top HUD (hidden while intro-start-overlay is visible) -->
@@ -272,16 +272,14 @@
           <span id="intro-countdown-pill" class="intro-countdown-pill hidden">8s</span>
         </div>
         <div class="intro-card-art">
-          <canvas id="intro-trap-icon" width="56" height="56"></canvas>
-          <div id="intro-trap-subicons" class="intro-trap-subicons hidden">
-            <canvas data-sprite-icon="item_onion" data-sprite-scale="2"></canvas>
-            <canvas data-sprite-icon="item_hairball" data-sprite-scale="2"></canvas>
-            <canvas data-sprite-icon="item_chocolate" data-sprite-scale="2"></canvas>
+          <div class="intro-card-art-row">
+            <canvas id="intro-trap-icon" width="56" height="56"></canvas>
+            <canvas id="intro-trap-icon-2" class="hidden" width="56" height="56"></canvas>
           </div>
         </div>
         <div class="intro-trap-text">
-          <div id="intro-trap-name" class="intro-trap-name">🍗 食物計分</div>
-          <div id="intro-trap-effect" class="intro-trap-effect">先接住掉落嘅雞肉乾！</div>
+          <div id="intro-trap-name" class="intro-trap-name">🍗 零食計分</div>
+          <div id="intro-trap-effect" class="intro-trap-effect">接住掉落嘅零食！</div>
         </div>
         <button id="btn-intro-next" class="pixel-btn pixel-btn-pink intro-next-btn hidden" type="button">▶ 繼續 (8s)</button>
       </div>
@@ -318,7 +316,7 @@
         </div>
       </button>
 
-      <!-- Center-Screen 雪球 Giant-Trap PUSH Button (3s first time, 1s->0.5s gap->1s after) -->
+      <!-- Center-Screen 雪球 Giant-Trap PUSH Button (3s first time, looping 0.25s/0.15s after) -->
       <button id="btn-luna-push" class="luna-push-btn hidden" type="button" aria-label="彈走大陷阱">
         <span class="luna-push-title font-pixel">PUSH</span>
         <span id="luna-push-timer" class="luna-push-sub">3.0s 彈走陷阱!</span>
@@ -329,12 +327,6 @@
         <button id="btn-move-left" class="tama-btn" type="button" aria-label="向左移動">
           <span class="tama-arrow" aria-hidden="true">◀</span>
         </button>
-        <div class="tama-center-pill" aria-hidden="true">
-          <span class="tama-dot"></span>
-          <span class="tama-brand font-pixel">罐罐</span>
-          <span class="tama-sub">撳掣 / 拖曳</span>
-          <span class="tama-dot"></span>
-        </div>
         <button id="btn-move-right" class="tama-btn" type="button" aria-label="向右移動">
           <span class="tama-arrow" aria-hidden="true">▶</span>
         </button>
@@ -352,7 +344,7 @@
         </div>
 
         <form id="welcome-form" class="welcome-body" novalidate>
-          <div id="welcome-intro-banner" class="welcome-intro-banner hidden">🎉 熱身完成！分數 0 ｜ +23🐟</div>
+          <div id="welcome-intro-banner" class="welcome-intro-banner hidden">🎉 教學完成！+23🐟</div>
 
           <div class="welcome-cats-row">
             <canvas id="welcome-luna" width="48" height="48"></canvas>
@@ -360,7 +352,7 @@
             <canvas id="welcome-milo" width="48" height="48"></canvas>
           </div>
 
-          <!-- Ultra-clean 2-Row Icon Legend (Golden Can = Turbo; 3 Traps Only) -->
+          <!-- Ultra-clean 2-Row Icon Legend (Golden Can = Turbo; 4 Traps) -->
           <div class="icon-guide-box">
             <div class="icon-guide-row">
               <span class="legend-badge catch">✓</span>
@@ -384,7 +376,7 @@
               type="text"
               maxlength="12"
               autocomplete="nickname"
-              placeholder="輸入你嘅名（例：阿明）"
+              placeholder="輸入你嘅名"
               aria-label="玩家姓名"
               aria-describedby="name-error"
             />
@@ -580,11 +572,6 @@
             <div class="inspector-actions">
               <button id="btn-inspector-equip" class="pixel-btn pixel-btn-pink inspector-btn" type="button">✓ 穿戴</button>
               <button id="btn-inspector-upgrade" class="pixel-btn pixel-btn-gold inspector-btn" type="button">⬆ LV.2 (15🐟)</button>
-              <button id="btn-inspector-gacha" class="pixel-btn pixel-btn-gold inspector-btn wardrobe-gacha-home-btn hidden" type="button">
-                <canvas data-sprite-icon="icon_gacha" data-sprite-scale="1"></canvas>
-                <span>扭蛋機</span>
-                <span class="wardrobe-gacha-cost">23🐟</span>
-              </button>
             </div>
           </div>
 
@@ -622,7 +609,7 @@
 
           <div id="gacha-idle-stage" class="gacha-stage">
             <canvas id="gacha-capsule-canvas" width="132" height="122"></canvas>
-            <p class="gacha-hint-text">重複自動升 LV.3！SR+ 自帶實戰技能！</p>
+            <p class="gacha-hint-text">重複自動升級・SR+ 附實戰技能</p>
             <div class="gacha-btn-row">
               <button id="btn-gacha-single" class="pixel-btn pixel-btn-gold" type="button">🎲 23🐟</button>
               <button id="btn-gacha-multi" class="pixel-btn pixel-btn-gold" type="button">✨ ×5 (98🐟)</button>
@@ -665,7 +652,7 @@
         </div>
         <div class="jpg-body">
           <img id="jpg-preview-img" class="jpg-preview-img" alt="罐罐大作戰 戰績圖片" />
-          <div class="jpg-tip">📱 長按圖片亦可直接儲存分享！</div>
+          <div class="jpg-tip">📱 長按圖片即可儲存分享</div>
           <div class="gameover-action-row">
             <a id="btn-download-jpg" class="pixel-btn pixel-btn-pink" href="#" download="can-catch-score.jpg">⬇ JPG</a>
             <button id="btn-native-share-jpg" class="pixel-btn pixel-btn-white" type="button">📤 分享</button>
@@ -704,9 +691,9 @@
           </div>
         </div>
         <div class="cat-shop-body">
-          <div id="toy-shop-equipped-strip" class="cat-shop-owned-strip">裝備中：未裝備</div>
+          <div id="toy-shop-equipped-strip" class="cat-shop-owned-strip">裝備：無</div>
           <div id="toy-shop-list" class="cat-shop-list"></div>
-          <div class="toy-shop-hint">💡 每局最多發動 1 次玩具，用完先可以再補貨！</div>
+          <div class="toy-shop-hint">💡 消耗品每局 1 次（用完再買）・逗貓棒冷卻 28 秒</div>
         </div>
       </div>
     </div>
@@ -734,11 +721,11 @@
     <div id="pixel-toast" class="hidden" role="status" aria-live="polite">已複製！</div>
   </main>
 
-  <script src="js/sprites.js?v=13"></script>
-  <script src="js/audio.js?v=13"></script>
-  <script src="js/storage.js?v=13"></script>
-  <script src="js/qrcode.js?v=13"></script>
-  <script src="js/cosmetics_ui.js?v=13"></script>
-  <script src="js/game.js?v=13"></script>
+  <script src="js/sprites.js?v=14"></script>
+  <script src="js/audio.js?v=14"></script>
+  <script src="js/storage.js?v=14"></script>
+  <script src="js/qrcode.js?v=14"></script>
+  <script src="js/cosmetics_ui.js?v=14"></script>
+  <script src="js/game.js?v=14"></script>
 </body>
 </html>

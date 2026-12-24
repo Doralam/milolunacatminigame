@@ -23,9 +23,9 @@
 
   const LEVEL_TIERS = [
     '',
-    'LV.1 基礎像素外型',
-    'LV.2 華麗進化：放大光邊＋寶石雙翼',
-    'LV.3 MAX 傳說覺醒：彩虹結界＋星芒羽翼'
+    '基礎像素外型',
+    '光邊＋寶石雙翼',
+    '彩虹結界＋星芒羽翼'
   ];
 
   // 5 Unlockable Cats (pure Chinese names, ascending price; 布丁 starter, 雪球 most expensive!)
@@ -36,7 +36,7 @@
       breed: '橘貓',
       color: '#E66B2C',
       cost: 0,
-      passive: '吃零食 3 段變肥增橫（-12%/-24%/-36%，全程生效）・Combo +0.5×',
+      passive: '3 段變肥減速（全程生效）・Combo +0.5×',
       turboName: '閃電暴走 ×2.5！',
       turboShort: '⚡ 閃電暴走'
     },
@@ -46,7 +46,7 @@
       breed: '幸運黑貓',
       color: '#334155',
       cost: 75,
-      passive: '2 個金罐自動 COMBO・COMBO 變出 3 隻暗影分身（中陷阱消分身，否則 6 秒消失）',
+      passive: '2 金罐自動 COMBO・召喚 3 隻 6s 分身',
       turboName: '暗影無敵分身！',
       turboShort: '⚡ 暗影無敵'
     },
@@ -56,7 +56,7 @@
       breed: '三色花貓',
       color: '#D97706',
       cost: 90,
-      passive: '移速 -30%・接近陷阱時，有 50% 機會率將陷阱變為金罐頭',
+      passive: '移速 -30%・50% 將近身小陷阱變金罐',
       turboName: '彈力滾滾球！',
       turboShort: '⚡ 彈力滾球'
     },
@@ -66,7 +66,7 @@
       breed: '長毛灰色英短',
       color: '#8B95A5',
       cost: 110,
-      passive: '接食範圍 +35%・厚毛護體隨機 50% 免疫所有陷阱（含大陷阱）',
+      passive: '接食範圍 +35%・50% 免疫所有陷阱',
       turboName: '貓王咆哮清場！',
       turboShort: '⚡ 貓王咆哮'
     },
@@ -76,7 +76,7 @@
       breed: '灰白虎斑美短',
       color: '#FF5BB2',
       cost: 180,
-      passive: 'COMBO 自動吸食物＋大陷阱（第2次起 PUSH 0.25s/0.15s 閃動，大陷阱快 15%）',
+      passive: 'COMBO 吸食物及大陷阱（大陷阱快 15%）',
       turboName: '黑洞大吸力！',
       turboShort: '⚡ 黑洞吸力'
     }
@@ -171,7 +171,7 @@
       sprite: 'toy_catnip',
       badge: '1次消耗',
       skillName: '直線淨化',
-      desc: '消除距離貓咪直線範圍內最接近的陷阱（每局限用 1 次，用完先可再買）'
+      desc: '消除貓咪正上方最近陷阱（每局 1 次）'
     },
     {
       id: 'silvervine',
@@ -182,7 +182,7 @@
       sprite: 'toy_silvervine',
       badge: '3次消耗',
       skillName: '召喚金罐頭',
-      desc: '立即掉落 3 個金罐頭！（每局限用 1 次，用完先可再買）'
+      desc: '立即掉落 3 個金罐頭（每局 1 次）'
     },
     {
       id: 'teaser',
@@ -192,8 +192,8 @@
       usesPerBuy: 0,
       sprite: 'toy_teaser',
       badge: '永久持有',
-      skillName: '開局隨時 COMBO',
-      desc: '永久道具！一開局隨時一鍵發動 COMBO TIME（每局限用 1 次）'
+      skillName: '隨時 COMBO',
+      desc: '隨時發動 COMBO TIME（冷卻 28 秒）'
     }
   ];
 

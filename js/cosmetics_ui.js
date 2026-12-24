@@ -56,7 +56,7 @@
     el.inspectorNext = document.getElementById('inspector-next');
     el.btnInspectorEquip = document.getElementById('btn-inspector-equip');
     el.btnInspectorUpgrade = document.getElementById('btn-inspector-upgrade');
-    el.btnInspectorGacha = document.getElementById('btn-inspector-gacha');
+    el.inspectorActions = el.btnInspectorEquip ? el.btnInspectorEquip.parentNode : null;
     el.wardrobeTabHead = document.getElementById('wardrobe-tab-headwear');
     el.wardrobeTabOutfit = document.getElementById('wardrobe-tab-outfit');
     el.wardrobeTabWings = document.getElementById('wardrobe-tab-wings');
@@ -207,7 +207,7 @@
     }
     if (el.inspectorName) el.inspectorName.textContent = item.name;
     if (el.inspectorStars) {
-      el.inspectorStars.textContent = owned ? `LV.${lv} ${starsText(lv)}` : '未解鎖（試戴預覽中）';
+      el.inspectorStars.textContent = owned ? `LV.${lv} ${starsText(lv)}` : '未解鎖（試戴中）';
     }
     if (el.inspectorDesc) el.inspectorDesc.textContent = item.desc;
     if (el.inspectorSkill) {
@@ -216,27 +216,31 @@
         : '';
       if (skillText) {
         el.inspectorSkill.className = `inspector-skill skill-${item.rarity.toLowerCase()}`;
-        el.inspectorSkill.textContent = `⚡ 技能：${skillText}`;
+        el.inspectorSkill.textContent = `⚡ ${skillText}`;
       } else {
         el.inspectorSkill.className = 'inspector-skill skill-none';
-        el.inspectorSkill.textContent = '無額外技能（純外觀）';
+        el.inspectorSkill.textContent = '純外觀';
       }
     }
     if (el.inspectorTier) {
       el.inspectorTier.textContent = owned
-        ? `目前效果：${GameStorage.LEVEL_TIERS[lv]}`
-        : `滿級預覽：${GameStorage.LEVEL_TIERS[GameStorage.MAX_COSMETIC_LEVEL]}`;
+        ? `${GameStorage.LEVEL_TIERS[lv]}`
+        : `滿級：${GameStorage.LEVEL_TIERS[GameStorage.MAX_COSMETIC_LEVEL]}`;
     }
 
     const nextCost = owned ? GameStorage.getUpgradeCost(item.category, item.id) : null;
     if (el.inspectorNext) {
       if (!owned) {
-        el.inspectorNext.textContent = '扭蛋盲盒限定獲得';
+        el.inspectorNext.textContent = '扭蛋獲得';
       } else if (lv >= GameStorage.MAX_COSMETIC_LEVEL) {
-        el.inspectorNext.textContent = '✨ 已達最高等級 MAX！';
+        el.inspectorNext.textContent = '★ 已滿級';
       } else {
         el.inspectorNext.textContent = `下級：${GameStorage.LEVEL_TIERS[lv + 1]}`;
       }
+    }
+
+    if (el.inspectorActions && el.inspectorActions.classList) {
+      el.inspectorActions.classList.toggle('hidden', !owned);
     }
 
     if (el.btnInspectorEquip) {
@@ -261,10 +265,6 @@
       } else {
         el.btnInspectorUpgrade.classList.add('hidden');
       }
-    }
-
-    if (el.btnInspectorGacha) {
-      el.btnInspectorGacha.classList.toggle('hidden', owned);
     }
   }
 
@@ -322,21 +322,21 @@
     const eqAcc = state.equippedAccessory ? GameStorage.getAccessoryById(state.equippedAccessory) : null;
     const eqAccLv = eqAcc ? GameStorage.getCosmeticLevel('headwear', eqAcc.id) : 0;
     if (el.eqHeadText) {
-      el.eqHeadText.textContent = eqAcc ? `頭飾：${eqAcc.name} [${eqAcc.rarity} LV.${eqAccLv}]` : '頭飾：未穿戴';
+      el.eqHeadText.textContent = eqAcc ? `頭飾：${eqAcc.name} [${eqAcc.rarity} LV.${eqAccLv}]` : '頭飾：無';
     }
     if (el.unequipHead) el.unequipHead.classList.toggle('hidden', !eqAcc);
 
     const eqOut = state.equippedOutfit ? GameStorage.getOutfitById(state.equippedOutfit) : null;
     const eqOutLv = eqOut ? GameStorage.getCosmeticLevel('outfit', eqOut.id) : 0;
     if (el.eqOutfitText) {
-      el.eqOutfitText.textContent = eqOut ? `服裝：${eqOut.name} [${eqOut.rarity} LV.${eqOutLv}]` : '服裝：未穿戴';
+      el.eqOutfitText.textContent = eqOut ? `服裝：${eqOut.name} [${eqOut.rarity} LV.${eqOutLv}]` : '服裝：無';
     }
     if (el.unequipOutfit) el.unequipOutfit.classList.toggle('hidden', !eqOut);
 
     const eqWings = state.equippedWings && GameStorage.getWingsById ? GameStorage.getWingsById(state.equippedWings) : null;
     const eqWingsLv = eqWings ? GameStorage.getCosmeticLevel('wings', eqWings.id) : 0;
     if (el.eqWingsText) {
-      el.eqWingsText.textContent = eqWings ? `背翼：${eqWings.name} [${eqWings.rarity} LV.${eqWingsLv}]` : '背翼：未穿戴';
+      el.eqWingsText.textContent = eqWings ? `背翼：${eqWings.name} [${eqWings.rarity} LV.${eqWingsLv}]` : '背翼：無';
     }
     if (el.unequipWings) el.unequipWings.classList.toggle('hidden', !eqWings);
 
@@ -519,8 +519,8 @@
     const rem = Math.max(0, GameStorage.SSR_PITY_LIMIT - state.gachaPitySSR);
     if (el.gachaPity) {
       el.gachaPity.textContent = rem === 0
-        ? '★ 下一抽必中 SSR！'
-        : `距離必中 SSR 仲差 ${rem} 抽`;
+        ? '★ 下抽必中 SSR!'
+        : `保底剩 ${rem} 抽`;
     }
     if (el.btnGachaSingle) {
       el.btnGachaSingle.textContent = `🎲 ${singleCost}🐟`;
@@ -609,7 +609,22 @@
             time: lastAnimTime
           }
         );
-        row.appendChild(catC);
+        if (r.rarity === 'SSR') {
+          const ssrWrap = document.createElement('div');
+          ssrWrap.className = 'gacha-ssr-stage';
+          ssrWrap.dataset.ssrVfx = 'true';
+          ssrWrap.appendChild(catC);
+          for (let s = 1; s <= 8; s++) {
+            const stNode = document.createElement('span');
+            stNode.className = `ssr-star-vfx ssr-s${s}`;
+            stNode.textContent = s % 2 === 1 ? '★' : '✦';
+            stNode.setAttribute('aria-hidden', 'true');
+            ssrWrap.appendChild(stNode);
+          }
+          row.appendChild(ssrWrap);
+        } else {
+          row.appendChild(catC);
+        }
 
         const info = document.createElement('div');
         info.className = 'gacha-hero-info';
@@ -618,7 +633,7 @@
         nm.textContent = r.item.name;
         const catTag = document.createElement('div');
         catTag.className = 'gacha-item-cat';
-        catTag.textContent = `${isWing ? '背翼' : (isOut ? '服裝' : '頭飾')} • ${r.item.desc}`;
+        catTag.textContent = `${isWing ? '背翼' : (isOut ? '服裝' : '頭飾')}・${r.item.desc}`;
         info.appendChild(nm);
         info.appendChild(catTag);
 
@@ -634,9 +649,9 @@
 
         const outPill = document.createElement('div');
         outPill.className = `gacha-outcome outcome-${r.outcome}`;
-        if (r.outcome === 'new') outPill.textContent = '✨ NEW! 新解鎖 LV.1';
-        else if (r.outcome === 'level_up') outPill.textContent = `⬆ 重複自動升 LV.${r.oldLevel} → LV.${r.newLevel}!`;
-        else outPill.textContent = `🐟 滿級回饋 +${r.refund} 小魚乾`;
+        if (r.outcome === 'new') outPill.textContent = '✨ NEW!';
+        else if (r.outcome === 'level_up') outPill.textContent = `⬆ LV.${r.oldLevel}→${r.newLevel}`;
+        else outPill.textContent = `🐟 滿級 +${r.refund}`;
 
         info.appendChild(outPill);
         row.appendChild(info);
@@ -645,7 +660,7 @@
       if (el.gachaMultiReveal) el.gachaMultiReveal.classList.add('hidden');
       if (el.btnGachaEquipNow) {
         el.btnGachaEquipNow.classList.remove('hidden');
-        el.btnGachaEquipNow.textContent = `✓ 立即穿戴「${r.item.name}」`;
+        el.btnGachaEquipNow.textContent = `✓ 穿戴「${r.item.name}」`;
       }
     } else {
       if (el.gachaSingleReveal) el.gachaSingleReveal.classList.add('hidden');
@@ -656,7 +671,18 @@
         results.forEach((r) => {
           const card = document.createElement('button');
           card.type = 'button';
-          card.className = `gacha-mini-card rarity-border-${r.rarity.toLowerCase()}`;
+          const isSSR = r.rarity === 'SSR';
+          card.className = `gacha-mini-card rarity-border-${r.rarity.toLowerCase()}${isSSR ? ' ssr-sparkle-card' : ''}`;
+          if (isSSR) {
+            card.dataset.ssrVfx = 'true';
+            for (let s = 1; s <= 4; s++) {
+              const sm = document.createElement('span');
+              sm.className = `ssr-mini-star sm${s}`;
+              sm.textContent = s % 2 === 1 ? '★' : '✦';
+              sm.setAttribute('aria-hidden', 'true');
+              card.appendChild(sm);
+            }
+          }
           const miniSkill = GameStorage.formatCosmeticSkill
             ? GameStorage.formatCosmeticSkill(r.item, r.newLevel)
             : '';
@@ -1186,13 +1212,6 @@
           RetroAudio.playClick();
           toast(`仲差 ${res.missing} 條小魚乾升級！`, 2000);
         }
-      });
-    }
-    if (el.btnInspectorGacha) {
-      el.btnInspectorGacha.addEventListener('click', () => {
-        RetroAudio.unlock();
-        RetroAudio.playClick();
-        openGacha('wardrobe');
       });
     }
 
