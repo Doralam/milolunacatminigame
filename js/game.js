@@ -575,6 +575,9 @@
   let introPassiveTimer = 0;
   let introTrapDemoTimer = 0;
   let introTrapDemoStepIdx = -1;
+  let introComboPhase = 'wait_turbo'; // 'wait_turbo' | 'active_giant' | 'done'
+  let introComboGiantTimer = 0;
+  let introComboGiantSpawned = false;
   let catBlinkTimer = 0;
   let goldenSpawnTimer = 2.8;
   let goldenSpawnedCount = 0;
@@ -2488,6 +2491,9 @@
     introTrapDemoStepIdx = -1;
     introPendingTrapBuff = null;
     introPendingTrapStepObj = null;
+    introComboPhase = 'wait_turbo';
+    introComboGiantTimer = 0;
+    introComboGiantSpawned = false;
     turboDrainVfx = [];
     railDrainPulseTimer = 0;
     if (homeInteract.timer <= 0) hideHomeCatBubble();
@@ -2716,6 +2722,9 @@
       introPendingTrapStepObj = null;
       introPassivePhase = 'idle';
       introPassiveTimer = 0;
+      introComboPhase = 'wait_turbo';
+      introComboGiantTimer = 0;
+      introComboGiantSpawned = false;
       catBlinkTimer = 0;
       hp = maxBaseHp;
       heartSpawnTimer = 0;
@@ -2774,11 +2783,16 @@
       }
     } else if (stepIdx <= 6) {
       introSpawnTimer = 0.02;
-      if (stepIdx === 6 && turboCharge < 100) {
-        turboCharge = 100;
-        turboReadyNotified = true;
-        railChargePulseTimer = 0.34;
-        RetroAudio.playTurboReady();
+      if (stepIdx === 6) {
+        introComboPhase = 'wait_turbo';
+        introComboGiantTimer = 0;
+        introComboGiantSpawned = false;
+        if (turboCharge < 100) {
+          turboCharge = 100;
+          turboReadyNotified = true;
+          railChargePulseTimer = 0.34;
+          RetroAudio.playTurboReady();
+        }
       }
       if (stepIdx >= 1 && stepIdx <= 5) {
         const nextStepObj = INTRO_STEPS[stepIdx];
@@ -2875,6 +2889,9 @@
     introTrapDemoStepIdx = -1;
     introPendingTrapBuff = null;
     introPendingTrapStepObj = null;
+    introComboPhase = 'wait_turbo';
+    introComboGiantTimer = 0;
+    introComboGiantSpawned = false;
     maineImmuneCount = 0;
     phase45Announced = false;
     phase75Announced = false;
@@ -3058,7 +3075,7 @@
 
   function triggerTurbo() {
     if (mode !== 'playing' || isPaused) return false;
-    if (isIntroRound && introStep !== 6) return false;
+    if (isIntroRound && (introStep !== 6 || introComboPhase !== 'wait_turbo')) return false;
     if (turboCharge < 100 || turboActiveTimer > 0) return false;
 
     const state = GameStorage.getState();
@@ -3123,24 +3140,28 @@
 
     RetroAudio.playTurboActivate();
     vibrate([30, 20, 50]);
-    showFlashBanner('🌈 COMBO TIME！避開 3 倍大陷阱！', 'pink', 2600);
+    if (!isIntroRound) showFlashBanner('🌈 COMBO TIME！避開 3 倍大陷阱！', 'pink', 2600);
     spawnShockwave(catX, getFloorY() - 28, fxColor, 118);
     spawnBurst(catX, getFloorY() - 32, ['#FFD93D', fxColor, '#FFFFFF', '#FF5BB2'], 14, true);
 
     if (isIntroRound && introStep === 6) {
-      introStep = 7;
-      introExplainTimer = INTRO_EXPLAIN_DURATION;
+      introComboPhase = 'active_giant';
+      introComboGiantTimer = 0.55;
+      introComboGiantSpawned = false;
+      comboFloodTimer = 0.04;
       const st7 = INTRO_STEPS[6];
       showIntroBanner({
         stepLabel: st7.stepLabel,
         name: st7.name,
-        explainLines: st7.explainLines,
-        text: st7.explain,
-        sprite: st7.sprite,
-        isExplain: true
+        text: '零食大雨！留意 3 倍大陷阱！',
+        sprite: 'item_onion',
+        isExplain: false
       });
-      const offsetX = catX < viewW / 2 ? clamp(catX + 125, 74, viewW - 74) : clamp(catX - 125, 74, viewW - 74);
-      spawnItem('onion', offsetX, 0, { isGiant: true, speedScale: 0.78 });
+      const burstLanes = [0, 1, 2, 3, 4];
+      for (let k = 0; k < burstLanes.length; k++) {
+        const stype = k % 2 === 0 ? 'salmon' : 'chicken';
+        spawnItem(stype, getLaneX(burstLanes[k], 5), k * 24, { isBonusRain: true, speedScale: 1.05 });
+      }
     }
 
     syncBgmMode(getDesiredPlayBgm());
@@ -4141,6 +4162,44 @@
       return;
     }
 
+    // v25: Tutorial Step 7 (COMBO TIME) forced 3× Giant Trap collision — end COMBO TIME & pop explain modal immediately!
+    if (isIntroRound && introStep === 6 && introComboPhase === 'active_giant' && isHazardDef(item.def) && item.isGiant) {
+      if (introExplainTimer > 0) return;
+      RetroAudio.playTrapHit(type);
+      turboActiveTimer = 0;
+      shadowClones = [];
+      calmSnapTimer = 0.65;
+      shakeTimer = 0.28;
+      shakeIntensity = 9;
+      screenFlashAlpha = 0.40;
+      screenFlashColor = '#FFD93D';
+      vibrate([35, 20, 35]);
+      spawnPopup(item.x, Math.min(item.y - 20, getFloorY() - 128), '⚡ COMBO TIME 結束!', '#D97706', true, 2.2);
+      spawnShockwave(item.x, item.y, '#FFD93D', 96);
+      spawnBurst(item.x, item.y, ['#FFD93D', '#FF5BB2', '#FFFFFF'], 12, false);
+
+      introComboPhase = 'done';
+      introStep = 7;
+      introStepElapsed = 0;
+      introExplainTimer = INTRO_EXPLAIN_DURATION;
+      const st7 = INTRO_STEPS[6];
+      showIntroBanner({
+        stepLabel: st7.stepLabel,
+        name: st7.name,
+        explainLines: st7.explainLines,
+        text: st7.explain,
+        sprite: st7.sprite,
+        sprite2: 'item_onion',
+        isExplain: true
+      });
+      for (let i = items.length - 1; i >= 0; i--) {
+        if (items[i] !== item && isHazardDef(items[i].def)) items.splice(i, 1);
+      }
+      syncBgmMode(getDesiredPlayBgm());
+      updateHud();
+      return;
+    }
+
     // Active Toy Skill Shield (legacy guard if ever set)
     if (toyShieldTimer > 0) {
       RetroAudio.playShieldBlock();
@@ -4534,7 +4593,7 @@
       }
     }
     if (el.btnTurbo) {
-      const showOrb = mode === 'playing' && isTurboReady && (!isIntroRound || (introStep === 6 && introExplainTimer <= 0));
+      const showOrb = mode === 'playing' && isTurboReady && (!isIntroRound || (introStep === 6 && introComboPhase === 'wait_turbo' && introExplainTimer <= 0));
       if (hudCache.showOrb !== showOrb) {
         hudCache.showOrb = showOrb;
         el.btnTurbo.classList.toggle('hidden', !showOrb);
@@ -4893,6 +4952,9 @@
     if (rushTimer > 0) rushTimer = Math.max(0, rushTimer - dt);
     if (turboActiveTimer > 0) {
       turboActiveTimer = Math.max(0, turboActiveTimer - dt);
+      if (isIntroRound && introStep === 6 && introComboPhase === 'active_giant' && turboActiveTimer < 1.8) {
+        turboActiveTimer = 1.8;
+      }
       if (turboActiveTimer === 0) {
         calmSnapTimer = 0.85;
         shadowClones = [];
@@ -5066,11 +5128,42 @@
           introSpawnTimer = 0.36;
         }
       } else if (introStep === 6) {
-        // Waiting for player to tap centered ⚡ TURBO! orb
-        spawnTimer -= dt;
-        if (spawnTimer <= 0) {
-          spawnItem(Math.random() < 0.6 ? 'chicken' : 'salmon', undefined, 0, { speedScale: 1.68 });
-          spawnTimer = 0.40;
+        if (introComboPhase === 'active_giant') {
+          comboFloodTimer -= dt;
+          if (comboFloodTimer <= 0 && items.length < MAX_ITEMS) {
+            const floodCount = 3;
+            const fLanes = [0, 1, 2, 3, 4];
+            for (let i = fLanes.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              const tmp = fLanes[i]; fLanes[i] = fLanes[j]; fLanes[j] = tmp;
+            }
+            for (let k = 0; k < floodCount; k++) {
+              if (items.length >= MAX_ITEMS) break;
+              const stype = Math.random() < 0.48 ? 'salmon' : 'chicken';
+              spawnItem(stype, getLaneX(fLanes[k % fLanes.length], 5), k * 18, { isBonusRain: true, speedScale: 1.05 });
+            }
+            comboFloodTimer = 0.24;
+          }
+          const hasActiveGiant = items.some((it) => it.isGiant && !it.pushedAway);
+          if (!hasActiveGiant) {
+            introComboGiantTimer -= dt;
+            if (introComboGiantTimer <= 0) {
+              spawnItem('onion', catX, 0, {
+                isGiant: true,
+                forcedSpeed: 310,
+                introTag: '⚠️ 3倍大陷阱!'
+              });
+              introComboGiantSpawned = true;
+              introComboGiantTimer = 0.25;
+            }
+          }
+        } else {
+          // Waiting for player to tap centered ⚡ TURBO! orb
+          spawnTimer -= dt;
+          if (spawnTimer <= 0) {
+            spawnItem(Math.random() < 0.6 ? 'chicken' : 'salmon', undefined, 0, { speedScale: 1.68 });
+            spawnTimer = 0.40;
+          }
         }
       } else if (introStep === 7) {
         if (introPassivePhase === 'eat') {
@@ -5294,6 +5387,10 @@
         } else if (introStep === 7 && introPassivePhase === 'eat' && !isHazard && it.y > 0) {
           it.x += (catRect.cx - it.x) * Math.min(1, dt * 8.0);
           drawX = it.x;
+        } else if (introStep === 6 && introComboPhase === 'active_giant' && isHazard && it.isGiant && it.y > -it.size * 0.4) {
+          const homingRate = it.y > viewH * 0.22 ? 12.0 : 8.0;
+          it.x += (catRect.cx - it.x) * Math.min(1, dt * homingRate);
+          drawX = it.x;
         }
       }
 
@@ -5408,6 +5505,7 @@
         handleCatch(it);
         const ci = items.indexOf(it);
         if (ci >= 0) items.splice(ci, 1);
+        if (isIntroRound && introExplainTimer > 0) break;
         if (i > items.length) i = items.length;
         continue;
       }
@@ -6363,6 +6461,9 @@
     introTrapDemoStepIdx = -1;
     introPendingTrapBuff = null;
     introPendingTrapStepObj = null;
+    introComboPhase = 'wait_turbo';
+    introComboGiantTimer = 0;
+    introComboGiantSpawned = false;
     turboDrainVfx = [];
     railDrainPulseTimer = 0;
     maineImmuneCount = 0;
@@ -6676,6 +6777,9 @@
           introDone,
           introPassivePhase,
           introPassiveTimer,
+          introComboPhase,
+          introComboGiantTimer,
+          introComboGiantSpawned,
           introTrapDemoTimer,
           introTrapDemoStepIdx,
           introPendingTrapBuff,
