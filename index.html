@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Huninn&family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&family=VT323&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=20" />
+  <link rel="stylesheet" href="styles.css?v=21" />
 
   <script>
     // =====================================================================
@@ -27,8 +27,8 @@
 <body>
   <!-- Mobile-first full-height game shell -->
   <main id="app-shell" role="application" aria-label="罐罐大作戰">
-    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=20" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
-    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=20" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=21" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=21" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
 
     <!-- Persistent Top-Right Pause, Help & Sound Toggle Buttons -->
     <div class="top-right-controls">
@@ -136,7 +136,10 @@
               <span id="start-collection-count" class="hero-wardrobe-count">0/22</span>
             </button>
             <span id="featured-mood-badge" class="cat-mood-badge hero-mood-badge hidden">UP!</span>
-            <span id="featured-rest-badge" class="cat-rest-badge hidden">💤 休息中</span>
+            <div id="featured-rest-badge" class="cat-rest-overlay hidden" role="status" aria-label="貓咪休息中">
+              <span class="cat-rest-stamp">休息中</span>
+              <span class="cat-rest-sub">💤 請切換另一隻貓出戰</span>
+            </div>
             <canvas id="preview-active-cat" width="224" height="218"></canvas>
           </div>
           <div class="hero-cat-info">
@@ -175,7 +178,7 @@
               <canvas data-sprite-icon="icon_gacha" data-sprite-scale="2"></canvas>
             </div>
             <span class="home-feature-title">扭蛋機</span>
-            <span id="home-gacha-cost" class="home-feature-sub">75🐟</span>
+            <span id="home-gacha-cost" class="home-feature-sub">45🐟</span>
           </button>
         </div>
 
@@ -217,10 +220,19 @@
       <canvas id="game-canvas"></canvas>
       <div id="sprint-border" aria-hidden="true"></div>
       <div id="reverse-border" aria-hidden="true"></div>
-      <div id="low-hp-alarm" aria-hidden="true"></div>
+      <div id="low-hp-alarm" aria-hidden="true">
+        <div class="low-hp-warn-pill">⚠️ 危險！愛心歸 0 即 Game Over・快接 ❤️ 回血！</div>
+      </div>
       <div id="passive-callout-banner" class="passive-callout-banner hidden" aria-live="polite">
         <span id="passive-callout-skill" class="passive-callout-skill"></span>
         <span class="passive-callout-sub">被動觸發</span>
+      </div>
+      <div id="heart-damage-banner" class="heart-damage-banner hidden" role="alert" aria-live="assertive">
+        <div class="heart-dmg-row">
+          <canvas id="heart-dmg-icon" width="44" height="40"></canvas>
+          <span id="heart-dmg-delta" class="heart-dmg-delta">-1</span>
+        </div>
+        <div id="heart-dmg-sub" class="heart-dmg-sub">剩餘 2 粒心・歸 0 即 Game Over！</div>
       </div>
 
       <!-- First-Entry Instant-Play Overlay (live 布丁 & seasonal canvas behind) -->
@@ -419,6 +431,7 @@
         </div>
 
         <div class="gameover-body">
+          <div class="result-hp-zero-pill">💔 愛心歸零・挑戰結束</div>
           <div id="result-player-line" class="result-player-line">👤 玩家</div>
 
           <div class="result-hero">
@@ -503,7 +516,7 @@
     </div>
 
     <!-- =================================================================
-         MODAL: CAT SHOP (收買貓咪 — All 5 Cats, Pure Chinese Names, 雪球 585🐟)
+         MODAL: CAT SHOP (收買貓咪 — All 5 Cats, Pure Chinese Names, 雪球 351🐟)
          ================================================================= -->
     <div id="cat-shop-modal" class="cosmetic-modal hidden" role="dialog" aria-modal="true" aria-label="收買貓咪">
       <div class="cosmetic-dialog">
@@ -560,7 +573,7 @@
               <button id="btn-wardrobe-gacha-home" class="pixel-btn pixel-btn-gold wardrobe-gacha-home-btn" type="button" aria-label="扭蛋機扭外觀">
                 <canvas data-sprite-icon="icon_gacha" data-sprite-scale="1"></canvas>
                 <span>扭蛋機</span>
-                <span class="wardrobe-gacha-cost">75🐟</span>
+                <span class="wardrobe-gacha-cost">45🐟</span>
               </button>
             </div>
           </div>
@@ -584,7 +597,7 @@
             </div>
             <div class="inspector-actions">
               <button id="btn-inspector-equip" class="pixel-btn pixel-btn-pink inspector-btn" type="button">✓ 穿戴</button>
-              <button id="btn-inspector-upgrade" class="pixel-btn pixel-btn-gold inspector-btn" type="button">⬆ LV.2 (49🐟)</button>
+              <button id="btn-inspector-upgrade" class="pixel-btn pixel-btn-gold inspector-btn" type="button">⬆ LV.2 (29🐟)</button>
             </div>
           </div>
 
@@ -624,8 +637,8 @@
             <canvas id="gacha-capsule-canvas" width="132" height="122"></canvas>
             <p class="gacha-hint-text">重複自動升級・SR+ 附實戰技能</p>
             <div class="gacha-btn-row">
-              <button id="btn-gacha-single" class="pixel-btn pixel-btn-gold" type="button">🎲 75🐟</button>
-              <button id="btn-gacha-multi" class="pixel-btn pixel-btn-gold" type="button">✨ ×5 (319🐟)</button>
+              <button id="btn-gacha-single" class="pixel-btn pixel-btn-gold" type="button">🎲 45🐟</button>
+              <button id="btn-gacha-multi" class="pixel-btn pixel-btn-gold" type="button">✨ ×5 (191🐟)</button>
             </div>
           </div>
 
@@ -639,8 +652,8 @@
             <div id="gacha-multi-reveal" class="gacha-multi-grid hidden"></div>
             <button id="btn-gacha-equip-now" class="pixel-btn pixel-btn-pink hidden" type="button" style="width:100%;">✓ 穿戴</button>
             <div class="gacha-btn-row">
-              <button id="btn-gacha-again-single" class="pixel-btn pixel-btn-gold" type="button">🎲 75🐟</button>
-              <button id="btn-gacha-again-multi" class="pixel-btn pixel-btn-gold" type="button">✨ ×5 (319🐟)</button>
+              <button id="btn-gacha-again-single" class="pixel-btn pixel-btn-gold" type="button">🎲 45🐟</button>
+              <button id="btn-gacha-again-multi" class="pixel-btn pixel-btn-gold" type="button">✨ ×5 (191🐟)</button>
             </div>
             <div class="gacha-btn-row">
               <button id="btn-gacha-open-wardrobe" class="pixel-btn pixel-btn-white btn-with-sprite" type="button">
@@ -692,7 +705,7 @@
     </div>
 
     <!-- =================================================================
-         MODAL: CAT TOY SHOP (貓玩具店 — 貓草 49🐟 / 木天蓼 114🐟 / 逗貓棒 244🐟)
+         MODAL: CAT TOY SHOP (貓玩具店 — 貓草 29🐟 / 木天蓼 68🐟 / 逗貓棒 146🐟)
          ================================================================= -->
     <div id="toy-shop-modal" class="cosmetic-modal hidden" role="dialog" aria-modal="true" aria-label="貓玩具店">
       <div class="cosmetic-dialog">
@@ -735,11 +748,11 @@
     <div id="pixel-toast" class="hidden" role="status" aria-live="polite">已複製！</div>
   </main>
 
-  <script src="js/sprites.js?v=20"></script>
-  <script src="js/audio.js?v=20"></script>
-  <script src="js/storage.js?v=20"></script>
-  <script src="js/qrcode.js?v=20"></script>
-  <script src="js/cosmetics_ui.js?v=20"></script>
-  <script src="js/game.js?v=20"></script>
+  <script src="js/sprites.js?v=21"></script>
+  <script src="js/audio.js?v=21"></script>
+  <script src="js/storage.js?v=21"></script>
+  <script src="js/qrcode.js?v=21"></script>
+  <script src="js/cosmetics_ui.js?v=21"></script>
+  <script src="js/game.js?v=21"></script>
 </body>
 </html>

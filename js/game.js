@@ -53,7 +53,11 @@
       sprite: 'item_chicken',
       sprite2: 'item_salmon',
       prompt: '接住掉落嘅零食！',
-      explain: '雞肉乾 +10、三文魚 +20，跌得越快越高分！',
+      explain: '雞肉乾 +10｜三文魚 +20',
+      explainLines: [
+        { text: '雞肉乾 +10｜三文魚 +20' },
+        { text: '跌越快越高分！', tone: 'gold' }
+      ],
       tag: '👆 接住!'
     },
     {
@@ -63,8 +67,12 @@
       name: '🧅 洋蔥陷阱',
       sprite: 'item_onion',
       prompt: '接住 🧅 洋蔥！',
-      demoHint: '體驗 2 秒暈眩效果！',
-      explain: '中洋蔥會暈眩 2 秒（X_X）、扣分同扣 1 粒心！',
+      demoHint: '暈眩 2 秒',
+      explain: '暈眩 2 秒｜愛心 -1',
+      explainLines: [
+        { text: '暈眩 2 秒' },
+        { heartDelta: '-1' }
+      ],
       tag: '👆 接住!'
     },
     {
@@ -74,8 +82,12 @@
       name: '🍫 反向朱古力',
       sprite: 'item_chocolate',
       prompt: '接住 🍫 朱古力！',
-      demoHint: '左右郁動，體驗 2 秒反向效果！',
-      explain: '中朱古力會左右反向 2 秒、扣分同扣 1 粒心！',
+      demoHint: '左右反向 2 秒',
+      explain: '左右反向 2 秒｜愛心 -1',
+      explainLines: [
+        { text: '左右反向 2 秒' },
+        { heartDelta: '-1' }
+      ],
       tag: '👆 接住!'
     },
     {
@@ -85,8 +97,12 @@
       name: '🟣 毛球陷阱',
       sprite: 'item_hairball',
       prompt: '接住 🟣 毛球！',
-      demoHint: '左右郁動，體驗 2 秒減速效果！',
-      explain: '中毛球會減速 2 秒、扣分同扣 1 粒心！',
+      demoHint: '減速 2 秒',
+      explain: '減速 2 秒｜愛心 -1',
+      explainLines: [
+        { text: '減速 2 秒' },
+        { heartDelta: '-1' }
+      ],
       tag: '👆 接住!'
     },
     {
@@ -96,7 +112,11 @@
       name: '🥫 金罐頭',
       sprite: 'item_golden',
       prompt: '接住左右郁嘅 🥫 金罐頭！',
-      explain: '接金罐頭充右邊 ⚡ Turbo 條，儲滿 100% 即著火！',
+      explain: '充 ⚡ Turbo 能量',
+      explainLines: [
+        { text: '充 ⚡ Turbo 能量' },
+        { text: '儲滿 100% 即著火！', tone: 'gold' }
+      ],
       tag: '👆 接住!'
     },
     {
@@ -106,8 +126,12 @@
       name: '☠️ 壞罐頭',
       sprite: 'item_bad_can',
       prompt: '接住 ☠️ 壞罐頭！',
-      demoHint: '右邊 Turbo 條減 1 罐氣＋體驗 2 秒暈眩！',
-      explain: '壞罐頭會左右飄，中招暈眩 2 秒、扣 1 粒心同減 1 罐 Turbo 能量！',
+      demoHint: '暈眩 2 秒｜⚡ -1 罐',
+      explain: '暈眩 2 秒｜⚡ -1 罐｜愛心 -1',
+      explainLines: [
+        { text: '暈眩 2 秒｜⚡ -1 罐' },
+        { heartDelta: '-1' }
+      ],
       tag: '👆 接住!'
     },
     {
@@ -117,7 +141,11 @@
       name: '⚡ COMBO TIME',
       sprite: 'item_golden',
       prompt: '已補滿 Turbo！撳正中間 ⚡ 發動 COMBO！',
-      explain: '落零食大雨＋分數暴增！避開 3 倍大陷阱，撞中即斷 COMBO！',
+      explain: '零食大雨＋分數暴增',
+      explainLines: [
+        { text: '零食大雨＋分數暴增' },
+        { text: '撞 3 倍大陷阱即斷！', tone: 'danger' }
+      ],
       tag: ''
     },
     {
@@ -127,7 +155,11 @@
       name: '✨ 貓咪被動技能',
       sprite: 'milo_happy',
       prompt: '接住掉落嘅零食！',
-      explain: '每隻唔同嘅貓貓都有專屬被動技能！教學完成，準備繼續正式挑戰！',
+      explain: '每隻貓有專屬被動｜愛心歸 0 即 Game Over！',
+      explainLines: [
+        { text: '每隻貓有專屬被動' },
+        { heartDelta: '歸 0 即 Game Over！' }
+      ],
       tag: ''
     }
   ];
@@ -249,7 +281,8 @@
       dodgeChance: 0,
       trapImmuneChance: 0,
       transformRadius: 94,
-      transformChance: 0.50,
+      transformChance: 0.35,
+      extraHalfHeartChance: 0.35,
       usesStamina: false,
       turboName: '彈力滾滾球！',
       turboShort: '⚡ 彈力滾球',
@@ -359,6 +392,7 @@
     el.moodText = document.getElementById('mood-text');
 
     el.catFeaturedCard = null;
+    el.heroCatStage = document.querySelector('.hero-cat-stage');
     el.featuredMoodBadge = document.getElementById('featured-mood-badge');
     el.featuredRestBadge = document.getElementById('featured-rest-badge');
     el.previewActiveCat = document.getElementById('preview-active-cat');
@@ -443,6 +477,10 @@
     el.lowHpAlarm = document.getElementById('low-hp-alarm');
     el.passiveCalloutBanner = document.getElementById('passive-callout-banner');
     el.passiveCalloutSkill = document.getElementById('passive-callout-skill');
+    el.heartDamageBanner = document.getElementById('heart-damage-banner');
+    el.heartDmgIcon = document.getElementById('heart-dmg-icon');
+    el.heartDmgDelta = document.getElementById('heart-dmg-delta');
+    el.heartDmgSub = document.getElementById('heart-dmg-sub');
     el.dragHint = null;
 
     el.gameHud = document.getElementById('game-hud');
@@ -582,7 +620,12 @@
   let hp = BASE_HP;
   let maxBaseHp = BASE_HP;
   let heartSpawnTimer = 0;
+  let heartDamageBannerTimer = 0;
   let wasLowHpForHeart = false;
+  function formatHp(val) {
+    const rounded = Math.round(Math.max(0, Number(val) || 0) * 2) / 2;
+    return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+  }
   function nextHeartInterval() {
     return HEART_SPAWN_MIN + Math.random() * (HEART_SPAWN_MAX - HEART_SPAWN_MIN);
   }
@@ -944,19 +987,25 @@
     });
     if (el.welcomeLuna) drawMiniPortrait(el.welcomeLuna, 'luna', 'happy');
     if (el.welcomeMilo) drawMiniPortrait(el.welcomeMilo, 'milo', 'happy');
+    if (el.heartDmgIcon && global.PixelSprites) {
+      PixelSprites.renderToCanvas(el.heartDmgIcon, 'icon_heart', 4);
+    }
     renderHudHearts();
     renderMuteIcon();
   }
 
-  function renderHudHearts() {
+  function renderHudHearts(damagedFromHp) {
     if (!el.hudHearts) return;
     el.hudHearts.innerHTML = '';
-    const litCount = Math.max(0, Math.min(maxBaseHp, hp));
+    const clampedHp = Math.max(0, Math.min(maxBaseHp, Math.round(hp * 2) / 2));
     for (let i = 0; i < maxBaseHp; i++) {
       const hc = document.createElement('canvas');
-      hc.className = `hp-heart-canvas${i < litCount ? '' : ' lost'}`;
+      const isFull = clampedHp >= i + 1;
+      const isHalf = !isFull && clampedHp >= i + 0.5;
+      const dropped = typeof damagedFromHp === 'number' && i < Math.ceil(damagedFromHp) && clampedHp < i + 1;
+      hc.className = `hp-heart-canvas${isHalf ? ' half' : (isFull ? '' : ' lost')}${dropped ? ' just-lost' : ''}`;
       hc.dataset.heartIdx = String(i);
-      PixelSprites.renderToCanvas(hc, 'icon_heart', 4);
+      PixelSprites.renderToCanvas(hc, isHalf ? 'icon_heart_half' : 'icon_heart', 4);
       el.hudHearts.appendChild(hc);
     }
     const extraCount = Math.max(0, Math.floor(extraHp || 0));
@@ -966,8 +1015,13 @@
       span.textContent = '💚';
       el.hudHearts.appendChild(span);
     }
+    const pill = document.createElement('span');
+    const hpStateCls = clampedHp <= 1 ? ' hp-low' : (clampedHp < maxBaseHp ? ' hp-hurt' : '');
+    pill.className = `hp-num-pill${hpStateCls}`;
+    pill.textContent = `${formatHp(clampedHp)}/${maxBaseHp}`;
+    el.hudHearts.appendChild(pill);
     lastRenderedExtraHearts = extraCount;
-    lastRenderedHp = litCount;
+    lastRenderedHp = clampedHp;
   }
 
   function drawMiniPortrait(canvasEl, catId, pose) {
@@ -1402,6 +1456,7 @@
 
     if (el.featuredMoodBadge) el.featuredMoodBadge.classList.toggle('hidden', !isViewedMoodUp || isViewedResting);
     if (el.featuredRestBadge) el.featuredRestBadge.classList.toggle('hidden', !isViewedResting);
+    if (el.heroCatStage) el.heroCatStage.classList.toggle('is-resting', isViewedResting);
     if (el.featuredCatName) el.featuredCatName.textContent = viewedCatMeta.name;
     if (el.featuredCatBreed) el.featuredCatBreed.textContent = viewedCatMeta.breed;
     if (el.featuredCatPassive) el.featuredCatPassive.textContent = viewedCatMeta.passive;
@@ -2204,6 +2259,8 @@
       el.gameScreen.querySelectorAll('.hud-status-flyer').forEach((n) => n.remove());
     }
     if (el.lowHpAlarm) el.lowHpAlarm.classList.remove('active');
+    heartDamageBannerTimer = 0;
+    if (el.heartDamageBanner) el.heartDamageBanner.classList.add('hidden');
     if (el.passiveCalloutBanner) {
       el.passiveCalloutBanner.classList.add('hidden');
       el.passiveCalloutBanner.classList.remove('above-explain');
@@ -2300,6 +2357,8 @@
     if (el.introTrapCard) el.introTrapCard.classList.add('hidden');
     if (el.sprintBorder) el.sprintBorder.classList.remove('sprint-active');
     if (el.reverseBorder) el.reverseBorder.classList.remove('reverse-active');
+    heartDamageBannerTimer = 0;
+    if (el.heartDamageBanner) el.heartDamageBanner.classList.add('hidden');
 
     resizeCanvas();
     catX = viewW / 2;
@@ -2326,7 +2385,36 @@
     }
     if (el.introStepPill) el.introStepPill.textContent = cfg.stepLabel || '教學';
     if (el.introTrapName) el.introTrapName.textContent = cfg.name || '';
-    if (el.introTrapEffect) el.introTrapEffect.textContent = cfg.text || '';
+    if (el.introTrapEffect) {
+      if (isExp && Array.isArray(cfg.explainLines) && cfg.explainLines.length > 0 && typeof document !== 'undefined' && document.createElement) {
+        el.introTrapEffect.innerHTML = '';
+        const list = document.createElement('div');
+        list.className = 'intro-explain-lines';
+        cfg.explainLines.forEach((line) => {
+          const row = document.createElement('div');
+          if (line.heartDelta) {
+            row.className = 'intro-explain-line intro-heart-row';
+            const hc = document.createElement('canvas');
+            hc.className = 'intro-inline-heart';
+            if (global.PixelSprites) {
+              PixelSprites.renderToCanvas(hc, 'icon_heart', 2);
+            }
+            const span = document.createElement('span');
+            span.className = 'intro-heart-delta';
+            span.textContent = line.heartDelta;
+            row.appendChild(hc);
+            row.appendChild(span);
+          } else {
+            row.className = `intro-explain-line${line.tone ? ` tone-${line.tone}` : ''}`;
+            row.textContent = line.text || '';
+          }
+          list.appendChild(row);
+        });
+        el.introTrapEffect.appendChild(list);
+      } else {
+        el.introTrapEffect.textContent = cfg.text || '';
+      }
+    }
     if (el.introCountdownPill) {
       el.introCountdownPill.classList.toggle('hidden', !isExp);
       if (isExp) el.introCountdownPill.textContent = `${Math.ceil(Math.max(0, introExplainTimer || INTRO_EXPLAIN_DURATION))}s`;
@@ -2495,6 +2583,8 @@
     passiveBannerTimer = 0;
     passiveBannerSkill = '';
     if (el.lowHpAlarm) el.lowHpAlarm.classList.remove('active');
+    heartDamageBannerTimer = 0;
+    if (el.heartDamageBanner) el.heartDamageBanner.classList.add('hidden');
     if (el.passiveCalloutBanner) {
       el.passiveCalloutBanner.classList.add('hidden');
       el.passiveCalloutBanner.classList.remove('above-explain');
@@ -2583,6 +2673,8 @@
       el.gameScreen.querySelectorAll('.hud-status-flyer').forEach((n) => n.remove());
     }
     if (el.lowHpAlarm) el.lowHpAlarm.classList.remove('active');
+    heartDamageBannerTimer = 0;
+    if (el.heartDamageBanner) el.heartDamageBanner.classList.add('hidden');
     if (el.passiveCalloutBanner) el.passiveCalloutBanner.classList.add('hidden');
     renderHudHearts();
     syncToyButtonIcon();
@@ -2724,6 +2816,7 @@
       showIntroBanner({
         stepLabel: st7.stepLabel,
         name: st7.name,
+        explainLines: st7.explainLines,
         text: st7.explain,
         sprite: st7.sprite,
         isExplain: true
@@ -3316,17 +3409,88 @@
     }
   }
 
-  function applyHeartDamage(hitX, hitY) {
+  function showHeartDamageFeedback(dmg, remainingHp, isMochiCrit, absorbedByExtra) {
+    if (el.heartDamageBanner) {
+      if (el.heartDmgIcon && global.PixelSprites) {
+        const useHalf = !Number.isInteger(remainingHp) && remainingHp > 0;
+        PixelSprites.renderToCanvas(el.heartDmgIcon, useHalf ? 'icon_heart_half' : 'icon_heart', 4);
+      }
+      if (el.heartDmgDelta) {
+        el.heartDmgDelta.textContent = `-${formatHp(dmg)}${isMochiCrit ? ' 暴擊!' : ''}`;
+      }
+      if (el.heartDmgSub) {
+        if (remainingHp <= 0) {
+          el.heartDmgSub.textContent = '💔 愛心歸 0！GAME OVER！';
+        } else if (absorbedByExtra && isMochiCrit) {
+          el.heartDmgSub.textContent = `💚 擋 1 心・麻糬脆皮 -0.5！剩 ${formatHp(remainingHp)} 粒心`;
+        } else if (remainingHp <= 1) {
+          el.heartDmgSub.textContent = `⚠️ 危急！只剩 ${formatHp(remainingHp)} 粒心・歸 0 即結束！`;
+        } else if (isMochiCrit) {
+          el.heartDmgSub.textContent = `💥 麻糬脆皮 -1.5 心！剩 ${formatHp(remainingHp)} 粒心・歸 0 即結束`;
+        } else {
+          el.heartDmgSub.textContent = `剩餘 ${formatHp(remainingHp)} 粒心・愛心歸 0 即 Game Over！`;
+        }
+      }
+      el.heartDamageBanner.classList.remove('hidden');
+      heartDamageBannerTimer = 1.75;
+    }
+
+    if (el.hudHearts) {
+      el.hudHearts.classList.remove('hud-hearts-hit');
+      // Force reflow so rapid consecutive hits replay shake cleanly
+      void el.hudHearts.offsetWidth;
+      el.hudHearts.classList.add('hud-hearts-hit');
+      if (typeof document !== 'undefined' && document.createElement) {
+        const badge = document.createElement('span');
+        badge.className = 'hud-heart-dmg-float';
+        badge.textContent = `-${formatHp(dmg)} ❤️`;
+        el.hudHearts.appendChild(badge);
+        setTimeout(() => {
+          if (badge.parentNode) badge.remove();
+        }, 900);
+      }
+    }
+  }
+
+  function applyHeartDamage(hitX, hitY, forceDmg) {
     trapsHitThisRound += 1;
+    const state = GameStorage.getState();
+    const catStats = CAT_STATS[state.selectedCat] || CAT_STATS.milo;
+    const isMochiCrit = typeof forceDmg === 'number'
+      ? forceDmg >= 1.5
+      : ((catStats.extraHalfHeartChance || 0) > 0 && Math.random() < catStats.extraHalfHeartChance);
+    const dmg = typeof forceDmg === 'number' ? forceDmg : (isMochiCrit ? 1.5 : 1.0);
+
+    screenFlashColor = '#EF4444';
+    screenFlashAlpha = Math.max(screenFlashAlpha, isMochiCrit ? 0.64 : 0.50);
+    shakeTimer = Math.max(shakeTimer, isMochiCrit ? 0.44 : 0.34);
+    shakeIntensity = Math.max(shakeIntensity, isMochiCrit ? 13 : 10);
+    hitStopTimer = Math.max(hitStopTimer, 0.055);
+
     if (extraHp > 0) {
       extraHp -= 1;
-      renderHudHearts();
-      spawnPopup(hitX, hitY - 40, '💚 額外生命擋住！', '#16A34A', true, 2.2);
+      if (!isMochiCrit) {
+        renderHudHearts();
+        spawnPopup(hitX, hitY - 40, '💚 額外生命擋住！', '#16A34A', true, 2.2);
+        return false;
+      }
+      const prevHp = hp;
+      hp = Math.max(0, Math.round((hp - 0.5) * 2) / 2);
+      renderHudHearts(prevHp);
+      showHeartDamageFeedback(0.5, hp, true, true);
+      spawnPopup(hitX, hitY - 42, hp > 0 ? `💚擋1心・麻糬 -0.5 ❤️ (剩${formatHp(hp)})` : '💔 愛心歸零!', '#E11D48', true, 2.2);
+      if (hp <= 0) {
+        endRound();
+        return true;
+      }
       return false;
     }
-    hp = Math.max(0, hp - 1);
-    renderHudHearts();
-    spawnPopup(hitX, hitY - 42, hp > 0 ? `💔 -1 ❤️ (剩${hp})` : '💔 生命歸零!', '#E11D48', true, 2.2);
+
+    const prevHp = hp;
+    hp = Math.max(0, Math.round((hp - dmg) * 2) / 2);
+    renderHudHearts(prevHp);
+    showHeartDamageFeedback(dmg, hp, isMochiCrit, false);
+    spawnPopup(hitX, hitY - 42, hp > 0 ? `💔 -${formatHp(dmg)} ❤️ (剩${formatHp(hp)})` : '💔 愛心歸零!', '#E11D48', true, 2.2);
     if (hp <= 0) {
       endRound();
       return true;
@@ -3351,8 +3515,8 @@
     const type = item.type;
 
     if (type === 'heart') {
-      if (hp < maxBaseHp) hp += 1;
-      if (hp !== 1) {
+      hp = Math.min(maxBaseHp, Math.round((hp + 1) * 2) / 2);
+      if (hp > 1) {
         wasLowHpForHeart = false;
         heartSpawnTimer = 0;
       }
@@ -3398,14 +3562,26 @@
           spawnPopup(catX, getFloorY() - 96, `🍊 變肥減速 -${stInfo.slowPct}%!`, '#C2410C', true, 2.2);
 
           if (isIntroRound && introStep === 7 && introPassivePhase === 'eat') {
-            // Flash twice while visibly chubby & slowed before opening explanation modal!
-            introPassivePhase = 'blink';
-            introPassiveTimer = INTRO_PASSIVE_BLINK_WAIT;
+            // v21: Flash twice visually AND pop up Step 8 explain modal immediately (zero delay!)
             catBlinkTimer = INTRO_CAT_BLINK_DURATION;
             catScaleX = 1.52;
             catScaleY = 0.70;
             RetroAudio.playTrapBounce();
             spawnShockwave(catX, getFloorY() - 28, '#FFD93D', 82);
+            introPassivePhase = 'done';
+            introPassiveTimer = 0;
+            introStep = 8;
+            introDone = true;
+            introExplainTimer = INTRO_EXPLAIN_DURATION;
+            const st8 = INTRO_STEPS[7];
+            showIntroBanner({
+              stepLabel: st8.stepLabel,
+              name: st8.name,
+              explainLines: st8.explainLines,
+              text: st8.explain,
+              sprite: st8.sprite,
+              isExplain: true
+            });
             for (let i = items.length - 1; i >= 0; i--) {
               if (items[i] !== item) items.splice(i, 1);
             }
@@ -3425,7 +3601,7 @@
       score += gained;
       const fastSuffix = (!isHazardDef(item.def) && (item.speedRatio || 0) >= 0.65) ? '💨' : '';
 
-      // Tutorial Step 1: Catching a snack opens 8s vertical centered lesson 1 (dual icons!)
+      // Tutorial Step 1: Catching a snack opens centered icon lesson 1 (dual icons!)
       if (isIntroRound && introStep === 0 && (type === 'chicken' || type === 'salmon')) {
         RetroAudio.playCatch(combo);
         const st1 = INTRO_STEPS[0];
@@ -3435,6 +3611,7 @@
         showIntroBanner({
           stepLabel: st1.stepLabel,
           name: st1.name,
+          explainLines: st1.explainLines,
           text: st1.explain,
           sprite: st1.sprite,
           sprite2: st1.sprite2 || null,
@@ -3497,6 +3674,7 @@
           showIntroBanner({
             stepLabel: st5.stepLabel,
             name: st5.name,
+            explainLines: st5.explainLines,
             text: st5.explain,
             sprite: st5.sprite,
             isExplain: true
@@ -3547,9 +3725,9 @@
       return;
     }
 
-    // Individual Trap Tutorial Lessons (Steps 2/8 onion, 3/8 chocolate, 4/8 hairball, 6/8 bad_can — live 2s demo, ZERO heart loss!)
+    // Individual Trap Tutorial Lessons (Steps 2/8 onion, 3/8 chocolate, 4/8 hairball, 6/8 bad_can — instant popup, ZERO delay & ZERO heart loss!)
     if (isIntroRound && (introStep === 1 || introStep === 2 || introStep === 3 || introStep === 5) && isHazardDef(item.def)) {
-      if (introTrapDemoTimer > 0) return;
+      if (introExplainTimer > 0) return;
       const expectedStepObj = INTRO_STEPS[introStep];
       if (type === expectedStepObj.targetType) {
         RetroAudio.playTrapHit(type);
@@ -3578,14 +3756,18 @@
         spawnShockwave(item.x, item.y, '#FF5BB2', 74);
         spawnBurst(item.x, item.y, ['#FFD93D', '#FF5BB2', '#FFFFFF'], 10, false);
 
-        introTrapDemoStepIdx = introStep;
-        introTrapDemoTimer = INTRO_TRAP_DEMO_DURATION;
+        introTrapDemoStepIdx = -1;
+        introTrapDemoTimer = 0;
+        introStep = introStep + 1;
+        introStepElapsed = 0;
+        introExplainTimer = INTRO_EXPLAIN_DURATION;
         showIntroBanner({
           stepLabel: expectedStepObj.stepLabel,
           name: expectedStepObj.name,
-          text: expectedStepObj.demoHint || expectedStepObj.explain,
+          explainLines: expectedStepObj.explainLines,
+          text: expectedStepObj.explain,
           sprite: expectedStepObj.sprite,
-          isExplain: false
+          isExplain: true
         });
         for (let i = items.length - 1; i >= 0; i--) {
           if (items[i] !== item && isHazardDef(items[i].def)) items.splice(i, 1);
@@ -3891,7 +4073,7 @@
     }
 
     // Emergency 1-heart red alarm side lights & vignette (normal play only)
-    const lowHpOn = mode === 'playing' && !isIntroRound && hp === 1;
+    const lowHpOn = mode === 'playing' && !isIntroRound && hp > 0 && hp <= 1;
     if (el.lowHpAlarm && hudCache.lowHpOn !== lowHpOn) {
       hudCache.lowHpOn = lowHpOn;
       el.lowHpAlarm.classList.toggle('active', lowHpOn);
@@ -4189,8 +4371,18 @@
       return;
     }
 
-    // While reading vertical 8s tutorial explanation card, freeze hazards/spawns calmly!
+    if (heartDamageBannerTimer > 0) {
+      heartDamageBannerTimer = Math.max(0, heartDamageBannerTimer - dt);
+      if (heartDamageBannerTimer <= 0 && el.heartDamageBanner) {
+        el.heartDamageBanner.classList.add('hidden');
+      }
+    }
+
+    // While reading vertical 4s tutorial explanation card, freeze hazards/spawns calmly!
     if (isIntroRound && introExplainTimer > 0) {
+      if (catBlinkTimer > 0) {
+        catBlinkTimer = Math.max(0, catBlinkTimer - dt);
+      }
       introExplainTimer = Math.max(0, introExplainTimer - dt);
       const secs = Math.ceil(Math.max(0, introExplainTimer));
       if (el.introCountdownPill) el.introCountdownPill.textContent = `${secs}s`;
@@ -4436,6 +4628,7 @@
           showIntroBanner({
             stepLabel: completedStep.stepLabel,
             name: completedStep.name,
+            explainLines: completedStep.explainLines,
             text: completedStep.explain,
             sprite: completedStep.sprite,
             isExplain: true
@@ -4492,6 +4685,7 @@
             showIntroBanner({
               stepLabel: st8.stepLabel,
               name: st8.name,
+              explainLines: st8.explainLines,
               text: st8.explain,
               sprite: st8.sprite,
               isExplain: true
@@ -4568,8 +4762,8 @@
       }
     }
 
-    // v15: When player has 1 heart left in normal play, drop a fast vertical rescue heart every 4–8s!
-    if (!isIntroRound && hp === 1) {
+    // v15/v21: When player has <= 1 heart left (incl. 0.5!) in normal play, drop a fast vertical rescue heart every 4–8s!
+    if (!isIntroRound && hp > 0 && hp <= 1) {
       if (!wasLowHpForHeart) {
         wasLowHpForHeart = true;
         heartSpawnTimer = nextHeartInterval();
@@ -4727,14 +4921,14 @@
         }
       }
 
-      // 麻糬 (Calico Munchkin) passive: 50% chance to transform incoming small traps into Golden Cans AND eat immediately!
+      // 麻糬 (Calico Munchkin) passive: 35% chance to transform incoming small traps into Golden Cans AND eat immediately!
       if (!inComboTime && (catStats.transformRadius || 0) > 0 && isHazard && !it.isGiant && it.y > 0 && it.y < floorY) {
         const dx = drawX - catRect.cx;
         const dy = it.y - (floorY - 28);
         const dist = Math.hypot(dx, dy);
         if (dist < catStats.transformRadius && !it.mochiChecked) {
           it.mochiChecked = true;
-          if (Math.random() < (catStats.transformChance || 0.50)) {
+          if (Math.random() < (catStats.transformChance || 0.35)) {
             it.type = 'golden';
             it.def = ITEM_DEFS.golden;
             it.mochiTransformed = true;
@@ -5722,6 +5916,8 @@
     maineImmuneCount = 0;
     catBlinkTimer = 0;
     if (el.lowHpAlarm) el.lowHpAlarm.classList.remove('active');
+    heartDamageBannerTimer = 0;
+    if (el.heartDamageBanner) el.heartDamageBanner.classList.add('hidden');
     if (el.passiveCalloutBanner) {
       el.passiveCalloutBanner.classList.add('hidden');
       el.passiveCalloutBanner.classList.remove('above-explain');
@@ -5991,6 +6187,9 @@
           introTrapDemoDuration: INTRO_TRAP_DEMO_DURATION,
           introPassiveBlinkWait: INTRO_PASSIVE_BLINK_WAIT,
           heartItemScale: 4.8,
+          munchkinTransformChance: CAT_STATS.munchkin.transformChance,
+          munchkinHeavyHitChance: CAT_STATS.munchkin.extraHalfHeartChance,
+          heartDamageBannerTimer,
           introDone,
           introPassivePhase,
           introPassiveTimer,
@@ -6127,6 +6326,7 @@
       getCompletionProgress: () => GameStorage.getCompletionProgress ? GameStorage.getCompletionProgress() : null,
       rollNextMood: () => rollNextMood(),
       isCatResting: (id) => GameStorage.isCatResting(id),
+      debugApplyHeartDamage: (forceDmg) => applyHeartDamage(catX, getFloorY() - 40, forceDmg),
       setHp: (val) => { hp = Math.max(0, Math.min(maxBaseHp, Number(val) || 0)); updateHud(); },
       showStartScreen: () => showStartScreen(),
       spawnPassiveCallout: (s) => spawnPassiveCallout(s),

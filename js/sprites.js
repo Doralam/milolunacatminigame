@@ -584,6 +584,20 @@
     '.....K.....'
   ];
 
+  // Half-filled Heart (11 x 10 — left lit pink, right empty gray)
+  const ICON_HEART_HALF = [
+    '..KKK.KKK..',
+    '.KMMMKGGGK.',
+    'KMQWMKGGGGK',
+    'KMQMMKGGGGK',
+    'KMMMMKGGGGK',
+    '.KMMMKGGGK.',
+    '..KMMKGGK..',
+    '...KMKGK...',
+    '....KKK....',
+    '.....K.....'
+  ];
+
   // Dried fish (小魚乾): 16 x 10
   const ICON_FISH = [
     '........KKK.....',
@@ -1081,6 +1095,7 @@
     item_bomb: ITEM_BOMB,
     item_chili: ITEM_CHILI,
     icon_heart: ICON_HEART,
+    icon_heart_half: ICON_HEART_HALF,
     icon_fish: ICON_FISH,
     icon_star: ICON_STAR,
     icon_sound_on: ICON_SOUND_ON,

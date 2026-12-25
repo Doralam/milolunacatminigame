@@ -9,17 +9,17 @@
   const STORAGE_KEY = 'luna_milo_snack_catch_v1';
   const SAVE_EPOCH = 'v19_reset_20261225';
 
-  // v17: +225% Prices (round(old * 3.25)), Max LV.3!
-  const GACHA_COST_SINGLE = 75;
-  const GACHA_COST_MULTI = 319;
+  // v21: -40% Fish Economy (round(old * 0.6)), Cat order: 布丁 < 毛毛 < 煤球 < 麻糬 < 雪球, Max LV.3!
+  const GACHA_COST_SINGLE = 45;
+  const GACHA_COST_MULTI = 191;
   const GACHA_MULTI_COUNT = 5;
   const MAX_COSMETIC_LEVEL = 3;
   const SSR_PITY_LIMIT = 15;
 
   const RARITY_CONFIG = {
-    R:   { label: 'R',   rate: 0.60, upgradeCosts: [0, 49, 98],   maxRefund: 49 },
-    SR:  { label: 'SR',  rate: 0.30, upgradeCosts: [0, 75, 146],  maxRefund: 98 },
-    SSR: { label: 'SSR', rate: 0.10, upgradeCosts: [0, 124, 221], maxRefund: 195 }
+    R:   { label: 'R',   rate: 0.60, upgradeCosts: [0, 29, 59],   maxRefund: 29 },
+    SR:  { label: 'SR',  rate: 0.30, upgradeCosts: [0, 45, 88],   maxRefund: 59 },
+    SSR: { label: 'SSR', rate: 0.10, upgradeCosts: [0, 74, 133],  maxRefund: 117 }
   };
 
   const LEVEL_TIERS = [
@@ -29,7 +29,7 @@
     '皇家彩帶＋星芒盛裝'
   ];
 
-  // 5 Unlockable Cats (pure Chinese names, ascending price; 布丁 starter, 雪球 most expensive!)
+  // 5 Unlockable Cats (pure Chinese names, ascending price: 布丁 → 毛毛 → 煤球 → 麻糬 → 雪球!)
   const CATS = [
     {
       id: 'milo',
@@ -42,11 +42,21 @@
       turboShort: '⚡ 閃電暴走'
     },
     {
+      id: 'maine',
+      name: '毛毛',
+      breed: '長毛灰色英短',
+      color: '#8B95A5',
+      cost: 146,
+      passive: '接食範圍 +35%・50% 免疫陷阱（每次免疫需多食 1 金罐開 COMBO）',
+      turboName: '貓王咆哮清場！',
+      turboShort: '⚡ 貓王咆哮'
+    },
+    {
       id: 'shadow',
       name: '煤球',
       breed: '幸運黑貓',
       color: '#334155',
-      cost: 244,
+      cost: 176,
       passive: '2 金罐自動 COMBO・3 隻分身接食（分身中陷阱即斷 COMBO）',
       turboName: '暗影分身！',
       turboShort: '⚡ 暗影分身'
@@ -56,27 +66,17 @@
       name: '麻糬',
       breed: '三色花貓',
       color: '#D97706',
-      cost: 293,
-      passive: '極慢移速・50% 將近身小陷阱變金罐並直接食埋',
+      cost: 215,
+      passive: '極慢移速・35% 變近身陷阱為金罐即食・中陷阱 35% 扣 1.5 心',
       turboName: '彈力滾滾球！',
       turboShort: '⚡ 彈力滾球'
-    },
-    {
-      id: 'maine',
-      name: '毛毛',
-      breed: '長毛灰色英短',
-      color: '#8B95A5',
-      cost: 358,
-      passive: '接食範圍 +35%・50% 免疫陷阱（每次免疫需多食 1 金罐開 COMBO）',
-      turboName: '貓王咆哮清場！',
-      turboShort: '⚡ 貓王咆哮'
     },
     {
       id: 'luna',
       name: '雪球',
       breed: '灰白虎斑美短',
       color: '#FF5BB2',
-      cost: 585,
+      cost: 351,
       passive: 'COMBO 吸食物及大陷阱（大陷阱快 15%・PUSH 閃更快）',
       turboName: '黑洞大吸力！',
       turboShort: '⚡ 黑洞吸力'
@@ -166,7 +166,7 @@
     {
       id: 'catnip',
       name: '貓草',
-      cost: 49,
+      cost: 29,
       type: 'consumable',
       usesPerBuy: 1,
       sprite: 'toy_catnip',
@@ -177,7 +177,7 @@
     {
       id: 'silvervine',
       name: '木天蓼',
-      cost: 114,
+      cost: 68,
       type: 'consumable',
       usesPerBuy: 3,
       sprite: 'toy_silvervine',
@@ -188,7 +188,7 @@
     {
       id: 'teaser',
       name: '逗貓棒',
-      cost: 244,
+      cost: 146,
       type: 'permanent',
       usesPerBuy: 0,
       sprite: 'toy_teaser',
