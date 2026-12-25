@@ -29,7 +29,7 @@
     '皇家彩帶＋星芒盛裝'
   ];
 
-  // 5 Unlockable Cats (pure Chinese names, ascending price: 布丁 → 毛毛 → 煤球 → 麻糬 → 雪球!)
+  // 5 Unlockable Cats (pure Chinese names, ascending price: 布丁 → 毛毛 → 麻糬 → 煤球 → 雪球!)
   const CATS = [
     {
       id: 'milo',
@@ -47,29 +47,29 @@
       breed: '長毛灰色英短',
       color: '#8B95A5',
       cost: 146,
-      passive: '接食範圍 +35%・50% 免疫陷阱（每次免疫需多食 1 金罐開 COMBO）',
+      passive: '接食範圍 +35%・50% 免疫陷阱（每次免疫需多食 1 金罐，上限 6 罐）',
       turboName: '貓王咆哮清場！',
       turboShort: '⚡ 貓王咆哮'
-    },
-    {
-      id: 'shadow',
-      name: '煤球',
-      breed: '幸運黑貓',
-      color: '#334155',
-      cost: 176,
-      passive: '2 金罐自動 COMBO・3 隻分身接食（分身中陷阱即斷 COMBO）',
-      turboName: '暗影分身！',
-      turboShort: '⚡ 暗影分身'
     },
     {
       id: 'munchkin',
       name: '麻糬',
       breed: '三色花貓',
       color: '#D97706',
-      cost: 215,
-      passive: '極慢移速・35% 變近身陷阱為金罐即食・中陷阱 35% 扣 1.5 心',
+      cost: 176,
+      passive: '極慢移速・35% 變近身陷阱為金罐即食・中陷阱 20% 扣 1.5 心',
       turboName: '彈力滾滾球！',
       turboShort: '⚡ 彈力滾球'
+    },
+    {
+      id: 'shadow',
+      name: '煤球',
+      breed: '幸運黑貓',
+      color: '#334155',
+      cost: 215,
+      passive: '2 金罐自動 COMBO・3 隻分身接食（分身中陷阱即斷 COMBO）',
+      turboName: '暗影分身！',
+      turboShort: '⚡ 暗影分身'
     },
     {
       id: 'luna',
@@ -77,9 +77,9 @@
       breed: '灰白虎斑美短',
       color: '#FF5BB2',
       cost: 351,
-      passive: 'COMBO 吸食物及大陷阱（大陷阱快 15%・PUSH 閃更快）',
-      turboName: '黑洞大吸力！',
-      turboShort: '⚡ 黑洞吸力'
+      passive: 'COMBO 得分比其他貓多 1.25 倍・吸食物及大陷阱（大陷阱快 15%・PUSH 閃更快）',
+      turboName: '黑洞大吸力 ×1.25！',
+      turboShort: '⚡ 黑洞吸力 ×1.25'
     }
   ];
 
@@ -213,6 +213,14 @@
     { id: 'all_maxed',    name: '爆機王',         desc: '買齊全部貓咪、玩具與外觀並全升爆 LV.3', category: 'master' }
   ];
 
+  function createEmptyLoadouts() {
+    const map = {};
+    CATS.forEach((c) => {
+      map[c.id] = { accessory: null, outfit: null, wings: null };
+    });
+    return map;
+  }
+
   function createDefaultState() {
     return {
       saveEpoch: SAVE_EPOCH,
@@ -222,6 +230,7 @@
       unlockedCats: ['milo'],
       selectedCat: 'milo',
       restingCatId: null,
+      catLoadouts: createEmptyLoadouts(),
       unlockedAccessories: [],
       equippedAccessory: null,
       accessoryLevels: {},
@@ -356,6 +365,48 @@
       ? raw.restingCatId
       : null;
 
+    // v22: Exclusive per-cat cosmetic loadouts across all 3 categories (migrates v19-v21 saves safely)
+    const catLoadouts = createEmptyLoadouts();
+    const hasRawLoadouts = raw.catLoadouts && typeof raw.catLoadouts === 'object' && !Array.isArray(raw.catLoadouts);
+    if (hasRawLoadouts) {
+      CATS.forEach((c) => {
+        const src = raw.catLoadouts[c.id];
+        if (!src || typeof src !== 'object') return;
+        if (src.accessory && unlockedAcc.includes(src.accessory)) catLoadouts[c.id].accessory = src.accessory;
+        if (src.outfit && unlockedOutfits.includes(src.outfit)) catLoadouts[c.id].outfit = src.outfit;
+        if (src.wings && unlockedWings.includes(src.wings)) catLoadouts[c.id].wings = src.wings;
+      });
+    } else {
+      catLoadouts[selectedCat] = {
+        accessory: equippedAcc,
+        outfit: equippedOutfit,
+        wings: equippedWings
+      };
+    }
+    const order = [];
+    if (restingCatId) order.push(restingCatId);
+    if (!order.includes(selectedCat)) order.push(selectedCat);
+    CATS.forEach((c) => { if (!order.includes(c.id)) order.push(c.id); });
+    const usedAcc = new Set();
+    const usedOut = new Set();
+    const usedWing = new Set();
+    order.forEach((cid) => {
+      const ld = catLoadouts[cid];
+      if (ld.accessory) {
+        if (usedAcc.has(ld.accessory)) ld.accessory = null;
+        else usedAcc.add(ld.accessory);
+      }
+      if (ld.outfit) {
+        if (usedOut.has(ld.outfit)) ld.outfit = null;
+        else usedOut.add(ld.outfit);
+      }
+      if (ld.wings) {
+        if (usedWing.has(ld.wings)) ld.wings = null;
+        else usedWing.add(ld.wings);
+      }
+    });
+    const activeLoadout = catLoadouts[selectedCat] || { accessory: null, outfit: null, wings: null };
+
     const badges = def.badges;
     if (raw.badges && typeof raw.badges === 'object') {
       Object.keys(BADGE_META).forEach((k) => {
@@ -405,14 +456,15 @@
       unlockedCats,
       selectedCat,
       restingCatId,
+      catLoadouts,
       unlockedAccessories: unlockedAcc,
-      equippedAccessory: equippedAcc,
+      equippedAccessory: activeLoadout.accessory,
       accessoryLevels,
       unlockedOutfits,
-      equippedOutfit,
+      equippedOutfit: activeLoadout.outfit,
       outfitLevels,
       unlockedWings,
-      equippedWings,
+      equippedWings: activeLoadout.wings,
       wingsLevels,
       toys,
       unlockedTitles,
@@ -741,8 +793,44 @@
     return parts.join('・');
   }
 
-  function getEquippedSkillSummary(stateOverride) {
+  function getCatLoadout(catId, stateOverride) {
     const state = stateOverride || getState();
+    const targetId = catId || (state && state.selectedCat) || 'milo';
+    const ld = state && state.catLoadouts && state.catLoadouts[targetId];
+    if (ld && typeof ld === 'object') {
+      return {
+        accessory: ld.accessory || null,
+        outfit: ld.outfit || null,
+        wings: ld.wings || null
+      };
+    }
+    if (state && targetId === state.selectedCat) {
+      return {
+        accessory: state.equippedAccessory || null,
+        outfit: state.equippedOutfit || null,
+        wings: state.equippedWings || null
+      };
+    }
+    return { accessory: null, outfit: null, wings: null };
+  }
+
+  function getItemWearer(category, itemId, stateOverride) {
+    if (!itemId) return null;
+    const state = stateOverride || getState();
+    const slot = category === 'outfit' ? 'outfit' : (category === 'wings' ? 'wings' : 'accessory');
+    const loadouts = state && state.catLoadouts;
+    if (loadouts && typeof loadouts === 'object') {
+      for (let i = 0; i < CATS.length; i++) {
+        const cid = CATS[i].id;
+        if (loadouts[cid] && loadouts[cid][slot] === itemId) return cid;
+      }
+    }
+    return null;
+  }
+
+  function getEquippedSkillSummary(stateOverride, catIdOverride) {
+    const state = stateOverride || getState();
+    const loadout = getCatLoadout(catIdOverride || state.selectedCat, state);
     const sum = {
       extraHp: 0,
       speedBonusPct: 0,
@@ -776,24 +864,24 @@
       if (label) sum.tags.push(label);
     };
 
-    if (state.equippedAccessory) {
-      const acc = getAccessoryById(state.equippedAccessory);
-      const lv = state.unlockedAccessories && state.unlockedAccessories.includes(state.equippedAccessory)
-        ? clampLevel((state.accessoryLevels && state.accessoryLevels[state.equippedAccessory]) || 1)
+    if (loadout.accessory) {
+      const acc = getAccessoryById(loadout.accessory);
+      const lv = state.unlockedAccessories && state.unlockedAccessories.includes(loadout.accessory)
+        ? clampLevel((state.accessoryLevels && state.accessoryLevels[loadout.accessory]) || 1)
         : 0;
       applyItem(acc, lv);
     }
-    if (state.equippedOutfit) {
-      const outfit = getOutfitById(state.equippedOutfit);
-      const lv = state.unlockedOutfits && state.unlockedOutfits.includes(state.equippedOutfit)
-        ? clampLevel((state.outfitLevels && state.outfitLevels[state.equippedOutfit]) || 1)
+    if (loadout.outfit) {
+      const outfit = getOutfitById(loadout.outfit);
+      const lv = state.unlockedOutfits && state.unlockedOutfits.includes(loadout.outfit)
+        ? clampLevel((state.outfitLevels && state.outfitLevels[loadout.outfit]) || 1)
         : 0;
       applyItem(outfit, lv);
     }
-    if (state.equippedWings) {
-      const wings = getWingsById(state.equippedWings);
-      const lv = state.unlockedWings && state.unlockedWings.includes(state.equippedWings)
-        ? clampLevel((state.wingsLevels && state.wingsLevels[state.equippedWings]) || 1)
+    if (loadout.wings) {
+      const wings = getWingsById(loadout.wings);
+      const lv = state.unlockedWings && state.unlockedWings.includes(loadout.wings)
+        ? clampLevel((state.wingsLevels && state.wingsLevels[loadout.wings]) || 1)
         : 0;
       applyItem(wings, lv);
     }
@@ -958,49 +1046,64 @@
     };
   }
 
-  function equipAccessory(id) {
+  function equipCosmetic(category, itemId, targetCatId) {
     const state = load();
-    if (id === null || id === 'none') {
-      state.equippedAccessory = null;
-      save(state);
-      return true;
+    const slot = category === 'outfit' ? 'outfit' : (category === 'wings' ? 'wings' : 'accessory');
+    const catId = targetCatId && state.unlockedCats.includes(targetCatId) ? targetCatId : state.selectedCat;
+    if (!state.catLoadouts || typeof state.catLoadouts !== 'object') {
+      state.catLoadouts = createEmptyLoadouts();
     }
-    if (state.unlockedAccessories.includes(id)) {
-      state.equippedAccessory = id;
-      save(state);
-      return true;
+    if (!state.catLoadouts[catId]) {
+      state.catLoadouts[catId] = { accessory: null, outfit: null, wings: null };
     }
-    return false;
+    const curId = state.catLoadouts[catId][slot] || null;
+    const nextId = (itemId === null || itemId === 'none') ? null : itemId;
+
+    // Resting cat lock: cannot unequip or swap off a worn item while resting
+    if (isCatResting(catId, state) && curId !== null && nextId !== curId) {
+      return { ok: false, reason: 'cat_resting', lockedByCat: catId };
+    }
+
+    if (nextId === null) {
+      state.catLoadouts[catId][slot] = null;
+      save(state);
+      return { ok: true, unequipped: true, transferredFrom: null };
+    }
+
+    const ownedList = slot === 'outfit'
+      ? state.unlockedOutfits
+      : (slot === 'wings' ? (state.unlockedWings || []) : state.unlockedAccessories);
+    if (!ownedList || !ownedList.includes(nextId)) {
+      return { ok: false, reason: 'locked', transferredFrom: null };
+    }
+
+    const wearerId = getItemWearer(category, nextId, state);
+    if (wearerId && wearerId !== catId) {
+      if (isCatResting(wearerId, state)) {
+        return { ok: false, reason: 'worn_by_resting_cat', lockedByCat: wearerId };
+      }
+      // Auto-transfer from non-resting cat
+      state.catLoadouts[wearerId][slot] = null;
+      state.catLoadouts[catId][slot] = nextId;
+      save(state);
+      return { ok: true, unequipped: false, transferredFrom: wearerId };
+    }
+
+    state.catLoadouts[catId][slot] = nextId;
+    save(state);
+    return { ok: true, unequipped: false, transferredFrom: null };
   }
 
-  function equipOutfit(id) {
-    const state = load();
-    if (id === null || id === 'none') {
-      state.equippedOutfit = null;
-      save(state);
-      return true;
-    }
-    if (state.unlockedOutfits.includes(id)) {
-      state.equippedOutfit = id;
-      save(state);
-      return true;
-    }
-    return false;
+  function equipAccessory(id, targetCatId) {
+    return equipCosmetic('headwear', id, targetCatId);
   }
 
-  function equipWings(id) {
-    const state = load();
-    if (id === null || id === 'none') {
-      state.equippedWings = null;
-      save(state);
-      return true;
-    }
-    if (state.unlockedWings && state.unlockedWings.includes(id)) {
-      state.equippedWings = id;
-      save(state);
-      return true;
-    }
-    return false;
+  function equipOutfit(id, targetCatId) {
+    return equipCosmetic('outfit', id, targetCatId);
+  }
+
+  function equipWings(id, targetCatId) {
+    return equipCosmetic('wings', id, targetCatId);
   }
 
   function setPlayerName(name) {
@@ -1224,6 +1327,9 @@
     upgradeCosmetic,
     pullGacha,
     getCollectionStats,
+    getCatLoadout,
+    getItemWearer,
+    equipCosmetic,
     equipAccessory,
     equipOutfit,
     equipWings,

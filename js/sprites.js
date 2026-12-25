@@ -417,6 +417,30 @@
     '..KKKK......KKKK..'
   ];
 
+  // Peaceful sleeping pose: replace upper eye rows with fur & keep crisp closed eyelid line
+  const toSleep = (rows, furChar, isMunchkin) => rows.map((r, rowIdx) => {
+    const startRow = isMunchkin ? 6 : 5;
+    if (rowIdx === startRow) {
+      return r.replaceAll('KK', furChar + furChar);
+    }
+    if (rowIdx === startRow + 1) {
+      return r
+        .replaceAll('KWKK', furChar.repeat(4))
+        .replaceAll('KyKK', furChar.repeat(4))
+        .replaceAll('KyoK', furChar.repeat(4));
+    }
+    if (rowIdx === startRow + 2) {
+      // Sleek horizontal closed eyelid line
+      return isMunchkin ? 'KWWWWKKWWWWKKWWWWK' : r;
+    }
+    return r;
+  });
+  const LUNA_SLEEP = toSleep(fixMouth(LUNA_IDLE_0), 'G', false);
+  const MILO_SLEEP = toSleep(MILO_IDLE_0, 'O', false);
+  const SHADOW_SLEEP = toSleep(SHADOW_IDLE_0, 'k', false);
+  const MAINE_SLEEP = toSleep(MAINE_IDLE_0, 'm', false);
+  const MUNCHKIN_SLEEP = toSleep(MUNCHKIN_IDLE_0, 'W', true);
+
   // Accessories
   // Bow: 10 x 6 (sits near top-left ear)
   const ACC_BOW = [
@@ -1039,30 +1063,35 @@
     luna_run_1: fixMouth(LUNA_RUN_1),
     luna_happy: LUNA_HAPPY,
     luna_dizzy: LUNA_DIZZY,
+    luna_sleep: LUNA_SLEEP,
     milo_idle_0: MILO_IDLE_0,
     milo_idle_1: MILO_IDLE_1,
     milo_run_0: MILO_RUN_0,
     milo_run_1: MILO_RUN_1,
     milo_happy: MILO_HAPPY,
     milo_dizzy: MILO_DIZZY,
+    milo_sleep: MILO_SLEEP,
     shadow_idle_0: SHADOW_IDLE_0,
     shadow_idle_1: SHADOW_IDLE_1,
     shadow_run_0: SHADOW_RUN_0,
     shadow_run_1: SHADOW_RUN_1,
     shadow_happy: SHADOW_HAPPY,
     shadow_dizzy: SHADOW_DIZZY,
+    shadow_sleep: SHADOW_SLEEP,
     maine_idle_0: MAINE_IDLE_0,
     maine_idle_1: MAINE_IDLE_1,
     maine_run_0: MAINE_RUN_0,
     maine_run_1: MAINE_RUN_1,
     maine_happy: MAINE_HAPPY,
     maine_dizzy: MAINE_DIZZY,
+    maine_sleep: MAINE_SLEEP,
     munchkin_idle_0: MUNCHKIN_IDLE_0,
     munchkin_idle_1: MUNCHKIN_IDLE_1,
     munchkin_run_0: MUNCHKIN_RUN_0,
     munchkin_run_1: MUNCHKIN_RUN_1,
     munchkin_happy: MUNCHKIN_HAPPY,
     munchkin_dizzy: MUNCHKIN_DIZZY,
+    munchkin_sleep: MUNCHKIN_SLEEP,
     acc_bow: ACC_BOW,
     acc_leaf: ACC_LEAF,
     acc_beret: ACC_BERET,
@@ -1605,6 +1634,30 @@
         }
         ctx.restore();
       }
+    }
+
+    // Animated floating pixel Zzz for sleeping / resting cat
+    if (pose === 'sleep') {
+      ctx.save();
+      const baseZx = Math.round(x + catW * s * 0.72);
+      const baseZy = Math.round(y + (catYOff + 2.5) * s);
+      const zFontBase = Math.max(9, Math.round(s * 2.1));
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i < 3; i++) {
+        const phase = ((t * 0.85) + i * 0.33) % 1;
+        const zx = Math.round(baseZx + phase * s * 4.0 + i * s * 1.1);
+        const zy = Math.round(baseZy - phase * s * 6.5 - i * s * 0.9);
+        const fz = Math.round(zFontBase * (0.72 + i * 0.16));
+        ctx.globalAlpha = Math.max(0, Math.sin(phase * Math.PI));
+        ctx.font = `900 ${fz}px "Press Start 2P", monospace`;
+        ctx.lineWidth = Math.max(2, Math.round(fz * 0.25));
+        ctx.strokeStyle = '#1A1A1A';
+        ctx.strokeText(i === 0 ? 'z' : 'Z', zx, zy);
+        ctx.fillStyle = '#FEF08A';
+        ctx.fillText(i === 0 ? 'z' : 'Z', zx, zy);
+      }
+      ctx.restore();
     }
   }
 

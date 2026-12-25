@@ -22,7 +22,7 @@
   const COMBO_TIME_BASE = 4.2;
   const COMBO_TIME_BOOST = 5.0;
   const INTRO_EXPLAIN_DURATION = 4.0;
-  const INTRO_TRAP_DEMO_DURATION = 1.15;
+  const INTRO_TRAP_DEMO_DURATION = 2.0;
   const INTRO_CAT_BLINK_DURATION = 0.56;
   const INTRO_PASSIVE_BLINK_WAIT = 0.72;
   const MILO_FAT_STAGES = [
@@ -237,9 +237,9 @@
       transformRadius: 0,
       transformChance: 0,
       usesStamina: true,
-      turboName: '黑洞大吸力！',
-      turboShort: '⚡ 黑洞吸力',
-      turboScoreMult: 1.5,
+      turboName: '黑洞大吸力 ×1.25！',
+      turboShort: '⚡ 黑洞吸力 ×1.25',
+      turboScoreMult: 3.125,
       turboColor: '#FF5BB2'
     },
     shadow: {
@@ -282,7 +282,7 @@
       trapImmuneChance: 0,
       transformRadius: 94,
       transformChance: 0.35,
-      extraHalfHeartChance: 0.35,
+      extraHalfHeartChance: 0.20,
       usesStamina: false,
       turboName: '彈力滾滾球！',
       turboShort: '⚡ 彈力滾球',
@@ -637,9 +637,11 @@
   let phase45Announced = false;
   let phase60Announced = false;
   let phase75Announced = false;
+  let introPendingTrapBuff = null;
+  let introPendingTrapStepObj = null;
   let maineImmuneCount = 0;
   function getMaineRequiredCans() {
-    return 3 + maineImmuneCount;
+    return Math.min(6, 3 + maineImmuneCount);
   }
   let homeGuideOpen = false;
   let homeGuideStep = 0;
@@ -752,10 +754,14 @@
     isNewRecord: false
   };
 
-  function getCosmeticDrawOpts(state, t) {
-    const accId = state.equippedAccessory;
-    const outfitId = state.equippedOutfit;
-    const wingsId = state.equippedWings;
+  function getCosmeticDrawOpts(state, t, catIdOverride) {
+    const targetCat = catIdOverride || (state && state.selectedCat) || 'milo';
+    const ld = (GameStorage.getCatLoadout)
+      ? GameStorage.getCatLoadout(targetCat, state)
+      : { accessory: state.equippedAccessory, outfit: state.equippedOutfit, wings: state.equippedWings };
+    const accId = ld.accessory;
+    const outfitId = ld.outfit;
+    const wingsId = ld.wings;
     const accItem = accId && GameStorage.getAccessoryById ? GameStorage.getAccessoryById(accId) : null;
     const outfitItem = outfitId && GameStorage.getOutfitById ? GameStorage.getOutfitById(outfitId) : null;
     const wingsItem = wingsId && GameStorage.getWingsById ? GameStorage.getWingsById(wingsId) : null;
@@ -988,7 +994,7 @@
     if (el.welcomeLuna) drawMiniPortrait(el.welcomeLuna, 'luna', 'happy');
     if (el.welcomeMilo) drawMiniPortrait(el.welcomeMilo, 'milo', 'happy');
     if (el.heartDmgIcon && global.PixelSprites) {
-      PixelSprites.renderToCanvas(el.heartDmgIcon, 'icon_heart', 4);
+      PixelSprites.renderToCanvas(el.heartDmgIcon, 'icon_heart', 2);
     }
     renderHudHearts();
     renderMuteIcon();
@@ -1079,7 +1085,7 @@
       const c = document.createElement('canvas');
       c.width = 48;
       c.height = 48;
-      drawMiniPortrait(c, cat.id, eq && !isResting ? 'happy' : 'idle_0');
+      drawMiniPortrait(c, cat.id, isResting ? 'sleep' : (eq ? 'happy' : 'idle_0'));
       avatarWrap.appendChild(c);
       row.appendChild(avatarWrap);
 
@@ -1521,17 +1527,21 @@
     const x = Math.round((w - 18 * scale) / 2);
     const y = Math.round(h - 18 * scale - 6);
     const state = GameStorage.getState();
-    PixelSprites.drawCatWithAccessory(ctx, catId, pose, accId, x, y, scale, false, outfitId, getCosmeticDrawOpts(state, animTime));
+    PixelSprites.drawCatWithAccessory(ctx, catId, pose, accId, x, y, scale, false, outfitId, getCosmeticDrawOpts(state, animTime, catId));
   }
 
   function updatePreviewCanvases() {
     const state = GameStorage.getState();
     const showCatId = CAT_STATS[state.selectedCat] ? state.selectedCat : 'milo';
-    const pose = previewToggle ? 'happy' : 'idle_0';
-    drawPreviewCat(el.previewActiveCat, showCatId, pose, state.equippedAccessory, state.equippedOutfit);
+    const isResting = GameStorage.isCatResting ? GameStorage.isCatResting(showCatId, state) : false;
+    const pose = isResting ? 'sleep' : (previewToggle ? 'happy' : 'idle_0');
+    const ld = GameStorage.getCatLoadout
+      ? GameStorage.getCatLoadout(showCatId, state)
+      : { accessory: state.equippedAccessory, outfit: state.equippedOutfit, wings: state.equippedWings };
+    drawPreviewCat(el.previewActiveCat, showCatId, pose, ld.accessory, ld.outfit);
 
     if (el.homeShopCatIcon) {
-      drawMiniPortrait(el.homeShopCatIcon, showCatId, pose);
+      drawMiniPortrait(el.homeShopCatIcon, showCatId, isResting ? 'sleep' : pose);
     }
   }
 
@@ -2248,6 +2258,8 @@
     introPassiveTimer = 0;
     introTrapDemoTimer = 0;
     introTrapDemoStepIdx = -1;
+    introPendingTrapBuff = null;
+    introPendingTrapStepObj = null;
     maineImmuneCount = 0;
     catBlinkTimer = 0;
     passiveCallouts = [];
@@ -2320,6 +2332,8 @@
     wasLowHpForHeart = false;
     introTrapDemoTimer = 0;
     introTrapDemoStepIdx = -1;
+    introPendingTrapBuff = null;
+    introPendingTrapStepObj = null;
     maineImmuneCount = 0;
     lunaPushActive = false;
     lunaPushVisible = false;
@@ -2445,7 +2459,7 @@
     });
   }
 
-  function advanceIntroExplain() {
+  function beginIntroStepPrompt(stepIdx) {
     if (!isIntroRound) return;
     introExplainTimer = 0;
     introTrapDemoTimer = 0;
@@ -2454,7 +2468,8 @@
     dizzyTimer = 0;
     reverseTimer = 0;
     slowTimer = 0;
-    if (introStep >= 8) {
+    if (el.reverseBorder) el.reverseBorder.classList.remove('reverse-active');
+    if (stepIdx >= 8) {
       // v17: Tutorial Step 8 seamlessly continues directly into live normal 3-heart gameplay!
       if (GameStorage.markIntroRoundCompleted) GameStorage.markIntroRoundCompleted();
       if (GameStorage.addFish) GameStorage.addFish(23);
@@ -2464,6 +2479,8 @@
       introExplainTimer = 0;
       introTrapDemoTimer = 0;
       introTrapDemoStepIdx = -1;
+      introPendingTrapBuff = null;
+      introPendingTrapStepObj = null;
       introPassivePhase = 'idle';
       introPassiveTimer = 0;
       catBlinkTimer = 0;
@@ -2502,7 +2519,7 @@
       showFlashBanner('🎉 教學完成 +23🐟！正式挑戰開始！', 'pink', 2600);
       syncBgmMode(getDesiredPlayBgm(), true);
       updateHud();
-    } else if (introStep === 7) {
+    } else if (stepIdx === 7) {
       // Resume live play: drop a tight burst of untagged snacks so 布丁 eats fast, flashes twice, gets fat & slows!
       turboActiveTimer = 0;
       miloSnacksEaten = 0;
@@ -2522,30 +2539,89 @@
           introTag: ''
         });
       }
-    } else if (introStep <= 6) {
+    } else if (stepIdx <= 6) {
       introSpawnTimer = 0.02;
-      if (introStep === 6 && turboCharge < 100) {
+      if (stepIdx === 6 && turboCharge < 100) {
         turboCharge = 100;
         turboReadyNotified = true;
         railChargePulseTimer = 0.34;
         RetroAudio.playTurboReady();
       }
-      if (introStep >= 1 && introStep <= 5) {
-        const nextStepObj = INTRO_STEPS[introStep];
+      if (stepIdx >= 1 && stepIdx <= 5) {
+        const nextStepObj = INTRO_STEPS[stepIdx];
         if (nextStepObj) {
           const sx = clamp(catX + (Math.random() - 0.5) * 48, 56, viewW - 56);
           spawnItem(nextStepObj.targetType, sx, 0, {
-            speedScale: (introStep === 4 || introStep === 5) ? 1.62 : 1.78,
+            speedScale: (stepIdx === 4 || stepIdx === 5) ? 1.62 : 1.78,
             introTag: nextStepObj.tag
           });
           introSpawnTimer = 0.36;
         }
       }
-      showIntroStepPrompt(introStep);
+      showIntroStepPrompt(stepIdx);
       updateHud();
     } else if (el.introTrapCard) {
       el.introTrapCard.classList.add('hidden');
     }
+  }
+
+  function advanceIntroExplain() {
+    if (!isIntroRound) return;
+    introExplainTimer = 0;
+    if (introPendingTrapBuff) {
+      const buffType = introPendingTrapBuff;
+      const stepObj = introPendingTrapStepObj || INTRO_STEPS[introStep - 1];
+      introPendingTrapBuff = null;
+      introPendingTrapStepObj = null;
+      stunTimer = 0;
+      dizzyTimer = 0;
+      reverseTimer = 0;
+      slowTimer = 0;
+      let demoName = '陷阱體驗中';
+      let demoText = '體驗 2 秒效果！';
+      let popupText = '效果 2 秒!';
+      if (buffType === 'onion') {
+        stunTimer = INTRO_TRAP_DEMO_DURATION;
+        dizzyTimer = INTRO_TRAP_DEMO_DURATION;
+        catPose = 'dizzy';
+        demoName = '洋蔥暈眩中';
+        demoText = '體驗 2 秒無法移動！';
+        popupText = '暈眩 2 秒 X_X!';
+      } else if (buffType === 'chocolate') {
+        reverseTimer = INTRO_TRAP_DEMO_DURATION;
+        demoName = '朱古力反向中';
+        demoText = '體驗 2 秒左右顛倒！';
+        popupText = '反向 2 秒 ?!';
+      } else if (buffType === 'hairball') {
+        slowTimer = INTRO_TRAP_DEMO_DURATION;
+        demoName = '毛球減速中';
+        demoText = '體驗 2 秒移動變慢！';
+        popupText = '減速 2 秒!';
+      } else if (buffType === 'bad_can') {
+        stunTimer = INTRO_TRAP_DEMO_DURATION;
+        dizzyTimer = INTRO_TRAP_DEMO_DURATION;
+        catPose = 'dizzy';
+        demoName = '壞罐暈眩中';
+        demoText = '體驗 2 秒暈眩・扣能量！';
+        popupText = '🤢 暈眩 2 秒!';
+      }
+      for (let i = items.length - 1; i >= 0; i--) {
+        if (isHazardDef(items[i].def)) items.splice(i, 1);
+      }
+      introTrapDemoTimer = INTRO_TRAP_DEMO_DURATION;
+      introTrapDemoStepIdx = introStep;
+      spawnPopup(catX, Math.max(84, getFloorY() - 128), popupText, '#E11D48', true, 2.1);
+      showIntroBanner({
+        stepLabel: (stepObj && stepObj.stepLabel) || '陷阱體驗',
+        name: demoName,
+        text: demoText,
+        sprite: (stepObj && stepObj.sprite) || 'trap_onion',
+        isExplain: false
+      });
+      updateHud();
+      return;
+    }
+    beginIntroStepPrompt(introStep);
   }
 
   function startGame(opts) {
@@ -2563,6 +2639,8 @@
     introPassiveTimer = 0;
     introTrapDemoTimer = 0;
     introTrapDemoStepIdx = -1;
+    introPendingTrapBuff = null;
+    introPendingTrapStepObj = null;
     maineImmuneCount = 0;
     phase45Announced = false;
     phase75Announced = false;
@@ -3413,26 +3491,27 @@
     if (el.heartDamageBanner) {
       if (el.heartDmgIcon && global.PixelSprites) {
         const useHalf = !Number.isInteger(remainingHp) && remainingHp > 0;
-        PixelSprites.renderToCanvas(el.heartDmgIcon, useHalf ? 'icon_heart_half' : 'icon_heart', 4);
+        PixelSprites.renderToCanvas(el.heartDmgIcon, useHalf ? 'icon_heart_half' : 'icon_heart', 2);
       }
       if (el.heartDmgDelta) {
-        el.heartDmgDelta.textContent = `-${formatHp(dmg)}${isMochiCrit ? ' 暴擊!' : ''}`;
+        el.heartDmgDelta.textContent = `-${formatHp(dmg)}${isMochiCrit ? ' 暴擊' : ''}`;
       }
       if (el.heartDmgSub) {
+        let subText = '';
         if (remainingHp <= 0) {
-          el.heartDmgSub.textContent = '💔 愛心歸 0！GAME OVER！';
+          subText = '歸零';
         } else if (absorbedByExtra && isMochiCrit) {
-          el.heartDmgSub.textContent = `💚 擋 1 心・麻糬脆皮 -0.5！剩 ${formatHp(remainingHp)} 粒心`;
+          subText = '擋1・脆皮-0.5';
         } else if (remainingHp <= 1) {
-          el.heartDmgSub.textContent = `⚠️ 危急！只剩 ${formatHp(remainingHp)} 粒心・歸 0 即結束！`;
+          subText = `剩 ${formatHp(remainingHp)}`;
         } else if (isMochiCrit) {
-          el.heartDmgSub.textContent = `💥 麻糬脆皮 -1.5 心！剩 ${formatHp(remainingHp)} 粒心・歸 0 即結束`;
-        } else {
-          el.heartDmgSub.textContent = `剩餘 ${formatHp(remainingHp)} 粒心・愛心歸 0 即 Game Over！`;
+          subText = '麻糬脆皮';
         }
+        el.heartDmgSub.textContent = subText;
+        el.heartDmgSub.classList.toggle('hidden', !subText);
       }
       el.heartDamageBanner.classList.remove('hidden');
-      heartDamageBannerTimer = 1.75;
+      heartDamageBannerTimer = 0.95;
     }
 
     if (el.hudHearts) {
@@ -3440,15 +3519,6 @@
       // Force reflow so rapid consecutive hits replay shake cleanly
       void el.hudHearts.offsetWidth;
       el.hudHearts.classList.add('hud-hearts-hit');
-      if (typeof document !== 'undefined' && document.createElement) {
-        const badge = document.createElement('span');
-        badge.className = 'hud-heart-dmg-float';
-        badge.textContent = `-${formatHp(dmg)} ❤️`;
-        el.hudHearts.appendChild(badge);
-        setTimeout(() => {
-          if (badge.parentNode) badge.remove();
-        }, 900);
-      }
     }
   }
 
@@ -3462,10 +3532,10 @@
     const dmg = typeof forceDmg === 'number' ? forceDmg : (isMochiCrit ? 1.5 : 1.0);
 
     screenFlashColor = '#EF4444';
-    screenFlashAlpha = Math.max(screenFlashAlpha, isMochiCrit ? 0.64 : 0.50);
-    shakeTimer = Math.max(shakeTimer, isMochiCrit ? 0.44 : 0.34);
-    shakeIntensity = Math.max(shakeIntensity, isMochiCrit ? 13 : 10);
-    hitStopTimer = Math.max(hitStopTimer, 0.055);
+    screenFlashAlpha = Math.max(screenFlashAlpha, isMochiCrit ? 0.32 : 0.24);
+    shakeTimer = Math.max(shakeTimer, 0.22);
+    shakeIntensity = Math.max(shakeIntensity, isMochiCrit ? 9 : 7);
+    hitStopTimer = Math.max(hitStopTimer, 0.03);
 
     if (extraHp > 0) {
       extraHp -= 1;
@@ -3478,7 +3548,6 @@
       hp = Math.max(0, Math.round((hp - 0.5) * 2) / 2);
       renderHudHearts(prevHp);
       showHeartDamageFeedback(0.5, hp, true, true);
-      spawnPopup(hitX, hitY - 42, hp > 0 ? `💚擋1心・麻糬 -0.5 ❤️ (剩${formatHp(hp)})` : '💔 愛心歸零!', '#E11D48', true, 2.2);
       if (hp <= 0) {
         endRound();
         return true;
@@ -3490,7 +3559,6 @@
     hp = Math.max(0, Math.round((hp - dmg) * 2) / 2);
     renderHudHearts(prevHp);
     showHeartDamageFeedback(dmg, hp, isMochiCrit, false);
-    spawnPopup(hitX, hitY - 42, hp > 0 ? `💔 -${formatHp(dmg)} ❤️ (剩${formatHp(hp)})` : '💔 愛心歸零!', '#E11D48', true, 2.2);
     if (hp <= 0) {
       endRound();
       return true;
@@ -3725,37 +3793,32 @@
       return;
     }
 
-    // Individual Trap Tutorial Lessons (Steps 2/8 onion, 3/8 chocolate, 4/8 hairball, 6/8 bad_can — instant popup, ZERO delay & ZERO heart loss!)
+    // Individual Trap Tutorial Lessons (Steps 2/8 onion, 3/8 chocolate, 4/8 hairball, 6/8 bad_can — instant popup first, then live 2s buff demo!)
     if (isIntroRound && (introStep === 1 || introStep === 2 || introStep === 3 || introStep === 5) && isHazardDef(item.def)) {
       if (introExplainTimer > 0) return;
       const expectedStepObj = INTRO_STEPS[introStep];
       if (type === expectedStepObj.targetType) {
         RetroAudio.playTrapHit(type);
         let drained = 0;
-        if (type === 'onion' || type === 'bad_can') {
-          stunTimer = INTRO_TRAP_DEMO_DURATION;
-          dizzyTimer = INTRO_TRAP_DEMO_DURATION;
-          catPose = 'dizzy';
-          if (type === 'bad_can') drained = drainOneGoldenCanTurbo(state).drained;
-        } else if (type === 'chocolate') {
-          reverseTimer = INTRO_TRAP_DEMO_DURATION;
-        } else if (type === 'hairball') {
-          slowTimer = INTRO_TRAP_DEMO_DURATION;
+        if (type === 'bad_can') {
+          drained = drainOneGoldenCanTurbo(state).drained;
         }
-        const demoLabel = type === 'onion'
-          ? '暈眩 2 秒 X_X!'
+        const hitLabel = type === 'onion'
+          ? '洋蔥！'
           : (type === 'chocolate'
-            ? '反向 2 秒 ?!'
+            ? '朱古力！'
             : (type === 'hairball'
-              ? '減速 2 秒!'
-              : (drained > 0 ? '🤢 壞罐 ⚡-1罐!' : '🤢 壞罐 2 秒!')));
-        spawnPopup(item.x, Math.min(item.y - 14, getFloorY() - 128), demoLabel, '#E11D48', true, 2.3);
+              ? '毛球！'
+              : (drained > 0 ? '壞罐 ⚡-1罐!' : '壞罐！')));
+        spawnPopup(item.x, Math.min(item.y - 14, getFloorY() - 128), hitLabel, '#E11D48', true, 1.8);
         shakeTimer = 0.22;
         shakeIntensity = 7;
         vibrate([30, 20, 30]);
         spawnShockwave(item.x, item.y, '#FF5BB2', 74);
         spawnBurst(item.x, item.y, ['#FFD93D', '#FF5BB2', '#FFFFFF'], 10, false);
 
+        introPendingTrapBuff = type;
+        introPendingTrapStepObj = expectedStepObj;
         introTrapDemoStepIdx = -1;
         introTrapDemoTimer = 0;
         introStep = introStep + 1;
@@ -3801,12 +3864,14 @@
     }
 
     // 毛毛 (Long-Haired Grey British Shorthair) passive: 50% FULL Trap Immunity INCLUDING Giant 3× Traps!
-    // v17: Each immunity costs +1 extra Golden Can to enter Combo (rescaling current Turbo charge proportionally).
+    // v17/v22: Each immunity costs +1 extra Golden Can to enter Combo (capped at 6 cans max).
     if ((catStats.trapImmuneChance || 0) > 0 && Math.random() < catStats.trapImmuneChance) {
       const prevReq = getMaineRequiredCans();
-      maineImmuneCount += 1;
+      if (prevReq < 6) {
+        maineImmuneCount += 1;
+      }
       const nextReq = getMaineRequiredCans();
-      if (turboActiveTimer <= 0 && turboCharge > 0) {
+      if (nextReq > prevReq && turboActiveTimer <= 0 && turboCharge > 0) {
         turboCharge = Math.min(99, turboCharge * (prevReq / nextReq));
         if (turboCharge < 100) turboReadyNotified = false;
         railChargePulseTimer = 0.34;
@@ -3814,7 +3879,14 @@
       RetroAudio.playShieldBlock();
       vibrate(18);
       spawnPassiveCallout('厚毛護體');
-      spawnPopup(item.x, item.y - 14, `🛡️ 厚毛免疫! 需${nextReq}罐`, '#64748B', true, 2.2);
+      spawnPopup(
+        item.x,
+        item.y - 14,
+        nextReq >= 6 ? '🛡️ 厚毛免疫! (已達上限6罐)' : `🛡️ 厚毛免疫! 需${nextReq}罐`,
+        '#64748B',
+        true,
+        2.2
+      );
       spawnShockwave(catX, getFloorY() - 28, '#CDD5E1', 78);
       spawnBurst(item.x, item.y, ['#CDD5E1', '#FFD93D', '#FFFFFF'], 10, false);
       updateHud();
@@ -4614,25 +4686,18 @@
     const diff = getDifficultyParams();
     const inComboTime = turboActiveTimer > 0;
 
-    // v16 Interactive 8-Step Self-Ending Intro Director (live 2s trap buffs + Golden before Bad Can!)
+    // v16/v22 Interactive 8-Step Self-Ending Intro Director (instant explain popup + live 2s trap buffs!)
     if (isIntroRound && !introDone) {
       if (introTrapDemoTimer > 0) {
         introTrapDemoTimer = Math.max(0, introTrapDemoTimer - dt);
         if (introTrapDemoTimer <= 0 && introTrapDemoStepIdx >= 0) {
-          const completedIdx = introTrapDemoStepIdx;
           introTrapDemoStepIdx = -1;
-          const completedStep = INTRO_STEPS[completedIdx];
-          introStep = completedIdx + 1;
-          introStepElapsed = 0;
-          introExplainTimer = INTRO_EXPLAIN_DURATION;
-          showIntroBanner({
-            stepLabel: completedStep.stepLabel,
-            name: completedStep.name,
-            explainLines: completedStep.explainLines,
-            text: completedStep.explain,
-            sprite: completedStep.sprite,
-            isExplain: true
-          });
+          stunTimer = 0;
+          dizzyTimer = 0;
+          reverseTimer = 0;
+          slowTimer = 0;
+          if (el.reverseBorder) el.reverseBorder.classList.remove('reverse-active');
+          beginIntroStepPrompt(introStep);
         }
       } else if (introStep <= 5) {
         const stepObj = INTRO_STEPS[introStep];
@@ -5504,7 +5569,10 @@
 
     // 6. Player cat + lightweight afterimages + Turbo aura + outfit + headwear + LV evolution
     const catRect = getCatRect();
-    const catCosmeticOpts = getCosmeticDrawOpts(state, animTime);
+    const catLoadout = GameStorage.getCatLoadout
+      ? GameStorage.getCatLoadout(state.selectedCat, state)
+      : { accessory: state.equippedAccessory, outfit: state.equippedOutfit, wings: state.equippedWings };
+    const catCosmeticOpts = getCosmeticDrawOpts(state, animTime, state.selectedCat);
 
     // Lightweight base-cat afterimages (skips multi-layer cosmetics/aura for high FPS!)
     afterimages.forEach((ai) => {
@@ -5642,12 +5710,12 @@
           ctx,
           'shadow',
           catPose,
-          state.equippedAccessory,
+          catLoadout.accessory,
           -catRect.drawW / 2,
           -catRect.drawH + 2,
           catRect.scale,
           catFlipX,
-          state.equippedOutfit,
+          catLoadout.outfit,
           catCosmeticOpts
         );
         ctx.restore();
@@ -5683,12 +5751,12 @@
         ctx,
         state.selectedCat,
         catPose,
-        state.equippedAccessory,
+        catLoadout.accessory,
         -catRect.drawW / 2,
         -catRect.drawH + 2,
         catRect.scale,
         catFlipX,
-        state.equippedOutfit,
+        catLoadout.outfit,
         catCosmeticOpts
       );
       if (blinkOn) {
@@ -5870,6 +5938,9 @@
   function renderResultCat(isHappy) {
     if (!el.resultCatCanvas) return;
     const state = GameStorage.getState();
+    const ld = GameStorage.getCatLoadout
+      ? GameStorage.getCatLoadout(state.selectedCat, state)
+      : { accessory: state.equippedAccessory, outfit: state.equippedOutfit, wings: state.equippedWings };
     if (el.resultCatCanvas.width !== 60 || el.resultCatCanvas.height !== 58) {
       el.resultCatCanvas.width = 60;
       el.resultCatCanvas.height = 58;
@@ -5881,13 +5952,13 @@
       rctx,
       state.selectedCat,
       isHappy ? 'happy' : 'idle_0',
-      state.equippedAccessory,
+      ld.accessory,
       6,
       4,
       2.6,
       false,
-      state.equippedOutfit,
-      getCosmeticDrawOpts(state, animTime)
+      ld.outfit,
+      getCosmeticDrawOpts(state, animTime, state.selectedCat)
     );
   }
 
@@ -5913,6 +5984,8 @@
     introPassiveTimer = 0;
     introTrapDemoTimer = 0;
     introTrapDemoStepIdx = -1;
+    introPendingTrapBuff = null;
+    introPendingTrapStepObj = null;
     maineImmuneCount = 0;
     catBlinkTimer = 0;
     if (el.lowHpAlarm) el.lowHpAlarm.classList.remove('active');
@@ -6091,8 +6164,9 @@
         shouldRedraw = true;
       } else if (startPreviewAcc >= 0.10) {
         const st = GameStorage.getState();
-        const opts = getCosmeticDrawOpts(st, animTime);
-        if (opts.accLevel >= 2 || opts.outfitLevel >= 2 || opts.wingsId) shouldRedraw = true;
+        const opts = getCosmeticDrawOpts(st, animTime, st.selectedCat);
+        const isRestingNow = GameStorage.isCatResting && GameStorage.isCatResting(st.selectedCat, st);
+        if (opts.accLevel >= 2 || opts.outfitLevel >= 2 || opts.wingsId || isRestingNow) shouldRedraw = true;
       }
       if (shouldRedraw) {
         startPreviewAcc = 0;
@@ -6131,6 +6205,16 @@
     requestAnimationFrame(frame);
   }
 
+  function syncAppViewportHeight() {
+    const vh = Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight || 664);
+    if (document && document.documentElement && vh > 0) {
+      document.documentElement.style.setProperty('--app-h', `${vh}px`);
+    }
+    if (window.scrollY !== 0 && window.scrollTo) {
+      window.scrollTo(0, 0);
+    }
+  }
+
   function boot() {
     cacheDom();
     initBackdropEntities();
@@ -6159,11 +6243,31 @@
     bindStartEvents();
     bindGameOverEvents();
     bindControls();
+    syncAppViewportHeight();
     resizeCanvas();
-    window.addEventListener('resize', () => {
+    const handleViewportUpdate = () => {
+      syncAppViewportHeight();
       resizeCanvas();
       if (homeGuideOpen) positionHomeGuideCard();
-    });
+    };
+    window.addEventListener('resize', handleViewportUpdate);
+    window.addEventListener('orientationchange', handleViewportUpdate);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', handleViewportUpdate);
+      window.visualViewport.addEventListener('scroll', handleViewportUpdate);
+    }
+    document.addEventListener('touchmove', (e) => {
+      const target = e.target;
+      if (target && target.closest) {
+        if (target.closest('.modal-card, .wardrobe-grid, .cat-shop-list, .toy-shop-list, .titles-list, .help-modal-body')) {
+          return;
+        }
+        if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') {
+          return;
+        }
+      }
+      e.preventDefault();
+    }, { passive: false });
 
     if (!state.hasCompletedIntroRound) {
       showIntroReadyScreen();
@@ -6195,6 +6299,9 @@
           introPassiveTimer,
           introTrapDemoTimer,
           introTrapDemoStepIdx,
+          introPendingTrapBuff,
+          maineMaxRequiredCans: 6,
+          lunaTurboScoreMult: CAT_STATS.luna.turboScoreMult,
           introSteps: INTRO_STEPS.map((s) => ({
             id: s.id,
             targetType: s.targetType,

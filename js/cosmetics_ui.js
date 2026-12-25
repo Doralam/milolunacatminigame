@@ -117,11 +117,24 @@
     if (opts.showToast) opts.showToast(msg, ms);
   }
 
+  function getActiveLoadout(state) {
+    const st = state || GameStorage.getState();
+    if (GameStorage.getCatLoadout) {
+      return GameStorage.getCatLoadout(st.selectedCat, st);
+    }
+    return {
+      accessory: st.equippedAccessory || null,
+      outfit: st.equippedOutfit || null,
+      wings: st.equippedWings || null
+    };
+  }
+
   function getPreviewCombo() {
     const state = GameStorage.getState();
-    let accId = state.equippedAccessory;
-    let outfitId = state.equippedOutfit;
-    let wingsId = state.equippedWings;
+    const ld = getActiveLoadout(state);
+    let accId = ld.accessory;
+    let outfitId = ld.outfit;
+    let wingsId = ld.wings;
     if (selectedCategory === 'headwear' && selectedItemId) {
       accId = selectedItemId;
     } else if (selectedCategory === 'outfit' && selectedItemId) {
@@ -167,10 +180,11 @@
     ctx.fillRect(28, 97, 64, 7);
 
     const p = getPreviewCombo();
+    const isResting = GameStorage.isCatResting ? GameStorage.isCatResting(p.catId) : false;
     const scale = 4;
     const x = Math.round((w - 18 * scale) / 2);
     const y = Math.round(h - 18 * scale - 10);
-    const pose = showcasePoseToggle ? 'happy' : 'idle_0';
+    const pose = isResting ? 'sleep' : (showcasePoseToggle ? 'happy' : 'idle_0');
     PixelSprites.drawCatWithAccessory(ctx, p.catId, pose, p.accId, x, y, scale, false, p.outfitId, {
       accLevel: p.accLv,
       outfitLevel: p.outfitLv,
@@ -194,9 +208,15 @@
 
     const lv = GameStorage.getCosmeticLevel(item.category, item.id);
     const owned = lv > 0;
-    const isEquipped = item.category === 'outfit'
-      ? state.equippedOutfit === item.id
-      : (item.category === 'wings' ? state.equippedWings === item.id : state.equippedAccessory === item.id);
+    const ld = getActiveLoadout(state);
+    const slot = item.category === 'outfit' ? 'outfit' : (item.category === 'wings' ? 'wings' : 'accessory');
+    const curSlotId = ld[slot] || null;
+    const isEquipped = curSlotId === item.id;
+    const isSelectedResting = GameStorage.isCatResting ? GameStorage.isCatResting(state.selectedCat, state) : false;
+    const wearerId = GameStorage.getItemWearer ? GameStorage.getItemWearer(item.category, item.id, state) : null;
+    const wearerObj = wearerId && GameStorage.getCatById ? GameStorage.getCatById(wearerId) : null;
+    const wearerName = wearerObj ? wearerObj.name : '';
+    const wearerResting = Boolean(wearerId && GameStorage.isCatResting && GameStorage.isCatResting(wearerId, state));
 
     if (el.inspectorIcon) {
       PixelSprites.drawCosmeticIcon(el.inspectorIcon, item.sprite, 2, owned ? lv : 1, item.rarity);
@@ -245,10 +265,36 @@
 
     if (el.btnInspectorEquip) {
       el.btnInspectorEquip.classList.toggle('hidden', !owned);
-      el.btnInspectorEquip.textContent = isEquipped ? '✕ 除下' : '✓ 穿戴';
-      el.btnInspectorEquip.className = owned
-        ? `pixel-btn ${isEquipped ? 'pixel-btn-white' : 'pixel-btn-pink'} inspector-btn`
-        : 'hidden';
+      if (owned) {
+        let label = '✓ 穿戴';
+        let disabled = false;
+        let styleCls = 'pixel-btn-pink';
+        if (isEquipped && isSelectedResting) {
+          label = '🔒 休息中不可除下';
+          disabled = true;
+          styleCls = 'pixel-btn-white';
+        } else if (isEquipped) {
+          label = '✕ 除下';
+          styleCls = 'pixel-btn-white';
+        } else if (wearerId && wearerId !== state.selectedCat && wearerResting) {
+          label = `🔒 ${wearerName}休息中`;
+          disabled = true;
+          styleCls = 'pixel-btn-white';
+        } else if (isSelectedResting && curSlotId !== null) {
+          label = '🔒 休息中不可更換';
+          disabled = true;
+          styleCls = 'pixel-btn-white';
+        } else if (wearerId && wearerId !== state.selectedCat) {
+          label = `⇄ 由${wearerName}轉穿`;
+          styleCls = 'pixel-btn-gold';
+        }
+        el.btnInspectorEquip.textContent = label;
+        el.btnInspectorEquip.disabled = disabled;
+        el.btnInspectorEquip.className = `pixel-btn ${styleCls} inspector-btn`;
+      } else {
+        el.btnInspectorEquip.disabled = false;
+        el.btnInspectorEquip.className = 'hidden';
+      }
     }
 
     if (el.btnInspectorUpgrade) {
@@ -271,6 +317,8 @@
   function renderWardrobe() {
     const state = GameStorage.getState();
     const col = GameStorage.getCollectionStats();
+    const ld = getActiveLoadout(state);
+    const isSelectedResting = GameStorage.isCatResting ? GameStorage.isCatResting(state.selectedCat, state) : false;
 
     if (el.wardrobeFish) el.wardrobeFish.textContent = String(state.totalFish);
     if (el.wardrobeCollection) el.wardrobeCollection.textContent = `${col.ownedCount}/${col.totalCount}`;
@@ -282,11 +330,12 @@
         : ['milo'];
       unlocked.forEach((id) => {
         const catObj = GameStorage.getCatById ? GameStorage.getCatById(id) : { id, name: id };
+        const catRest = GameStorage.isCatResting ? GameStorage.isCatResting(id, state) : false;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `cat-mini-btn${state.selectedCat === id ? ' active' : ''}`;
-        btn.textContent = catObj.name;
-        btn.setAttribute('aria-label', `切換預覽貓咪 ${catObj.name}`);
+        btn.className = `cat-mini-btn${state.selectedCat === id ? ' active' : ''}${catRest ? ' resting-cat' : ''}`;
+        btn.textContent = catRest ? `${catObj.name} 💤` : catObj.name;
+        btn.setAttribute('aria-label', `切換預覽貓咪 ${catObj.name}${catRest ? '（休息中）' : ''}`);
         btn.addEventListener('click', () => {
           RetroAudio.unlock();
           RetroAudio.playClick();
@@ -319,26 +368,38 @@
       });
     }
 
-    const eqAcc = state.equippedAccessory ? GameStorage.getAccessoryById(state.equippedAccessory) : null;
+    const eqAcc = ld.accessory ? GameStorage.getAccessoryById(ld.accessory) : null;
     const eqAccLv = eqAcc ? GameStorage.getCosmeticLevel('headwear', eqAcc.id) : 0;
     if (el.eqHeadText) {
       el.eqHeadText.textContent = eqAcc ? `頭飾：${eqAcc.name} [${eqAcc.rarity} LV.${eqAccLv}]` : '頭飾：無';
     }
-    if (el.unequipHead) el.unequipHead.classList.toggle('hidden', !eqAcc);
+    if (el.unequipHead) {
+      el.unequipHead.classList.toggle('hidden', !eqAcc);
+      el.unequipHead.textContent = isSelectedResting ? '🔒' : '✕';
+      el.unequipHead.classList.toggle('locked', isSelectedResting);
+    }
 
-    const eqOut = state.equippedOutfit ? GameStorage.getOutfitById(state.equippedOutfit) : null;
+    const eqOut = ld.outfit ? GameStorage.getOutfitById(ld.outfit) : null;
     const eqOutLv = eqOut ? GameStorage.getCosmeticLevel('outfit', eqOut.id) : 0;
     if (el.eqOutfitText) {
       el.eqOutfitText.textContent = eqOut ? `服裝：${eqOut.name} [${eqOut.rarity} LV.${eqOutLv}]` : '服裝：無';
     }
-    if (el.unequipOutfit) el.unequipOutfit.classList.toggle('hidden', !eqOut);
+    if (el.unequipOutfit) {
+      el.unequipOutfit.classList.toggle('hidden', !eqOut);
+      el.unequipOutfit.textContent = isSelectedResting ? '🔒' : '✕';
+      el.unequipOutfit.classList.toggle('locked', isSelectedResting);
+    }
 
-    const eqWings = state.equippedWings && GameStorage.getWingsById ? GameStorage.getWingsById(state.equippedWings) : null;
+    const eqWings = ld.wings && GameStorage.getWingsById ? GameStorage.getWingsById(ld.wings) : null;
     const eqWingsLv = eqWings ? GameStorage.getCosmeticLevel('wings', eqWings.id) : 0;
     if (el.eqWingsText) {
       el.eqWingsText.textContent = eqWings ? `背翼：${eqWings.name} [${eqWings.rarity} LV.${eqWingsLv}]` : '背翼：無';
     }
-    if (el.unequipWings) el.unequipWings.classList.toggle('hidden', !eqWings);
+    if (el.unequipWings) {
+      el.unequipWings.classList.toggle('hidden', !eqWings);
+      el.unequipWings.textContent = isSelectedResting ? '🔒' : '✕';
+      el.unequipWings.classList.toggle('locked', isSelectedResting);
+    }
 
     if (el.wardrobeGrid) {
       el.wardrobeGrid.innerHTML = '';
@@ -348,15 +409,17 @@
       list.forEach((item) => {
         const lv = GameStorage.getCosmeticLevel(item.category, item.id);
         const owned = lv > 0;
-        const equipped = item.category === 'outfit'
-          ? state.equippedOutfit === item.id
-          : (item.category === 'wings' ? state.equippedWings === item.id : state.equippedAccessory === item.id);
+        const wearerId = GameStorage.getItemWearer ? GameStorage.getItemWearer(item.category, item.id, state) : null;
+        const equipped = wearerId === state.selectedCat;
+        const wornByOther = Boolean(wearerId && wearerId !== state.selectedCat);
+        const otherResting = Boolean(wornByOther && GameStorage.isCatResting && GameStorage.isCatResting(wearerId, state));
+        const otherObj = wornByOther && GameStorage.getCatById ? GameStorage.getCatById(wearerId) : null;
         const selected = selectedCategory === item.category && selectedItemId === item.id;
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `w-card rarity-border-${item.rarity.toLowerCase()}${owned ? ' owned' : ' locked'}${equipped ? ' equipped' : ''}${selected ? ' selected' : ''}`;
-        btn.setAttribute('aria-label', `${item.name} ${item.rarity} ${owned ? `LV.${lv}` : '未解鎖'}`);
+        btn.className = `w-card rarity-border-${item.rarity.toLowerCase()}${owned ? ' owned' : ' locked'}${equipped ? ' equipped' : ''}${wornByOther ? (otherResting ? ' worn-by-resting' : ' worn-by-other') : ''}${selected ? ' selected' : ''}`;
+        btn.setAttribute('aria-label', `${item.name} ${item.rarity} ${owned ? `LV.${lv}` : '未解鎖'}${wornByOther && otherObj ? ` (${otherObj.name}穿著中)` : ''}`);
 
         const rBadge = document.createElement('span');
         rBadge.className = `w-rarity-tag rarity-${item.rarity.toLowerCase()}`;
@@ -373,8 +436,13 @@
         if (equipped) {
           const eqTag = document.createElement('span');
           eqTag.className = 'w-eq-tag';
-          eqTag.textContent = '✓';
+          eqTag.textContent = isSelectedResting ? '🔒' : '✓';
           btn.appendChild(eqTag);
+        } else if (wornByOther && otherObj) {
+          const wTag = document.createElement('span');
+          wTag.className = `w-wearer-tag${otherResting ? ' resting' : ''}`;
+          wTag.textContent = otherResting ? `💤 ${otherObj.name}` : otherObj.name;
+          btn.appendChild(wTag);
         }
 
         const c = document.createElement('canvas');
@@ -420,9 +488,10 @@
     const list = wardrobeTab === 'outfit'
       ? GameStorage.OUTFITS
       : (wardrobeTab === 'wings' ? (GameStorage.WINGS || []) : GameStorage.ACCESSORIES);
+    const ld = getActiveLoadout(state);
     const eqId = wardrobeTab === 'outfit'
-      ? state.equippedOutfit
-      : (wardrobeTab === 'wings' ? state.equippedWings : state.equippedAccessory);
+      ? ld.outfit
+      : (wardrobeTab === 'wings' ? ld.wings : ld.accessory);
     selectedItemId = eqId || (list[0] && list[0].id);
     wardrobeOpen = true;
     el.wardrobeModal.classList.remove('hidden');
@@ -585,24 +654,25 @@
         const cctx = catC.getContext('2d');
         cctx.imageSmoothingEnabled = false;
         const st = GameStorage.getState();
-        const eqAccItem = st.equippedAccessory ? GameStorage.getAccessoryById(st.equippedAccessory) : null;
-        const eqOutItem = st.equippedOutfit ? GameStorage.getOutfitById(st.equippedOutfit) : null;
-        const eqWingsItem = st.equippedWings && GameStorage.getWingsById ? GameStorage.getWingsById(st.equippedWings) : null;
+        const ld = getActiveLoadout(st);
+        const eqAccItem = ld.accessory ? GameStorage.getAccessoryById(ld.accessory) : null;
+        const eqOutItem = ld.outfit ? GameStorage.getOutfitById(ld.outfit) : null;
+        const eqWingsItem = ld.wings && GameStorage.getWingsById ? GameStorage.getWingsById(ld.wings) : null;
         PixelSprites.drawCatWithAccessory(
           cctx,
           st.selectedCat,
           'happy',
-          (!isOut && !isWing) ? r.item.id : st.equippedAccessory,
+          (!isOut && !isWing) ? r.item.id : ld.accessory,
           12,
           10,
           4,
           false,
-          isOut ? r.item.id : st.equippedOutfit,
+          isOut ? r.item.id : ld.outfit,
           {
-            accLevel: (!isOut && !isWing) ? r.newLevel : GameStorage.getCosmeticLevel('headwear', st.equippedAccessory),
-            outfitLevel: isOut ? r.newLevel : GameStorage.getCosmeticLevel('outfit', st.equippedOutfit),
-            wingsId: isWing ? r.item.id : st.equippedWings,
-            wingsLevel: isWing ? r.newLevel : GameStorage.getCosmeticLevel('wings', st.equippedWings),
+            accLevel: (!isOut && !isWing) ? r.newLevel : GameStorage.getCosmeticLevel('headwear', ld.accessory),
+            outfitLevel: isOut ? r.newLevel : GameStorage.getCosmeticLevel('outfit', ld.outfit),
+            wingsId: isWing ? r.item.id : ld.wings,
+            wingsLevel: isWing ? r.newLevel : GameStorage.getCosmeticLevel('wings', ld.wings),
             accRarity: (!isOut && !isWing) ? r.rarity : (eqAccItem ? eqAccItem.rarity : 'R'),
             outfitRarity: isOut ? r.rarity : (eqOutItem ? eqOutItem.rarity : 'R'),
             wingsRarity: isWing ? r.rarity : (eqWingsItem ? eqWingsItem.rarity : 'SSR'),
@@ -721,11 +791,21 @@
           card.addEventListener('click', () => {
             RetroAudio.unlock();
             RetroAudio.playClick();
-            if (r.item.category === 'outfit') GameStorage.equipOutfit(r.item.id);
-            else if (r.item.category === 'wings' && GameStorage.equipWings) GameStorage.equipWings(r.item.id);
-            else GameStorage.equipAccessory(r.item.id);
+            const res = GameStorage.equipCosmetic
+              ? GameStorage.equipCosmetic(r.item.category, r.item.id)
+              : (r.item.category === 'outfit' ? GameStorage.equipOutfit(r.item.id) : (r.item.category === 'wings' && GameStorage.equipWings ? GameStorage.equipWings(r.item.id) : GameStorage.equipAccessory(r.item.id)));
+            if (res && res.ok === false) {
+              const lockCat = res.lockedByCat && GameStorage.getCatById ? GameStorage.getCatById(res.lockedByCat) : null;
+              toast(lockCat ? `💤 ${lockCat.name} 休息中，無法脫下或轉穿「${r.item.name}」！` : '休息中無法更換外觀！', 2200);
+              return;
+            }
             notifyChange();
-            toast(miniSkill ? `已穿戴「${r.item.name}」(${miniSkill})` : `已穿戴「${r.item.name}」!`, 2000);
+            if (res && res.transferredFrom && GameStorage.getCatById) {
+              const fromCat = GameStorage.getCatById(res.transferredFrom);
+              toast(`⇄ 已由${fromCat.name}轉穿「${r.item.name}」！`, 2000);
+            } else {
+              toast(miniSkill ? `已穿戴「${r.item.name}」(${miniSkill})` : `已穿戴「${r.item.name}」!`, 2000);
+            }
           });
 
           el.gachaMultiReveal.appendChild(card);
@@ -807,9 +887,12 @@
     const earnedFish = (summary && summary.earnedFish) || GameStorage.computeEarnedFish(score);
     const isNewRecord = Boolean(summary && summary.isNewRecord);
 
-    const accId = state.equippedAccessory;
-    const outfitId = state.equippedOutfit;
-    const wingsId = state.equippedWings;
+    const jpgLoadout = GameStorage.getCatLoadout
+      ? GameStorage.getCatLoadout(catId, state)
+      : { accessory: state.equippedAccessory, outfit: state.equippedOutfit, wings: state.equippedWings };
+    const accId = jpgLoadout.accessory;
+    const outfitId = jpgLoadout.outfit;
+    const wingsId = jpgLoadout.wings;
     const accItem = accId ? GameStorage.getAccessoryById(accId) : null;
     const outfitItem = outfitId ? GameStorage.getOutfitById(outfitId) : null;
     const wingsItem = wingsId && GameStorage.getWingsById ? GameStorage.getWingsById(wingsId) : null;
@@ -1116,7 +1199,7 @@
         wardrobeTab = 'headwear';
         selectedCategory = 'headwear';
         const st = GameStorage.getState();
-        selectedItemId = st.equippedAccessory || GameStorage.ACCESSORIES[0].id;
+        selectedItemId = getActiveLoadout(st).accessory || GameStorage.ACCESSORIES[0].id;
         renderWardrobe();
       });
     }
@@ -1127,7 +1210,7 @@
         wardrobeTab = 'outfit';
         selectedCategory = 'outfit';
         const st = GameStorage.getState();
-        selectedItemId = st.equippedOutfit || GameStorage.OUTFITS[0].id;
+        selectedItemId = getActiveLoadout(st).outfit || GameStorage.OUTFITS[0].id;
         renderWardrobe();
       });
     }
@@ -1139,7 +1222,7 @@
         selectedCategory = 'wings';
         const st = GameStorage.getState();
         const wList = GameStorage.WINGS || [];
-        selectedItemId = st.equippedWings || (wList[0] && wList[0].id);
+        selectedItemId = getActiveLoadout(st).wings || (wList[0] && wList[0].id);
         renderWardrobe();
       });
     }
@@ -1147,7 +1230,13 @@
       el.unequipHead.addEventListener('click', () => {
         RetroAudio.unlock();
         RetroAudio.playClick();
-        GameStorage.equipAccessory(null);
+        const res = GameStorage.equipAccessory(null);
+        if (res && res.ok === false) {
+          const st = GameStorage.getState();
+          const cObj = GameStorage.getCatById ? GameStorage.getCatById(st.selectedCat) : null;
+          toast(`💤 ${cObj ? cObj.name : '貓咪'} 休息中，不能脫下頭飾！`, 2000);
+          return;
+        }
         renderWardrobe();
         notifyChange();
       });
@@ -1156,7 +1245,13 @@
       el.unequipOutfit.addEventListener('click', () => {
         RetroAudio.unlock();
         RetroAudio.playClick();
-        GameStorage.equipOutfit(null);
+        const res = GameStorage.equipOutfit(null);
+        if (res && res.ok === false) {
+          const st = GameStorage.getState();
+          const cObj = GameStorage.getCatById ? GameStorage.getCatById(st.selectedCat) : null;
+          toast(`💤 ${cObj ? cObj.name : '貓咪'} 休息中，不能脫下服裝！`, 2000);
+          return;
+        }
         renderWardrobe();
         notifyChange();
       });
@@ -1165,7 +1260,13 @@
       el.unequipWings.addEventListener('click', () => {
         RetroAudio.unlock();
         RetroAudio.playClick();
-        if (GameStorage.equipWings) GameStorage.equipWings(null);
+        const res = GameStorage.equipWings ? GameStorage.equipWings(null) : { ok: true };
+        if (res && res.ok === false) {
+          const st = GameStorage.getState();
+          const cObj = GameStorage.getCatById ? GameStorage.getCatById(st.selectedCat) : null;
+          toast(`💤 ${cObj ? cObj.name : '貓咪'} 休息中，不能脫下背翼！`, 2000);
+          return;
+        }
         renderWardrobe();
         notifyChange();
       });
@@ -1184,16 +1285,34 @@
         const item = GameStorage.getCosmeticById(selectedCategory, selectedItemId);
         if (!item) return;
         const st = GameStorage.getState();
+        const ld = getActiveLoadout(st);
         const isOut = item.category === 'outfit';
         const isWing = item.category === 'wings';
-        const cur = isOut ? st.equippedOutfit : (isWing ? st.equippedWings : st.equippedAccessory);
+        const cur = isOut ? ld.outfit : (isWing ? ld.wings : ld.accessory);
         const next = cur === item.id ? null : item.id;
-        if (isOut) GameStorage.equipOutfit(next);
-        else if (isWing && GameStorage.equipWings) GameStorage.equipWings(next);
-        else GameStorage.equipAccessory(next);
+        const res = GameStorage.equipCosmetic
+          ? GameStorage.equipCosmetic(item.category, next)
+          : (isOut ? GameStorage.equipOutfit(next) : (isWing && GameStorage.equipWings ? GameStorage.equipWings(next) : GameStorage.equipAccessory(next)));
+        if (res && res.ok === false) {
+          const lockCat = res.lockedByCat && GameStorage.getCatById ? GameStorage.getCatById(res.lockedByCat) : null;
+          const lockName = lockCat ? lockCat.name : '貓咪';
+          toast(
+            res.reason === 'worn_by_resting_cat'
+              ? `💤 ${lockName} 休息中，無法脫下「${item.name}」！`
+              : `💤 ${lockName} 休息中，無法脫下或更換外觀！`,
+            2200
+          );
+          renderWardrobe();
+          return;
+        }
         renderWardrobe();
         notifyChange();
-        toast(next ? `已穿戴「${item.name}」!` : '已除下', 1400);
+        if (res && res.transferredFrom && GameStorage.getCatById) {
+          const fromCat = GameStorage.getCatById(res.transferredFrom);
+          toast(`⇄ 已由${fromCat.name}轉穿「${item.name}」！`, 1800);
+        } else {
+          toast(next ? `已穿戴「${item.name}」!` : '已除下', 1400);
+        }
       });
     }
     if (el.btnInspectorUpgrade) {
@@ -1253,11 +1372,21 @@
         RetroAudio.playClick();
         if (lastGachaResult && lastGachaResult.results && lastGachaResult.results[0]) {
           const item = lastGachaResult.results[0].item;
-          if (item.category === 'outfit') GameStorage.equipOutfit(item.id);
-          else if (item.category === 'wings' && GameStorage.equipWings) GameStorage.equipWings(item.id);
-          else GameStorage.equipAccessory(item.id);
+          const res = GameStorage.equipCosmetic
+            ? GameStorage.equipCosmetic(item.category, item.id)
+            : (item.category === 'outfit' ? GameStorage.equipOutfit(item.id) : (item.category === 'wings' && GameStorage.equipWings ? GameStorage.equipWings(item.id) : GameStorage.equipAccessory(item.id)));
+          if (res && res.ok === false) {
+            const lockCat = res.lockedByCat && GameStorage.getCatById ? GameStorage.getCatById(res.lockedByCat) : null;
+            toast(lockCat ? `💤 ${lockCat.name} 休息中，無法脫下或轉穿「${item.name}」！` : '休息中無法更換外觀！', 2200);
+            return;
+          }
           notifyChange();
-          toast(`已穿戴「${item.name}」!`, 1600);
+          if (res && res.transferredFrom && GameStorage.getCatById) {
+            const fromCat = GameStorage.getCatById(res.transferredFrom);
+            toast(`⇄ 已由${fromCat.name}轉穿「${item.name}」！`, 1800);
+          } else {
+            toast(`已穿戴「${item.name}」!`, 1600);
+          }
         }
       });
     }

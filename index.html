@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#9EA6FF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>罐罐大作戰 | 復古 Y2K 像素手機遊戲</title>
   <meta name="description" content="無盡 3 心生存制復古 Y2K 像素貓貓接零食手機遊戲！追移動金罐頭充 Turbo，避開洋蔥、毛球、反向朱古力同壞罐頭！" />
   <meta property="og:title" content="罐罐大作戰" />
@@ -15,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Huninn&family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&family=VT323&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=21" />
+  <link rel="stylesheet" href="styles.css?v=22" />
 
   <script>
     // =====================================================================
@@ -27,8 +29,8 @@
 <body>
   <!-- Mobile-first full-height game shell -->
   <main id="app-shell" role="application" aria-label="罐罐大作戰">
-    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=21" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
-    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=21" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=22" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=22" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
 
     <!-- Persistent Top-Right Pause, Help & Sound Toggle Buttons -->
     <div class="top-right-controls">
@@ -221,18 +223,16 @@
       <div id="sprint-border" aria-hidden="true"></div>
       <div id="reverse-border" aria-hidden="true"></div>
       <div id="low-hp-alarm" aria-hidden="true">
-        <div class="low-hp-warn-pill">⚠️ 危險！愛心歸 0 即 Game Over・快接 ❤️ 回血！</div>
+        <div class="low-hp-warn-pill">⚠️ 最後生命！歸 0 即結束</div>
       </div>
       <div id="passive-callout-banner" class="passive-callout-banner hidden" aria-live="polite">
         <span id="passive-callout-skill" class="passive-callout-skill"></span>
         <span class="passive-callout-sub">被動觸發</span>
       </div>
-      <div id="heart-damage-banner" class="heart-damage-banner hidden" role="alert" aria-live="assertive">
-        <div class="heart-dmg-row">
-          <canvas id="heart-dmg-icon" width="44" height="40"></canvas>
-          <span id="heart-dmg-delta" class="heart-dmg-delta">-1</span>
-        </div>
-        <div id="heart-dmg-sub" class="heart-dmg-sub">剩餘 2 粒心・歸 0 即 Game Over！</div>
+      <div id="heart-damage-banner" class="heart-damage-banner hidden" role="status" aria-live="polite">
+        <canvas id="heart-dmg-icon" width="22" height="20"></canvas>
+        <span id="heart-dmg-delta" class="heart-dmg-delta">-1</span>
+        <span id="heart-dmg-sub" class="heart-dmg-sub hidden"></span>
       </div>
 
       <!-- First-Entry Instant-Play Overlay (live 布丁 & seasonal canvas behind) -->
@@ -431,7 +431,7 @@
         </div>
 
         <div class="gameover-body">
-          <div class="result-hp-zero-pill">💔 愛心歸零・挑戰結束</div>
+          <div class="result-hp-zero-pill">💔 愛心歸零</div>
           <div id="result-player-line" class="result-player-line">👤 玩家</div>
 
           <div class="result-hero">
@@ -748,11 +748,11 @@
     <div id="pixel-toast" class="hidden" role="status" aria-live="polite">已複製！</div>
   </main>
 
-  <script src="js/sprites.js?v=21"></script>
-  <script src="js/audio.js?v=21"></script>
-  <script src="js/storage.js?v=21"></script>
-  <script src="js/qrcode.js?v=21"></script>
-  <script src="js/cosmetics_ui.js?v=21"></script>
-  <script src="js/game.js?v=21"></script>
+  <script src="js/sprites.js?v=22"></script>
+  <script src="js/audio.js?v=22"></script>
+  <script src="js/storage.js?v=22"></script>
+  <script src="js/qrcode.js?v=22"></script>
+  <script src="js/cosmetics_ui.js?v=22"></script>
+  <script src="js/game.js?v=22"></script>
 </body>
 </html>
