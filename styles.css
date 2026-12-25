@@ -2946,17 +2946,18 @@ canvas {
 .hud-hearts-frameless {
   display: flex;
   align-items: center;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 7px;
   padding: 2px 2px;
   background: transparent;
   border: none;
   box-shadow: none;
-  min-height: 28px;
+  min-height: 44px;
 }
 
 .hud-hearts-frameless canvas.hp-heart-canvas {
-  width: 28px;
-  height: 26px;
+  width: 44px;
+  height: 40px;
   display: block;
   image-rendering: pixelated;
   transition: transform 0.16s ease, opacity 0.16s ease;
@@ -2968,7 +2969,7 @@ canvas {
 }
 
 .hud-hearts-frameless .hp-heart-extra {
-  font-size: 20px;
+  font-size: 28px;
   line-height: 1;
 }
 
@@ -3168,7 +3169,7 @@ canvas {
 /* Interactive Tutorial Card: Prompt Mode (compact top strip) vs Explain Mode (vertical centered 8s window!) */
 .intro-trap-card.prompt-mode {
   position: absolute;
-  top: 102px;
+  top: 114px;
   left: 10px;
   right: 56px;
   transform: none;

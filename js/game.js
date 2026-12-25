@@ -21,7 +21,10 @@
   const TURBO_DURATION = 5.5;
   const COMBO_TIME_BASE = 4.2;
   const COMBO_TIME_BOOST = 5.0;
-  const INTRO_EXPLAIN_DURATION = 8.0;
+  const INTRO_EXPLAIN_DURATION = 4.0;
+  const INTRO_TRAP_DEMO_DURATION = 1.15;
+  const INTRO_CAT_BLINK_DURATION = 0.56;
+  const INTRO_PASSIVE_BLINK_WAIT = 0.72;
   const MILO_FAT_STAGES = [
     { snacks: 5,  slowPct: 63, widthScale: 1.35, label: '1段微胖' },   // 0.57 * 0.65 ≈ 0.37
     { snacks: 11, slowPct: 68, widthScale: 1.68, label: '2段圓滾滾' }, // 0.49 * 0.65 ≈ 0.32
@@ -953,7 +956,7 @@
       const hc = document.createElement('canvas');
       hc.className = `hp-heart-canvas${i < litCount ? '' : ' lost'}`;
       hc.dataset.heartIdx = String(i);
-      PixelSprites.renderToCanvas(hc, 'icon_heart', 2);
+      PixelSprites.renderToCanvas(hc, 'icon_heart', 4);
       el.hudHearts.appendChild(hc);
     }
     const extraCount = Math.max(0, Math.floor(extraHp || 0));
@@ -2419,25 +2422,36 @@
       introPassivePhase = 'eat';
       introPassiveTimer = 0;
       catBlinkTimer = 0;
-      introSpawnTimer = 0.05;
+      introSpawnTimer = 0.02;
       showIntroStepPrompt(7);
       for (let i = items.length - 1; i >= 0; i--) {
         if (isHazardDef(items[i].def)) items.splice(i, 1);
       }
       for (let k = 0; k < 6; k++) {
         const sx = clamp(catX + (k % 2 === 0 ? -10 : 10), 48, viewW - 48);
-        spawnItem(k % 2 === 0 ? 'chicken' : 'salmon', sx, k * 36, {
-          speedScale: 1.38,
+        spawnItem(k % 2 === 0 ? 'chicken' : 'salmon', sx, k * 22, {
+          speedScale: 1.95,
           introTag: ''
         });
       }
     } else if (introStep <= 6) {
-      introSpawnTimer = 0.05;
+      introSpawnTimer = 0.02;
       if (introStep === 6 && turboCharge < 100) {
         turboCharge = 100;
         turboReadyNotified = true;
         railChargePulseTimer = 0.34;
         RetroAudio.playTurboReady();
+      }
+      if (introStep >= 1 && introStep <= 5) {
+        const nextStepObj = INTRO_STEPS[introStep];
+        if (nextStepObj) {
+          const sx = clamp(catX + (Math.random() - 0.5) * 48, 56, viewW - 56);
+          spawnItem(nextStepObj.targetType, sx, 0, {
+            speedScale: (introStep === 4 || introStep === 5) ? 1.62 : 1.78,
+            introTag: nextStepObj.tag
+          });
+          introSpawnTimer = 0.36;
+        }
       }
       showIntroStepPrompt(introStep);
       updateHud();
@@ -2454,7 +2468,7 @@
     introStep = 0;
     introStepElapsed = 0;
     introExplainTimer = 0;
-    introSpawnTimer = 0.05;
+    introSpawnTimer = 0.02;
     introFoodFlip = 0;
     introDone = false;
     introPassivePhase = 'idle';
@@ -2619,6 +2633,12 @@
 
     if (isIntroRound) {
       showIntroStepPrompt(0);
+      spawnItem('chicken', catX, 0, {
+        speedScale: 1.78,
+        introTag: INTRO_STEPS[0].tag
+      });
+      introFoodFlip = 1;
+      introSpawnTimer = 0.34;
     } else {
       spawnItem('chicken');
     }
@@ -2949,7 +2969,7 @@
     let type = forcedType || pickItemType(diff);
     if (!ITEM_DEFS[type]) type = 'onion';
     const def = ITEM_DEFS[type];
-    const scale = isHeart ? 3.2 : (isGiant ? (2.6 * 3) : 2.6); // Giant traps are literally 3× food size!
+    const scale = isHeart ? 4.8 : (isGiant ? (2.6 * 3) : 2.6); // Giant traps are literally 3× food size!
     const size = isHeart ? Math.round(11 * scale) : (16 * scale);
     const margin = isGiant ? Math.min(viewW * 0.32, size * 0.5 + 10) : 28;
     const x = typeof forcedX === 'number'
@@ -3380,8 +3400,8 @@
           if (isIntroRound && introStep === 7 && introPassivePhase === 'eat') {
             // Flash twice while visibly chubby & slowed before opening explanation modal!
             introPassivePhase = 'blink';
-            introPassiveTimer = 1.15;
-            catBlinkTimer = 0.80;
+            introPassiveTimer = INTRO_PASSIVE_BLINK_WAIT;
+            catBlinkTimer = INTRO_CAT_BLINK_DURATION;
             catScaleX = 1.52;
             catScaleY = 0.70;
             RetroAudio.playTrapBounce();
@@ -3535,15 +3555,14 @@
         RetroAudio.playTrapHit(type);
         let drained = 0;
         if (type === 'onion' || type === 'bad_can') {
-          const d = type === 'bad_can' ? BAD_CAN_DURATION : STUN_ONION_DURATION;
-          stunTimer = d;
-          dizzyTimer = d;
+          stunTimer = INTRO_TRAP_DEMO_DURATION;
+          dizzyTimer = INTRO_TRAP_DEMO_DURATION;
           catPose = 'dizzy';
           if (type === 'bad_can') drained = drainOneGoldenCanTurbo(state).drained;
         } else if (type === 'chocolate') {
-          reverseTimer = REVERSE_DURATION;
+          reverseTimer = INTRO_TRAP_DEMO_DURATION;
         } else if (type === 'hairball') {
-          slowTimer = SLOW_DURATION;
+          slowTimer = INTRO_TRAP_DEMO_DURATION;
         }
         const demoLabel = type === 'onion'
           ? '暈眩 2 秒 X_X!'
@@ -3560,7 +3579,7 @@
         spawnBurst(item.x, item.y, ['#FFD93D', '#FF5BB2', '#FFFFFF'], 10, false);
 
         introTrapDemoStepIdx = introStep;
-        introTrapDemoTimer = 2.0;
+        introTrapDemoTimer = INTRO_TRAP_DEMO_DURATION;
         showIntroBanner({
           stepLabel: expectedStepObj.stepLabel,
           name: expectedStepObj.name,
@@ -4432,24 +4451,24 @@
             : it.type === stepObj.targetType
         )).length;
         if (activeCount < 4 && introSpawnTimer <= 0) {
-          const sx = introStepElapsed >= 3.2
+          const sx = introStepElapsed >= 1.4
             ? catX
-            : clamp(catX + (Math.random() - 0.5) * 96, 56, viewW - 56);
+            : clamp(catX + (Math.random() - 0.5) * 60, 56, viewW - 56);
           const spawnType = introStep === 0
             ? (introFoodFlip++ % 2 === 0 ? 'chicken' : 'salmon')
             : stepObj.targetType;
           spawnItem(spawnType, sx, 0, {
-            speedScale: (introStep === 4 || introStep === 5) ? 1.18 : 1.28,
+            speedScale: (introStep === 4 || introStep === 5) ? 1.62 : 1.78,
             introTag: stepObj.tag
           });
-          introSpawnTimer = 0.62;
+          introSpawnTimer = 0.36;
         }
       } else if (introStep === 6) {
         // Waiting for player to tap centered ⚡ TURBO! orb
         spawnTimer -= dt;
         if (spawnTimer <= 0) {
-          spawnItem(Math.random() < 0.6 ? 'chicken' : 'salmon', undefined, 0, { speedScale: 1.25 });
-          spawnTimer = 0.65;
+          spawnItem(Math.random() < 0.6 ? 'chicken' : 'salmon', undefined, 0, { speedScale: 1.68 });
+          spawnTimer = 0.40;
         }
       } else if (introStep === 7) {
         if (introPassivePhase === 'eat') {
@@ -4457,10 +4476,10 @@
           if (spawnTimer <= 0 && miloSnacksEaten < 5) {
             const sx = clamp(catX + (Math.random() - 0.5) * 44, 48, viewW - 48);
             spawnItem(Math.random() < 0.6 ? 'chicken' : 'salmon', sx, 0, {
-              speedScale: 1.38,
+              speedScale: 1.95,
               introTag: ''
             });
-            spawnTimer = 0.18;
+            spawnTimer = 0.11;
           }
         } else if (introPassivePhase === 'blink') {
           introPassiveTimer = Math.max(0, introPassiveTimer - dt);
@@ -4664,13 +4683,13 @@
             : (it.type === INTRO_STEPS[introStep].targetType)
         );
         if (matchesStep && introTrapDemoTimer <= 0 && it.y > 0) {
-          it.x += (catRect.cx - it.x) * Math.min(1, dt * 4.5);
-          if (it.vx && it.y > viewH * 0.28) {
-            it.vx *= Math.max(0, 1 - dt * 4);
+          it.x += (catRect.cx - it.x) * Math.min(1, dt * 7.0);
+          if (it.vx && it.y > viewH * 0.18) {
+            it.vx *= Math.max(0, 1 - dt * 6.0);
           }
           drawX = it.x + Math.sin(it.wobblePhase) * it.wobbleAmp;
         } else if (introStep === 7 && introPassivePhase === 'eat' && !isHazard && it.y > 0) {
-          it.x += (catRect.cx - it.x) * Math.min(1, dt * 5.0);
+          it.x += (catRect.cx - it.x) * Math.min(1, dt * 8.0);
           drawX = it.x;
         }
       }
@@ -5068,12 +5087,12 @@
         ctx.fillText('⚠ 3×大陷阱', wx, wy + 1, 80);
       } else if (w.kind === 'heart') {
         ctx.fillStyle = '#FF5BB2';
-        ctx.fillRect(wx - 28, wy - 12, 56, 24);
+        ctx.fillRect(wx - 32, wy - 13, 64, 26);
         ctx.strokeStyle = '#FFD93D';
         ctx.lineWidth = 2.5;
-        ctx.strokeRect(wx - 28, wy - 12, 56, 24);
+        ctx.strokeRect(wx - 32, wy - 13, 64, 26);
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = '900 11px "Noto Sans TC", sans-serif';
+        ctx.font = '900 12px "Noto Sans TC", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('❤️ +1!', wx, wy + 1);
@@ -5163,16 +5182,16 @@
         ctx.strokeStyle = 'rgba(255, 91, 178, 0.85)';
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.moveTo(dx, dy - 46);
-        ctx.lineTo(dx, dy - 8);
+        ctx.moveTo(dx, dy - 56);
+        ctx.lineTo(dx, dy - 12);
         ctx.stroke();
         ctx.strokeStyle = 'rgba(255, 217, 61, 0.85)';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(dx - 9, dy - 38);
-        ctx.lineTo(dx - 9, dy - 10);
-        ctx.moveTo(dx + 9, dy - 38);
-        ctx.lineTo(dx + 9, dy - 10);
+        ctx.moveTo(dx - 14, dy - 46);
+        ctx.lineTo(dx - 14, dy - 14);
+        ctx.moveTo(dx + 14, dy - 46);
+        ctx.lineTo(dx + 14, dy - 14);
         ctx.stroke();
 
         const pulse = 0.5 + 0.5 * Math.sin(animTime * 16);
@@ -5187,15 +5206,15 @@
         ctx.restore();
 
         ctx.fillStyle = '#FF5BB2';
-        ctx.fillRect(dx - 20, drawY - 17, 40, 14);
+        ctx.fillRect(dx - 23, drawY - 20, 46, 16);
         ctx.strokeStyle = '#1A1A1A';
         ctx.lineWidth = 1.5;
-        ctx.strokeRect(dx - 20, drawY - 17, 40, 14);
+        ctx.strokeRect(dx - 23, drawY - 20, 46, 16);
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = '900 9px "Noto Sans TC", sans-serif';
+        ctx.font = '900 10.5px "Noto Sans TC", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('❤️ +1', dx, drawY - 10);
+        ctx.fillText('❤️ +1', dx, drawY - 12);
       } else if (isHazardDef(it.def)) {
         const isReverse = it.type === 'chocolate';
         const isSlow = it.type === 'hairball';
@@ -5448,8 +5467,8 @@
         ctx.fillRect(clx, cly, Math.round(cw * clamp(c.life / c.maxLife, 0, 1)), 3);
       });
     } else {
-      const be = catBlinkTimer > 0 ? (0.80 - catBlinkTimer) : -1;
-      const blinkOn = catBlinkTimer > 0 && ((be >= 0 && be < 0.18) || (be >= 0.36 && be < 0.54));
+      const be = catBlinkTimer > 0 ? (INTRO_CAT_BLINK_DURATION - catBlinkTimer) : -1;
+      const blinkOn = catBlinkTimer > 0 && ((be >= 0 && be < 0.13) || (be >= 0.25 && be < 0.38));
       if (blinkOn) {
         const fw = Math.round(catRect.drawW * miloChubbyX * 1.18);
         const fh = Math.round(catRect.drawH * 1.14);
@@ -5581,7 +5600,9 @@
     particles.forEach((p) => {
       ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
       if (p.sprite) {
-        PixelSprites.draw(ctx, p.sprite, p.x - 5, p.y - 5, 1, false);
+        const pScale = p.sprite === 'icon_heart' ? 1.8 : 1.2;
+        const pOff = p.sprite === 'icon_heart' ? 10 : 6;
+        PixelSprites.draw(ctx, p.sprite, p.x - pOff, p.y - pOff, pScale, false);
       } else {
         ctx.fillStyle = p.color;
         ctx.fillRect(Math.round(p.x - p.size / 2), Math.round(p.y - p.size / 2), p.size, p.size);
@@ -5967,6 +5988,9 @@
           introStep,
           introExplainTimer,
           introExplainDuration: INTRO_EXPLAIN_DURATION,
+          introTrapDemoDuration: INTRO_TRAP_DEMO_DURATION,
+          introPassiveBlinkWait: INTRO_PASSIVE_BLINK_WAIT,
+          heartItemScale: 4.8,
           introDone,
           introPassivePhase,
           introPassiveTimer,
