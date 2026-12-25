@@ -29,6 +29,9 @@
   const INTRO_START_SWEEP_SEC = 4.0;    // 0.36s in + 3.20s center hold (>=3s) + 0.44s exit right
   const INTRO_COMPLETE_SWEEP_SEC = 2.6;
   const INTRO_GO_SWEEP_SEC = 2.4;
+  const INTRO_PARADE_DROP_SEC = 3.60;       // exact continuous top-to-cat fall time
+  const INTRO_PARADE_APPROACH_SEC = 0.55;   // crisp post-demo landing window
+  const INTRO_PARADE_START_LEAD_SEC = 2.15; // parade starts dropping 2.15s before 教學開始 exits
   const MILO_FAT_STAGES = [
     { snacks: 5,  slowPct: 63, widthScale: 1.35, label: '1段微肥' },   // 0.57 * 0.65 ≈ 0.37
     { snacks: 11, slowPct: 68, widthScale: 1.68, label: '2段圓滾滾' }, // 0.49 * 0.65 ≈ 0.32
@@ -605,6 +608,8 @@
   let phaseSweepActive = null;
   let introStartHoldTimer = 0;
   let introParadeSpawned = false;
+  let introPrompt0Shown = false;
+  let introParadePaceMult = 1.0;
   let postIntroHoldTimer = 0;
   let catBlinkTimer = 0;
   let goldenSpawnTimer = 2.8;
@@ -2553,6 +2558,8 @@
     introComboGiantSpawned = false;
     introStartHoldTimer = 0;
     introParadeSpawned = false;
+    introPrompt0Shown = false;
+    introParadePaceMult = 1.0;
     postIntroHoldTimer = 0;
     clearPhaseSweepBanner();
     turboDrainVfx = [];
@@ -2634,6 +2641,8 @@
     introPendingTrapStepObj = null;
     introStartHoldTimer = 0;
     introParadeSpawned = false;
+    introPrompt0Shown = false;
+    introParadePaceMult = 1.0;
     postIntroHoldTimer = 0;
     clearPhaseSweepBanner();
     maineImmuneCount = 0;
@@ -2735,18 +2744,46 @@
     }
   }
 
+  function getIntroParadeGeometry() {
+    const catRect = getCatRect();
+    const catchTop = catRect.drawY + 6;
+    const itemSize = 16 * 2.6;
+    const spawnTopY = -itemSize * 0.65;
+    const catchContactY = catchTop - itemSize * 0.42;
+    const dropDist = Math.max(260, catchContactY - spawnTopY);
+    const speed = dropDist / INTRO_PARADE_DROP_SEC;
+    return { spawnTopY, catchTop, catchContactY, dropDist, speed };
+  }
+
   function spawnIntroSimultaneousParade() {
     if (introParadeSpawned) return;
     introParadeSpawned = true;
-    showIntroStepPrompt(0);
-    // All tutorial foods & traps appear together on screen in staggered lanes so the cat eats them sequentially!
-    spawnItem('chicken',   clamp(catX - 18, 48, viewW - 48), 0,   { forcedSpeed: 290, speedScale: 1.58, introTag: '👆 接住!', introQueueStep: 0 });
-    spawnItem('salmon',    clamp(catX + 24, 48, viewW - 48), 22,  { forcedSpeed: 290, speedScale: 1.58, introTag: '',         introQueueStep: 0 });
-    spawnItem('onion',     getLaneX(1, 5),                   74,  { forcedSpeed: 270, speedScale: 1.58, introTag: '🧅',       introQueueStep: 1 });
-    spawnItem('chocolate', getLaneX(3, 5),                   140, { forcedSpeed: 270, speedScale: 1.58, introTag: '🍫',       introQueueStep: 2 });
-    spawnItem('hairball',  getLaneX(0, 5),                   206, { forcedSpeed: 270, speedScale: 1.58, introTag: '🟣',       introQueueStep: 3 });
-    spawnItem('golden',    getLaneX(4, 5),                   272, { forcedSpeed: 260, speedScale: 1.58, introTag: '🥫',       introQueueStep: 4 });
-    spawnItem('bad_can',   getLaneX(2, 5),                   338, { forcedSpeed: 260, speedScale: 1.58, introTag: '☠️',       introQueueStep: 5 });
+    const geom = getIntroParadeGeometry();
+    const V = geom.speed;
+    if (!phaseSweepActive || phaseSweepActive.elapsed >= INTRO_START_SWEEP_SEC - 0.45) {
+      introPrompt0Shown = true;
+      showIntroStepPrompt(0);
+    }
+    // Exact live-time offsets (explain modal pauses simulation = 0s live time; buff demos = 2.0s each):
+    // #0 chicken (0.00s) + #0 salmon (0.14s) -> #1 onion (+0.70s) -> #2 chocolate (+2.0s stun + 0.55s = 3.25s)
+    // -> #3 hairball (+2.0s rev + 0.55s = 5.80s) -> #4 golden (+2.0s slow + 0.55s = 8.35s) -> #5 bad_can (+0.80s = 9.15s)
+    const parade = [
+      { type: 'chicken',   x: clamp(catX - 20, 48, viewW - 48), offsetSec: 0.00, tag: '👆 接住!', step: 0, offsetX: -18 },
+      { type: 'salmon',    x: clamp(catX + 20, 48, viewW - 48), offsetSec: 0.14, tag: '',         step: 0, offsetX: 18 },
+      { type: 'onion',     x: getLaneX(1, 5),                   offsetSec: 0.70, tag: '🧅',       step: 1, offsetX: 0 },
+      { type: 'chocolate', x: getLaneX(3, 5),                   offsetSec: 3.25, tag: '🍫',       step: 2, offsetX: 0 },
+      { type: 'hairball',  x: getLaneX(0, 5),                   offsetSec: 5.80, tag: '🟣',       step: 3, offsetX: 0 },
+      { type: 'golden',    x: getLaneX(4, 5),                   offsetSec: 8.35, tag: '🥫',       step: 4, offsetX: 0 },
+      { type: 'bad_can',   x: getLaneX(2, 5),                   offsetSec: 9.15, tag: '☠️',       step: 5, offsetX: 0 }
+    ];
+    parade.forEach((p) => {
+      spawnItem(p.type, p.x, p.offsetSec * V, {
+        introExactSpeed: V,
+        introOffsetX: p.offsetX,
+        introTag: p.tag,
+        introQueueStep: p.step
+      });
+    });
     introFoodFlip = 2;
     introSpawnTimer = 0.5;
   }
@@ -2938,7 +2975,7 @@
           } else {
             const sx = clamp(catX + (Math.random() - 0.5) * 48, 56, viewW - 56);
             spawnItem(nextStepObj.targetType, sx, 0, {
-              speedScale: (stepIdx === 4 || stepIdx === 5) ? 1.62 : 1.78,
+              introExactSpeed: getIntroParadeGeometry().speed * 1.45,
               introTag: nextStepObj.tag,
               introQueueStep: stepIdx
             });
@@ -3037,6 +3074,8 @@
     introComboGiantSpawned = false;
     introStartHoldTimer = 0;
     introParadeSpawned = false;
+    introPrompt0Shown = false;
+    introParadePaceMult = 1.0;
     postIntroHoldTimer = 0;
     clearPhaseSweepBanner();
     maineImmuneCount = 0;
@@ -3206,8 +3245,10 @@
     syncBgmMode('normal', true);
 
     if (isIntroRound) {
-      introStartHoldTimer = INTRO_START_SWEEP_SEC - 0.55;
+      introStartHoldTimer = Math.max(0.2, INTRO_START_SWEEP_SEC - INTRO_PARADE_START_LEAD_SEC);
       introParadeSpawned = false;
+      introPrompt0Shown = false;
+      introParadePaceMult = 1.0;
       queuePhaseSweepBanners([
         { text: '教學開始', sub: 'TUTORIAL START', theme: 'start', duration: INTRO_START_SWEEP_SEC }
       ]);
@@ -3586,11 +3627,13 @@
       : 0;
     const speedScoreMult = (!isHazard && !isHeart) ? (1 + speedRatio * 1.0) : 1.0;
 
-    const wobbleAmp = (isHeart || isGiant)
+    const rawWobbleAmp = (isHeart || isGiant)
       ? (isHeart ? 0 : 4)
       : (type === 'hairball'
         ? Math.min(34, 18 * diff.swayMult)
         : (type === 'golden' || type === 'bad_can' ? 4 : (isHazard ? Math.min(22, 11 * diff.swayMult) : 5)));
+    const isIntroParadeItem = Boolean(opts && typeof opts.introQueueStep === 'number' && opts.introQueueStep >= 0);
+    const wobbleAmp = isIntroParadeItem ? Math.min(4, rawWobbleAmp) : rawWobbleAmp;
     const vx = (type === 'golden' || type === 'bad_can')
       ? ((Math.random() < 0.5 ? -1 : 1) * (155 + Math.random() * 55))
       : 0;
@@ -3612,6 +3655,8 @@
       isBonusRain: Boolean(opts && opts.isBonusRain),
       introTag: (opts && opts.introTag) || '',
       introQueueStep: (opts && typeof opts.introQueueStep === 'number') ? opts.introQueueStep : -1,
+      introExactSpeed: (opts && typeof opts.introExactSpeed === 'number') ? opts.introExactSpeed : null,
+      introOffsetX: (opts && typeof opts.introOffsetX === 'number') ? opts.introOffsetX : 0,
       pushedAway: false,
       pushVx: 0,
       pushVy: 0,
@@ -5252,6 +5297,10 @@
 
     // v16/v22 Interactive 8-Step Self-Ending Intro Director (instant explain popup + live 2s trap buffs!)
     if (isIntroRound && !introDone) {
+      if (introParadeSpawned && !introPrompt0Shown && introStep === 0 && (!phaseSweepActive || phaseSweepActive.elapsed >= INTRO_START_SWEEP_SEC - 0.45)) {
+        introPrompt0Shown = true;
+        showIntroStepPrompt(0);
+      }
       if (introStartHoldTimer > 0) {
         introStartHoldTimer = Math.max(0, introStartHoldTimer - dt);
         if (introStartHoldTimer <= 0) {
@@ -5285,7 +5334,7 @@
             ? (introFoodFlip++ % 2 === 0 ? 'chicken' : 'salmon')
             : stepObj.targetType;
           spawnItem(spawnType, sx, 0, {
-            speedScale: (introStep === 4 || introStep === 5) ? 1.68 : 1.85,
+            introExactSpeed: getIntroParadeGeometry().speed * 1.45,
             introTag: stepObj.tag,
             introQueueStep: introStep
           });
@@ -5498,6 +5547,18 @@
     const comboSpeedBoost = inComboTime ? 1.32 : 1.0;
     const fallSpeedMult = diff.speedMult * (diff.timeSpeedBoost || 1.0) * comboSpeedBoost;
 
+    introParadePaceMult = 1.0;
+    if (isIntroRound && !introDone && introStep <= 5 && introTrapDemoTimer > 0) {
+      const leadIt = items.find((it) => it.introQueueStep === introStep);
+      if (leadIt) {
+        const geom = getIntroParadeGeometry();
+        const baseV = leadIt.introExactSpeed || geom.speed;
+        const targetEndY = geom.catchContactY - INTRO_PARADE_APPROACH_SEC * baseV;
+        const idealV = (targetEndY - leadIt.y) / Math.max(0.08, introTrapDemoTimer);
+        introParadePaceMult = clamp(idealV / Math.max(1, baseV), 0.80, 1.25);
+      }
+    }
+
     for (let i = items.length - 1; i >= 0; i--) {
       const it = items[i];
       if (!it) continue;
@@ -5516,6 +5577,8 @@
       const isHazard = isHazardDef(it.def);
       if (it.type === 'heart') {
         it.y += it.baseSpeed * dt;
+      } else if (isIntroRound && !introDone && it.introQueueStep >= 0 && typeof it.introExactSpeed === 'number') {
+        it.y += it.introExactSpeed * introParadePaceMult * dt;
       } else {
         const toySlowMult = (isHazard && toySlowTrapsTimer > 0) ? 0.60 : 1.0;
         it.y += it.baseSpeed * fallSpeedMult * toySlowMult * dt;
@@ -5539,27 +5602,27 @@
 
       let drawX = it.x + Math.sin(it.wobblePhase) * it.wobbleAmp;
 
-      // v18/v30: Tutorial simultaneous parade — hover upcoming items in formation, home active target straight to cat!
+      // v31: Continuous timed tutorial parade — NEVER stops mid-screen; smoothly pre-aligns & homes active target onto cat!
       if (isIntroRound && !introDone) {
         const matchesStep = introStep <= 5 && (
           introStep === 0
             ? (it.type === 'chicken' || it.type === 'salmon')
             : (it.type === INTRO_STEPS[introStep].targetType)
         );
-        if (introStep <= 5 && it.introQueueStep >= 0 && (it.introQueueStep > introStep || introTrapDemoTimer > 0)) {
-          const rankAhead = Math.max(0, it.introQueueStep - introStep);
-          const waitY = Math.max(106, catchTop - 130 - rankAhead * 46);
-          if (it.y > waitY) {
-            it.y = waitY + Math.sin(animTime * 4.2 + it.introQueueStep * 1.1) * 3.5;
-          }
+        if (introStep <= 5 && it.introQueueStep === introStep && introTrapDemoTimer > 0 && introTrapDemoTimer <= 0.55 && it.y > 0) {
+          it.x += (catRect.cx - it.x) * Math.min(1, dt * 3.5);
+          if (it.vx) it.vx *= Math.max(0, 1 - dt * 5.0);
+          drawX = it.x + Math.sin(it.wobblePhase) * it.wobbleAmp;
         } else if (matchesStep && introTrapDemoTimer <= 0 && it.y > 0) {
           if (it.introQueueStep === introStep && INTRO_STEPS[introStep].tag) {
             it.introTag = INTRO_STEPS[introStep].tag;
           }
-          it.x += (catRect.cx - it.x) * Math.min(1, dt * 8.5);
-          if (it.vx && it.y > viewH * 0.18) {
-            it.vx *= Math.max(0, 1 - dt * 6.0);
-          }
+          const targetX = introStep === 0
+            ? clamp(catRect.cx + (it.introOffsetX || 0), 32, viewW - 32)
+            : catRect.cx;
+          it.x += (targetX - it.x) * Math.min(1, dt * 14.0);
+          if (it.vx) it.vx *= Math.max(0, 1 - dt * 14.0);
+          if (it.wobbleAmp) it.wobbleAmp *= Math.max(0, 1 - dt * 12.0);
           drawX = it.x + Math.sin(it.wobblePhase) * it.wobbleAmp;
         } else if (introStep === 7 && introPassivePhase === 'eat' && !isHazard && it.y > 0) {
           it.x += (catRect.cx - it.x) * Math.min(1, dt * 8.0);
@@ -5634,7 +5697,7 @@
         }
       }
 
-      if (isIntroRound && !introDone && it.introQueueStep > introStep) continue;
+      if (isIntroRound && !introDone && it.introQueueStep >= 0 && (it.introQueueStep > introStep || introTrapDemoTimer > 0)) continue;
       const stillHazard = isHazardDef(it.def);
       const halfW = stillHazard ? (it.isGiant ? Math.round(it.size * 0.34) : hazardCatchHalfW) : snackCatchHalfW;
       const hitY = (it.y + it.size * 0.42) >= catchTop && (it.y - it.size * 0.42) <= catchBottom;
@@ -6644,6 +6707,8 @@
     introComboGiantSpawned = false;
     introStartHoldTimer = 0;
     introParadeSpawned = false;
+    introPrompt0Shown = false;
+    introParadePaceMult = 1.0;
     postIntroHoldTimer = 0;
     clearPhaseSweepBanner();
     turboDrainVfx = [];
@@ -6967,6 +7032,9 @@
           phaseSweepQueueLength: phaseSweepQueue.length,
           introStartHoldTimer,
           introParadeSpawned,
+          introPrompt0Shown,
+          introParadePaceMult,
+          introParadeDropSec: INTRO_PARADE_DROP_SEC,
           postIntroHoldTimer,
           introParadeItems: items.filter((it) => it.introQueueStep >= 0).map((it) => ({ type: it.type, step: it.introQueueStep, y: Math.round(it.y) })),
           introTrapDemoTimer,
@@ -7090,7 +7158,9 @@
             pushedAway: Boolean(it.pushedAway),
             lunaPushOffered: Boolean(it.lunaPushOffered),
             mochiChecked: Boolean(it.mochiChecked),
-            mochiTransformed: Boolean(it.mochiTransformed)
+            mochiTransformed: Boolean(it.mochiTransformed),
+            introQueueStep: it.introQueueStep,
+            introExactSpeed: it.introExactSpeed
           })),
           lastRoundSummary,
           bgmMode: RetroAudio.getBgmMode(),
