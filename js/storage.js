@@ -231,6 +231,7 @@
       unlockedCats: ['milo'],
       selectedCat: 'milo',
       restingCatId: null,
+      grumpyCats: [],
       catLoadouts: createEmptyLoadouts(),
       unlockedAccessories: [],
       equippedAccessory: null,
@@ -449,6 +450,10 @@
       ? raw.selectedTitleId
       : null;
 
+    const grumpyCats = Array.isArray(raw.grumpyCats)
+      ? Array.from(new Set(raw.grumpyCats.filter((id) => validCatIds.has(id))))
+      : [];
+
     const normalized = {
       saveEpoch: SAVE_EPOCH,
       playerName: sanitizeName(raw.playerName),
@@ -457,6 +462,7 @@
       unlockedCats,
       selectedCat,
       restingCatId,
+      grumpyCats,
       catLoadouts,
       unlockedAccessories: unlockedAcc,
       equippedAccessory: activeLoadout.accessory,
@@ -1344,6 +1350,28 @@
     return { ok: false, reason: 'unknown' };
   }
 
+  function isCatGrumpy(catId, stateOverride) {
+    const state = stateOverride || getState();
+    const targetId = catId || (state && state.selectedCat) || 'milo';
+    return Boolean(state && Array.isArray(state.grumpyCats) && state.grumpyCats.includes(targetId));
+  }
+
+  function setCatGrumpy(catId, grumpy) {
+    const state = load();
+    const targetId = catId || state.selectedCat || 'milo';
+    if (!CATS.some((c) => c.id === targetId)) return false;
+    const list = Array.isArray(state.grumpyCats) ? state.grumpyCats.slice() : [];
+    const idx = list.indexOf(targetId);
+    if (grumpy) {
+      if (idx === -1) list.push(targetId);
+    } else if (idx !== -1) {
+      list.splice(idx, 1);
+    }
+    state.grumpyCats = list;
+    save(state);
+    return Boolean(grumpy);
+  }
+
   function feedCat(catId) {
     const state = load();
     if (state.totalFish < FEED_CAT_COST) {
@@ -1355,13 +1383,20 @@
         totalFish: state.totalFish
       };
     }
+    const targetId = catId || state.selectedCat || 'milo';
+    const list = Array.isArray(state.grumpyCats) ? state.grumpyCats.slice() : [];
+    const idx = list.indexOf(targetId);
+    const wasGrumpy = idx !== -1;
+    if (wasGrumpy) list.splice(idx, 1);
+    state.grumpyCats = list;
     state.totalFish -= FEED_CAT_COST;
     save(state);
     return {
       ok: true,
-      catId: catId || state.selectedCat,
+      catId: targetId,
       cost: FEED_CAT_COST,
-      totalFish: state.totalFish
+      totalFish: state.totalFish,
+      clearedGrumpy: wasGrumpy
     };
   }
 
@@ -1393,6 +1428,8 @@
     buyCat,
     isCatResting,
     setRestingCat,
+    isCatGrumpy,
+    setCatGrumpy,
     getToyById,
     getToyUses,
     buyToy,

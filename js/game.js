@@ -1477,9 +1477,7 @@
 
     if (el.featuredRestBadge) el.featuredRestBadge.classList.toggle('hidden', !isViewedResting);
     if (el.heroCatStage) el.heroCatStage.classList.toggle('is-resting', isViewedResting);
-    if (el.homePetHint) {
-      el.homePetHint.classList.toggle('hidden', isViewedResting || (homeInteract.timer > 0 && homeInteract.catId === activeCatId));
-    }
+    syncHomePetHint(activeCatId, state);
     if (el.featuredCatName) el.featuredCatName.textContent = viewedCatMeta.name;
     if (el.featuredCatBreed) el.featuredCatBreed.textContent = viewedCatMeta.breed;
     if (el.featuredCatPassive) el.featuredCatPassive.textContent = viewedCatMeta.passive;
@@ -1559,6 +1557,19 @@
     }
   }
 
+  function syncHomePetHint(activeCatId, stateOverride) {
+    if (!el.homePetHint) return;
+    const state = stateOverride || GameStorage.getState();
+    const catId = activeCatId || (CAT_STATS[state.selectedCat] ? state.selectedCat : 'milo');
+    const isResting = GameStorage.isCatResting ? GameStorage.isCatResting(catId, state) : false;
+    const isGrumpy = Boolean(GameStorage.isCatGrumpy && GameStorage.isCatGrumpy(catId, state));
+    el.homePetHint.textContent = isGrumpy ? '💢 餵魚乾先肯俾摸' : '✋ 摸吓主子';
+    if (el.homePetHint.classList) {
+      el.homePetHint.classList.toggle('grumpy', isGrumpy);
+      el.homePetHint.classList.toggle('hidden', isResting || (homeInteract.timer > 0 && homeInteract.catId === catId));
+    }
+  }
+
   function triggerHomeFeedCat() {
     const state = GameStorage.getState();
     const activeCatId = CAT_STATS[state.selectedCat] ? state.selectedCat : 'milo';
@@ -1568,11 +1579,15 @@
       showToast('小魚乾唔夠 10 條！', 1800);
       return res;
     }
+    const wasGrumpy = Boolean(res.clearedGrumpy);
     homeFedCatMap[activeCatId] = true;
     if (RetroAudio.playFeedFish) RetroAudio.playFeedFish();
     homeInteract = { type: 'feed', timer: 2.2, maxTimer: 2.2, catId: activeCatId };
     spawnHomeParticles('feed', 14);
-    showHomeCatBubble('🐟 好好味！而家隨便摸 ♥', 'bubble-feed');
+    showHomeCatBubble(
+      wasGrumpy ? '🐟 好好味！心情好返晒，隨便摸 ♥' : '🐟 好好味！而家隨便摸 ♥',
+      'bubble-feed'
+    );
     syncStartScreenUI();
     updatePreviewCanvases();
     return res;
@@ -1582,10 +1597,20 @@
     const state = GameStorage.getState();
     const activeCatId = CAT_STATS[state.selectedCat] ? state.selectedCat : 'milo';
     const catMeta = GameStorage.getCatById ? GameStorage.getCatById(activeCatId) : { name: '布丁' };
+    const isGrumpy = Boolean(GameStorage.isCatGrumpy && GameStorage.isCatGrumpy(activeCatId, state));
     const isFed = Boolean(homeFedCatMap[activeCatId]);
-    const willing = forceOutcome === 'purr'
-      ? true
-      : (forceOutcome === 'angry' ? false : (isFed ? true : Math.random() < 0.55));
+    let willing = false;
+    if (isGrumpy) {
+      willing = false;
+    } else if (forceOutcome === 'purr') {
+      willing = true;
+    } else if (forceOutcome === 'angry') {
+      willing = false;
+    } else if (isFed) {
+      willing = true;
+    } else {
+      willing = Math.random() < 0.55;
+    }
     if (willing) {
       if (RetroAudio.playCatPurr) RetroAudio.playCatPurr();
       homeInteract = { type: 'purr', timer: 2.3, maxTimer: 2.3, catId: activeCatId };
@@ -1593,17 +1618,20 @@
       showHomeCatBubble(isFed ? '💕 咕嚕咕嚕～好舒服 ♪' : '♪ 咕嚕咕嚕～ ♫', 'bubble-purr');
       syncStartScreenUI();
       updatePreviewCanvases();
-      return { ok: true, outcome: 'purr', fed: isFed };
+      return { ok: true, outcome: 'purr', fed: isFed, grumpyLocked: false };
+    }
+    if (!isGrumpy && GameStorage.setCatGrumpy) {
+      GameStorage.setCatGrumpy(activeCatId, true);
     }
     if (RetroAudio.playCatAngry) RetroAudio.playCatAngry();
     homeInteract = { type: 'angry', timer: 2.0, maxTimer: 2.0, catId: activeCatId };
-    const msg = Math.random() < 0.5
-      ? `💢 ${catMeta.name}而家心情不佳！`
-      : `💢 ${catMeta.name}而家心情唔好！`;
+    const msg = isGrumpy
+      ? `💢 ${catMeta.name}仲嬲緊！要餵魚乾先肯俾摸`
+      : `💢 ${catMeta.name}心情不佳！餵魚乾先肯俾摸`;
     showHomeCatBubble(msg, 'bubble-angry');
     syncStartScreenUI();
     updatePreviewCanvases();
-    return { ok: true, outcome: 'angry', fed: isFed };
+    return { ok: true, outcome: 'angry', fed: isFed, grumpyLocked: true };
   }
 
   function tickHomeInteract(dt) {
@@ -1615,8 +1643,7 @@
         homeInteract = { type: 'none', timer: 0, maxTimer: 0, catId: null };
         hideHomeCatBubble();
         const st = GameStorage.getState();
-        const restNow = GameStorage.isCatResting && GameStorage.isCatResting(st.selectedCat, st);
-        if (el.homePetHint) el.homePetHint.classList.toggle('hidden', Boolean(restNow));
+        syncHomePetHint(CAT_STATS[st.selectedCat] ? st.selectedCat : 'milo', st);
       }
     }
     for (let i = homeParticles.length - 1; i >= 0; i--) {
@@ -6717,6 +6744,7 @@
           turboDrainVfxCount: turboDrainVfx.length,
           homeInteractType: homeInteract.type,
           homeFedCats: Object.keys(homeFedCatMap),
+          grumpyCats: Array.isArray(st.grumpyCats) ? [...st.grumpyCats] : [],
           bgmSetCalls,
           hudStatusWrites,
           dpr,

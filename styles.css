@@ -4450,6 +4450,12 @@ canvas {
   pointer-events: none;
 }
 
+.home-pet-hint.grumpy {
+  background: #FEE2E2;
+  color: #B91C1C;
+  border-color: #B91C1C;
+}
+
 .home-cat-bubble {
   position: absolute;
   top: 42px;
