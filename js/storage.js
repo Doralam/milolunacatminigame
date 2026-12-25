@@ -47,8 +47,8 @@
       color: '#334155',
       cost: 244,
       passive: '2 金罐自動 COMBO・3 隻分身接食（分身中陷阱即斷 COMBO）',
-      turboName: '暗影無敵分身！',
-      turboShort: '⚡ 暗影無敵'
+      turboName: '暗影分身！',
+      turboShort: '⚡ 暗影分身'
     },
     {
       id: 'munchkin',
@@ -66,7 +66,7 @@
       breed: '長毛灰色英短',
       color: '#8B95A5',
       cost: 358,
-      passive: '接食範圍 +35%・50% 免疫陷阱（每次免疫需多食 1 金罐開 Combo）',
+      passive: '接食範圍 +35%・50% 免疫陷阱（每次免疫需多食 1 金罐開 COMBO）',
       turboName: '貓王咆哮清場！',
       turboShort: '⚡ 貓王咆哮'
     },

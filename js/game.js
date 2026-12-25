@@ -93,7 +93,7 @@
       name: '🥫 金罐頭',
       sprite: 'item_golden',
       prompt: '接住左右郁嘅 🥫 金罐頭！',
-      explain: '接金罐頭充右邊 ⚡ Turbo 條，儲滿 100% 即着火！',
+      explain: '接金罐頭充右邊 ⚡ Turbo 條，儲滿 100% 即著火！',
       tag: '👆 接住!'
     },
     {
@@ -124,7 +124,7 @@
       name: '✨ 貓咪被動技能',
       sprite: 'milo_happy',
       prompt: '接住掉落嘅零食！',
-      explain: '每隻不同的貓貓都有專屬被動技能！教學完成，準備繼續正式挑戰！',
+      explain: '每隻唔同嘅貓貓都有專屬被動技能！教學完成，準備繼續正式挑戰！',
       tag: ''
     }
   ];
@@ -132,28 +132,28 @@
   const HOME_GUIDE_STEPS = [
     {
       targetId: 'btn-open-cat-shop',
-      pos: 'top',
+      pos: 'above',
       sprite: 'milo_happy',
       title: '🐱 更多貓咪品種（收買貓咪）',
-      desc: '用小魚乾收買 5 隻唔同品種嘅貓咪（布丁、煤球、麻糬、毛毛、雪球），每隻都有專屬被動同 Combo 絕招！'
-    },
-    {
-      targetId: 'btn-open-gacha',
-      pos: 'top',
-      sprite: 'icon_gacha',
-      title: '🎰 扭蛋機',
-      desc: '用小魚乾抽 R / SR / SSR 頭飾、服裝同背翼，抽到重複會自動升級，滿 15 抽必中 SSR！'
+      desc: '用小魚乾收買 5 隻唔同品種嘅貓咪（布丁、煤球、麻糬、毛毛、雪球），每隻都有專屬被動同 COMBO 絕招！'
     },
     {
       targetId: 'btn-open-toy-shop',
-      pos: 'top',
+      pos: 'above',
       sprite: 'toy_teaser',
       title: '🧶 貓玩具',
       desc: '購買貓草、木天蓼或永久逗貓棒，裝備後喺遊戲左邊撳掣發動主動技能！'
     },
     {
+      targetId: 'btn-open-gacha',
+      pos: 'above',
+      sprite: 'icon_gacha',
+      title: '🎰 扭蛋機',
+      desc: '用小魚乾抽 R / SR / SSR 頭飾、服裝同背翼，抽到重複會自動升級，滿 15 抽必中 SSR！'
+    },
+    {
       targetId: 'btn-open-wardrobe',
-      pos: 'bottom',
+      pos: 'below',
       sprite: 'icon_wardrobe',
       title: '更換外觀',
       desc: '自由配搭頭飾、服裝同背翼，升至 LV.3 解鎖超華麗造型，SR / SSR 仲附帶實戰技能！'
@@ -225,8 +225,8 @@
       transformRadius: 0,
       transformChance: 0,
       usesStamina: false,
-      turboName: '暗影無敵分身！',
-      turboShort: '⚡ 暗影無敵',
+      turboName: '暗影分身！',
+      turboShort: '⚡ 暗影分身',
       turboScoreMult: 2.0,
       turboColor: '#9EA6FF'
     },
@@ -406,6 +406,7 @@
 
     el.homeGuideOverlay = document.getElementById('home-guide-overlay');
     el.homeGuideCard = document.getElementById('home-guide-card');
+    el.homeGuideArrow = document.getElementById('home-guide-arrow');
     el.homeGuideStepPill = document.getElementById('home-guide-step-pill');
     el.homeGuideIcon = document.getElementById('home-guide-icon');
     el.homeGuideTitle = document.getElementById('home-guide-title');
@@ -525,6 +526,7 @@
   let introStepElapsed = 0;
   let introExplainTimer = 0;
   let introSpawnTimer = 0;
+  let introFoodFlip = 0;
   let introDone = false;
   let introPassivePhase = 'idle'; // 'idle' | 'eat' | 'blink' | 'done'
   let introPassiveTimer = 0;
@@ -1291,7 +1293,7 @@
     if (el.titlesMasterProgress && GameStorage.getCompletionProgress) {
       const p = GameStorage.getCompletionProgress(state);
       el.titlesMasterProgress.textContent = p.isAllMaxed
-        ? '👑 爆機王已達成！全部貓咪、外觀 LV.3、玩具解鎖齊全！'
+        ? '👑 爆機王已達成！全部貓咪、玩具及外觀 LV.3 解鎖齊全！'
         : `👑 爆機王進度：貓咪 ${p.catsOwned}/${p.catsTotal}・外觀滿級 ${p.cosmeticsMaxed}/${p.cosmeticsTotal}・玩具 ${p.toysBought}/${p.toysTotal}`;
     }
 
@@ -1497,7 +1499,7 @@
     }
     if (el.btnWelcomeSubmit) {
       el.btnWelcomeSubmit.textContent = postIntroInfo
-        ? '🏠 入主頁'
+        ? '🏠 進入主頁'
         : (state.playerName ? '✓ 儲存' : '▶ 確認');
     }
     el.welcomeModal.classList.remove('hidden');
@@ -1523,6 +1525,52 @@
     homeGuideHighlightedEl = null;
   }
 
+  function positionHomeGuideCard() {
+    const step = HOME_GUIDE_STEPS[homeGuideStep];
+    if (!step || !el.homeGuideOverlay || !el.homeGuideCard) return;
+    const isAbove = step.pos === 'above';
+    el.homeGuideCard.classList.toggle('pos-above', isAbove);
+    el.homeGuideCard.classList.toggle('pos-below', !isAbove);
+    el.homeGuideCard.style.top = '';
+    el.homeGuideCard.style.bottom = '';
+    if (el.homeGuideArrow) el.homeGuideArrow.style.left = '';
+
+    const target = document.getElementById(step.targetId);
+    if (!target || !target.getBoundingClientRect || !el.homeGuideOverlay.getBoundingClientRect || !el.homeGuideCard.getBoundingClientRect) {
+      return;
+    }
+    const overlayRect = el.homeGuideOverlay.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    const cardRect = el.homeGuideCard.getBoundingClientRect();
+    if (
+      overlayRect.height > 0 &&
+      targetRect.width > 0 &&
+      targetRect.height > 0 &&
+      targetRect.height < overlayRect.height * 0.5 &&
+      cardRect.width > 0 &&
+      cardRect.height > 0
+    ) {
+      const gap = 14;
+      const relTop = targetRect.top - overlayRect.top;
+      const relBottom = targetRect.bottom - overlayRect.top;
+      const relCenterX = (targetRect.left + targetRect.width / 2) - overlayRect.left;
+      if (isAbove) {
+        const bottomPx = Math.max(12, Math.min(overlayRect.height - cardRect.height - 12, overlayRect.height - relTop + gap));
+        el.homeGuideCard.style.top = 'auto';
+        el.homeGuideCard.style.bottom = `${Math.round(bottomPx)}px`;
+      } else {
+        const topPx = Math.max(12, Math.min(overlayRect.height - cardRect.height - 12, relBottom + gap));
+        el.homeGuideCard.style.bottom = 'auto';
+        el.homeGuideCard.style.top = `${Math.round(topPx)}px`;
+      }
+      const cardLeft = (overlayRect.width - cardRect.width) / 2;
+      const arrowX = clamp(relCenterX - cardLeft, 24, Math.max(24, cardRect.width - 24));
+      if (el.homeGuideArrow) {
+        el.homeGuideArrow.style.left = `${Math.round(arrowX)}px`;
+      }
+    }
+  }
+
   function renderHomeGuide() {
     const step = HOME_GUIDE_STEPS[homeGuideStep];
     if (!step || !el.homeGuideOverlay) return;
@@ -1535,8 +1583,6 @@
     if (el.startContent && el.startContent.classList) {
       el.startContent.classList.add('guide-open');
     }
-    el.homeGuideOverlay.classList.toggle('align-top', step.pos === 'top');
-    el.homeGuideOverlay.classList.toggle('align-bottom', step.pos === 'bottom');
     if (el.homeGuideStepPill) el.homeGuideStepPill.textContent = `介面說明 ${homeGuideStep + 1}/${HOME_GUIDE_STEPS.length}`;
     if (el.homeGuideTitle) el.homeGuideTitle.textContent = step.title;
     if (el.homeGuideDesc) el.homeGuideDesc.textContent = step.desc;
@@ -1550,6 +1596,7 @@
       el.btnHomeGuideNext.textContent = homeGuideStep >= HOME_GUIDE_STEPS.length - 1 ? '完成 ✓' : '下一步 ▶';
     }
     el.homeGuideOverlay.classList.remove('hidden');
+    positionHomeGuideCard();
   }
 
   function openHomeGuide(stepIdx) {
@@ -1568,6 +1615,12 @@
     if (el.startContent && el.startContent.classList) {
       el.startContent.classList.remove('guide-open');
     }
+    if (el.homeGuideCard) {
+      el.homeGuideCard.classList.remove('pos-above', 'pos-below');
+      el.homeGuideCard.style.top = '';
+      el.homeGuideCard.style.bottom = '';
+    }
+    if (el.homeGuideArrow) el.homeGuideArrow.style.left = '';
     if (el.homeGuideOverlay) el.homeGuideOverlay.classList.add('hidden');
     if (markSeen && GameStorage.markHomeGuideSeen) {
       GameStorage.markHomeGuideSeen();
@@ -2366,19 +2419,20 @@
       introPassivePhase = 'eat';
       introPassiveTimer = 0;
       catBlinkTimer = 0;
-      introSpawnTimer = 0.25;
+      introSpawnTimer = 0.05;
       showIntroStepPrompt(7);
       for (let i = items.length - 1; i >= 0; i--) {
         if (isHazardDef(items[i].def)) items.splice(i, 1);
       }
       for (let k = 0; k < 6; k++) {
         const sx = clamp(catX + (k % 2 === 0 ? -10 : 10), 48, viewW - 48);
-        spawnItem(k % 2 === 0 ? 'chicken' : 'salmon', sx, k * 24, {
-          speedScale: 0.95,
+        spawnItem(k % 2 === 0 ? 'chicken' : 'salmon', sx, k * 36, {
+          speedScale: 1.38,
           introTag: ''
         });
       }
     } else if (introStep <= 6) {
+      introSpawnTimer = 0.05;
       if (introStep === 6 && turboCharge < 100) {
         turboCharge = 100;
         turboReadyNotified = true;
@@ -2400,7 +2454,8 @@
     introStep = 0;
     introStepElapsed = 0;
     introExplainTimer = 0;
-    introSpawnTimer = 0.25;
+    introSpawnTimer = 0.05;
+    introFoodFlip = 0;
     introDone = false;
     introPassivePhase = 'idle';
     introPassiveTimer = 0;
@@ -2791,7 +2846,8 @@
 
   function getTimeSpeedBoost(t) {
     if (t < 45) return 1.0;
-    return 2 + Math.floor((t - 45) / 30);
+    const tiers = 1 + Math.floor((t - 45) / 30);
+    return 1 + 0.5 * tiers;
   }
 
   function getDifficultyParams() {
@@ -3364,6 +3420,11 @@
           sprite2: st1.sprite2 || null,
           isExplain: true
         });
+        for (let i = items.length - 1; i >= 0; i--) {
+          if (items[i] !== item && (items[i].type === 'chicken' || items[i].type === 'salmon')) {
+            items.splice(i, 1);
+          }
+        }
         spawnPopup(item.x, item.y - 12, `+${gained}${fastSuffix}`, '#16A34A', true, 2.2, true);
         return;
       }
@@ -3485,12 +3546,12 @@
           slowTimer = SLOW_DURATION;
         }
         const demoLabel = type === 'onion'
-          ? '暈眩 2秒 X_X!'
+          ? '暈眩 2 秒 X_X!'
           : (type === 'chocolate'
-            ? '反向 2秒 ?!'
+            ? '反向 2 秒 ?!'
             : (type === 'hairball'
-              ? '減速 2秒!'
-              : (drained > 0 ? '🤢 壞罐 ⚡-1罐!' : '🤢 壞罐 2秒!')));
+              ? '減速 2 秒!'
+              : (drained > 0 ? '🤢 壞罐 ⚡-1罐!' : '🤢 壞罐 2 秒!')));
         spawnPopup(item.x, Math.min(item.y - 14, getFloorY() - 128), demoLabel, '#E11D48', true, 2.3);
         shakeTimer = 0.22;
         shakeIntensity = 7;
@@ -3918,7 +3979,7 @@
         el.btnLunaPush.classList.toggle('hidden', !showLunaPush);
       }
       if (showLunaPush && el.lunaPushTimer) {
-        const lText = `${lunaPushRemaining.toFixed(1)}s 彈走陷阱!`;
+        const lText = `${lunaPushRemaining.toFixed(1)}s 彈走!`;
         if (hudCache.lunaPushText !== lText) {
           hudCache.lunaPushText = lText;
           el.lunaPushTimer.textContent = lText;
@@ -4172,7 +4233,7 @@
       }
       if (survivalSec >= 45 && !phase45Announced) {
         phase45Announced = true;
-        showFlashBanner('🔥 45秒暴走！跌落速度 +100%！', 'pink', 2600);
+        showFlashBanner('🔥 45秒加速！跌落速度 +50%！', 'pink', 2600);
       }
       if (survivalSec >= 60 && !phase60Announced) {
         phase60Announced = true;
@@ -4180,7 +4241,7 @@
       }
       if (survivalSec >= 75 && !phase75Announced) {
         phase75Announced = true;
-        showFlashBanner('⚡ 75秒狂飆！跌落速度再 +100%！', 'pink', 2600);
+        showFlashBanner('⚡ 75秒再加速！跌落速度再 +50%！', 'pink', 2600);
       }
     }
 
@@ -4365,23 +4426,30 @@
         const stepObj = INTRO_STEPS[introStep];
         introStepElapsed += dt;
         introSpawnTimer -= dt;
-        const hasTarget = items.some((it) => it.type === stepObj.targetType);
-        if (!hasTarget && introSpawnTimer <= 0) {
-          const sx = introStepElapsed >= 5.5
+        const activeCount = items.filter((it) => (
+          introStep === 0
+            ? (it.type === 'chicken' || it.type === 'salmon')
+            : it.type === stepObj.targetType
+        )).length;
+        if (activeCount < 4 && introSpawnTimer <= 0) {
+          const sx = introStepElapsed >= 3.2
             ? catX
             : clamp(catX + (Math.random() - 0.5) * 96, 56, viewW - 56);
-          spawnItem(stepObj.targetType, sx, 0, {
-            speedScale: (introStep === 4 || introStep === 5) ? 0.52 : 0.62,
+          const spawnType = introStep === 0
+            ? (introFoodFlip++ % 2 === 0 ? 'chicken' : 'salmon')
+            : stepObj.targetType;
+          spawnItem(spawnType, sx, 0, {
+            speedScale: (introStep === 4 || introStep === 5) ? 1.18 : 1.28,
             introTag: stepObj.tag
           });
-          introSpawnTimer = 1.5;
+          introSpawnTimer = 0.62;
         }
       } else if (introStep === 6) {
         // Waiting for player to tap centered ⚡ TURBO! orb
         spawnTimer -= dt;
         if (spawnTimer <= 0) {
-          spawnItem(Math.random() < 0.6 ? 'chicken' : 'salmon', undefined, 0, { speedScale: 0.72 });
-          spawnTimer = 1.4;
+          spawnItem(Math.random() < 0.6 ? 'chicken' : 'salmon', undefined, 0, { speedScale: 1.25 });
+          spawnTimer = 0.65;
         }
       } else if (introStep === 7) {
         if (introPassivePhase === 'eat') {
@@ -4389,10 +4457,10 @@
           if (spawnTimer <= 0 && miloSnacksEaten < 5) {
             const sx = clamp(catX + (Math.random() - 0.5) * 44, 48, viewW - 48);
             spawnItem(Math.random() < 0.6 ? 'chicken' : 'salmon', sx, 0, {
-              speedScale: 0.90,
+              speedScale: 1.38,
               introTag: ''
             });
-            spawnTimer = 0.28;
+            spawnTimer = 0.18;
           }
         } else if (introPassivePhase === 'blink') {
           introPassiveTimer = Math.max(0, introPassiveTimer - dt);
@@ -4588,9 +4656,14 @@
 
       let drawX = it.x + Math.sin(it.wobblePhase) * it.wobbleAmp;
 
-      // v17: Tutorial forced contact — gently guide target food/traps & Step 8 snacks straight to the cat!
+      // v18: Tutorial forced contact — gently guide target food/traps & Step 8 snacks straight to the cat!
       if (isIntroRound && !introDone) {
-        if (introStep <= 5 && introTrapDemoTimer <= 0 && it.type === INTRO_STEPS[introStep].targetType && it.y > 0) {
+        const matchesStep = introStep <= 5 && (
+          introStep === 0
+            ? (it.type === 'chicken' || it.type === 'salmon')
+            : (it.type === INTRO_STEPS[introStep].targetType)
+        );
+        if (matchesStep && introTrapDemoTimer <= 0 && it.y > 0) {
           it.x += (catRect.cx - it.x) * Math.min(1, dt * 4.5);
           if (it.vx && it.y > viewH * 0.28) {
             it.vx *= Math.max(0, 1 - dt * 4);
@@ -4980,19 +5053,19 @@
     warnings.forEach((w) => {
       const blink = Math.sin(animTime * 34) > -0.25;
       if (!blink) return;
-      const wx = Math.round(clamp(w.x, 38, viewW - 38));
+      const wx = Math.round(clamp(w.x, 48, viewW - 48));
       const wy = 98;
       if (w.kind === 'giant') {
         ctx.fillStyle = '#FF2E63';
-        ctx.fillRect(wx - 36, wy - 12, 72, 24);
+        ctx.fillRect(wx - 43, wy - 12, 86, 24);
         ctx.strokeStyle = '#FFD93D';
         ctx.lineWidth = 2.5;
-        ctx.strokeRect(wx - 36, wy - 12, 72, 24);
+        ctx.strokeRect(wx - 43, wy - 12, 86, 24);
         ctx.fillStyle = '#FFFFFF';
         ctx.font = '900 11px "Noto Sans TC", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('⚠ 3×大陷阱', wx, wy + 1);
+        ctx.fillText('⚠ 3×大陷阱', wx, wy + 1, 80);
       } else if (w.kind === 'heart') {
         ctx.fillStyle = '#FF5BB2';
         ctx.fillRect(wx - 28, wy - 12, 56, 24);
@@ -5549,13 +5622,15 @@
       ctx.font = pop.big
         ? '900 16px "Press Start 2P", "Noto Sans TC", sans-serif'
         : '900 13px "Press Start 2P", "Noto Sans TC", sans-serif';
-      const px = Math.round(pop.x);
+      const maxPopW = Math.max(80, viewW - 24);
+      const halfPopW = Math.min(viewW * 0.42, (ctx.measureText ? ctx.measureText(pop.text).width : 0) / 2);
+      const px = Math.round(clamp(pop.x, halfPopW + 12, viewW - halfPopW - 12));
       const py = Math.round(pop.y);
       ctx.lineWidth = 4;
       ctx.strokeStyle = '#FFFFFF';
-      ctx.strokeText(pop.text, px, py);
+      ctx.strokeText(pop.text, px, py, maxPopW);
       ctx.fillStyle = pop.color;
-      ctx.fillText(pop.text, px, py);
+      ctx.fillText(pop.text, px, py, maxPopW);
     });
     ctx.globalAlpha = 1;
 
@@ -5868,7 +5943,10 @@
     bindGameOverEvents();
     bindControls();
     resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      if (homeGuideOpen) positionHomeGuideCard();
+    });
 
     if (!state.hasCompletedIntroRound) {
       showIntroReadyScreen();
@@ -5947,6 +6025,7 @@
           maineRequiredCans: getMaineRequiredCans(),
           homeGuideOpen,
           homeGuideStep,
+          homeGuideSteps: HOME_GUIDE_STEPS.map((s) => ({ targetId: s.targetId, pos: s.pos, title: s.title })),
           timeSpeedBoost: getTimeSpeedBoost(survivalSec),
           hasSeenLunaPushPrompt: Boolean(st.hasSeenLunaPushPrompt),
           currentSeason,

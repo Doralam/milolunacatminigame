@@ -743,7 +743,7 @@
     const res = GameStorage.pullGacha(count);
     if (!res.ok) {
       RetroAudio.playClick();
-      toast(`小魚乾唔夠！仲差 ${res.missing} 條`, 2200);
+      toast(`小魚乾唔夠！仲差 ${res.missing} 條！`, 2200);
       return;
     }
     lastGachaResult = res;
@@ -891,7 +891,7 @@
 
     ctx.font = '900 24px "Noto Sans TC", sans-serif';
     ctx.fillStyle = '#1A1A1A';
-    ctx.fillText(`👤 ${playerName}  •  ${catName}  •  ${dateStr}`, W / 2, 180);
+    ctx.fillText(`👤 ${playerName}  •  ${catName}  •  ${dateStr}`, W / 2, 180, W - 96);
 
     // 4. Hero Cat Showcase Box
     ctx.fillStyle = '#1A1A1A';
@@ -959,7 +959,7 @@
     ctx.strokeRect(160, 480, 392, 36);
     ctx.font = '900 18px "Noto Sans TC", sans-serif';
     ctx.fillStyle = '#1A1A1A';
-    ctx.fillText(lookText, W / 2, 499);
+    ctx.fillText(lookText, W / 2, 499, 372);
 
     // 5. Big Score & Rank Panel
     ctx.font = '900 68px "Press Start 2P", monospace';
@@ -980,7 +980,7 @@
     ctx.strokeRect(rankX, 650, rankW, 50);
     ctx.font = '900 24px "Noto Sans TC", sans-serif';
     ctx.fillStyle = '#1A1A1A';
-    ctx.fillText(`【${rankTitle}】`, rankX + rankW / 2, 676);
+    ctx.fillText(`【${rankTitle}】`, rankX + rankW / 2, 676, rankW - 18);
 
     if (highlightTitle) {
       const tx = 368;
@@ -994,7 +994,7 @@
       ctx.strokeRect(tx, 650, tw, 50);
       ctx.font = '900 20px "Noto Sans TC", sans-serif';
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(`🏆 ${highlightTitle}`, tx + tw / 2, 676);
+      ctx.fillText(`🏆 ${highlightTitle}`, tx + tw / 2, 676, tw - 18);
     }
 
     // Stats strip (3 compact chips when survivalSec > 0, else 2 chips)
@@ -1017,7 +1017,7 @@
       ctx.strokeRect(chipX, 712, ch.w, 46);
       ctx.font = '900 20px "Noto Sans TC", sans-serif';
       ctx.fillStyle = '#1A1A1A';
-      ctx.fillText(ch.label, chipX + ch.w / 2, 736);
+      ctx.fillText(ch.label, chipX + ch.w / 2, 736, ch.w - 16);
       chipX += ch.w + (survivalSec > 0 ? 12 : 28);
     });
 
@@ -1218,7 +1218,7 @@
           );
         } else if (res.reason === 'insufficient') {
           RetroAudio.playClick();
-          toast(`小魚乾唔夠，仲差 ${res.missing} 條！`, 2000);
+          toast(`小魚乾唔夠！仲差 ${res.missing} 條！`, 2000);
         }
       });
     }
