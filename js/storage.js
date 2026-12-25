@@ -50,9 +50,9 @@
       breed: '長毛灰色英短',
       color: '#8B95A5',
       cost: 146,
-      passive: '接食 +35%・50% 免疫大小陷阱（免疫後多需 1 金罐）',
+      passive: '接食 +35%・50% 免疫大小陷阱（免疫後要多 1 金罐）',
       shopPerk: '接食 +35%・50% 免疫大小陷阱・負面減半',
-      shopTradeoff: '每次免疫後，儲 COMBO 需多 1 金罐（上限 6）',
+      shopTradeoff: '每次免疫後，儲 COMBO 要多 1 金罐（上限 6）',
       turboName: '貓王咆哮清場！',
       turboShort: '⚡ 貓王咆哮'
     },
@@ -88,7 +88,7 @@
       cost: 351,
       passive: '全場最快・COMBO ×1.25 吸零食（會喘氣・大陷阱要 PUSH）',
       shopPerk: '全場最快・COMBO 得分 ×1.25＋黑洞全場吸零食',
-      shopTradeoff: '連衝會稍作喘氣；COMBO 吸埋較快大陷阱要 PUSH',
+      shopTradeoff: '連衝會喘氣唞一唞；COMBO 吸埋較快大陷阱要 PUSH',
       turboName: '黑洞大吸力 ×1.25！',
       turboShort: '⚡ 黑洞吸力 ×1.25'
     }
@@ -98,7 +98,7 @@
   const ACCESSORIES = [
     { id: 'bow',        category: 'headwear', name: '粉紅蝴蝶結',   rarity: 'R',   sprite: 'acc_bow',        desc: '經典可愛千禧蝴蝶結', skill: null },
     { id: 'leaf',       category: 'headwear', name: '貓草小嫩芽',   rarity: 'R',   sprite: 'acc_leaf',       desc: '活力滿滿頭頂貓草芽', skill: null },
-    { id: 'beret',      category: 'headwear', name: '畫家貝雷帽',   rarity: 'R',   sprite: 'acc_beret',      desc: '文青紅白奶油貝雷帽', skill: null },
+    { id: 'beret',      category: 'headwear', name: '畫家貝雷帽',   rarity: 'R',   sprite: 'acc_beret',      desc: '文青紅白忌廉貝雷帽', skill: null },
     { id: 'flower',     category: 'headwear', name: '小雛菊花飾',   rarity: 'R',   sprite: 'acc_flower',     desc: '春日清新白色小雛菊', skill: null },
     { id: 'headphones', category: 'headwear', name: 'Y2K 潮流耳機', rarity: 'R',   sprite: 'acc_headphones', desc: '電光藍粉復古耳機',   skill: null },
     {
@@ -106,7 +106,7 @@
       skill: { kind: 'scoreBoost', scoreBonusPct: [12, 18, 25] }
     },
     {
-      id: 'shades', category: 'headwear', name: 'Y2K 像素墨鏡', rarity: 'SR', sprite: 'acc_shades', desc: '酷炫閃綠反光墨鏡',
+      id: 'shades', category: 'headwear', name: 'Y2K 像素墨鏡', rarity: 'SR', sprite: 'acc_shades', desc: '超型閃綠反光黑超',
       skill: { kind: 'speedBoost', speedBonusPct: [12, 18, 24] }
     },
     {
@@ -126,9 +126,9 @@
   // 10 Outfit Items (5 R / 3 SR / 2 SSR — SR & SSR have gameplay skills!)
   const OUTFITS = [
     { id: 'sailor',   category: 'outfit', name: '粉紅水手服',   rarity: 'R',   sprite: 'outfit_sailor',   desc: '經典粉白水手領制服',   skill: null },
-    { id: 'scarf',    category: 'outfit', name: '暖呼呼圍巾',   rarity: 'R',   sprite: 'outfit_scarf',    desc: '紅白條紋冬日針織圍巾', skill: null },
-    { id: 'apron',    category: 'outfit', name: '薄荷咖啡圍裙', rarity: 'R',   sprite: 'outfit_apron',    desc: '愛心點綴咖啡廳圍裙',   skill: null },
-    { id: 'overalls', category: 'outfit', name: '牛仔吊帶褲',   rarity: 'R',   sprite: 'outfit_overalls', desc: '金鈕扣俏皮工裝吊帶褲', skill: null },
+    { id: 'scarf',    category: 'outfit', name: '暖笠笠頸巾',   rarity: 'R',   sprite: 'outfit_scarf',    desc: '紅白間條冬日針織頸巾', skill: null },
+    { id: 'apron',    category: 'outfit', name: '薄荷咖啡圍裙', rarity: 'R',   sprite: 'outfit_apron',    desc: '心心點綴咖啡店圍裙',   skill: null },
+    { id: 'overalls', category: 'outfit', name: '牛仔吊帶褲',   rarity: 'R',   sprite: 'outfit_overalls', desc: '金鈕扣醒目工人吊帶褲', skill: null },
     { id: 'bell',     category: 'outfit', name: '開運金鈴鐺',   rarity: 'R',   sprite: 'outfit_bell',     desc: '紅繩配響亮好運大鈴鐺', skill: null },
     {
       id: 'cape', category: 'outfit', name: '超人披風', rarity: 'SR', sprite: 'outfit_cape', desc: '珊瑚紅飛揚英雄披風',
@@ -143,11 +143,11 @@
       skill: { kind: 'comboGuard', comboTimeBonus: [1.0, 1.5, 2.2], hazardDmgReducePct: [30, 30, 30] }
     },
     {
-      id: 'angel', category: 'outfit', name: '聖潔天使禮服', rarity: 'SSR', sprite: 'outfit_angel', desc: '蓬鬆發光冰藍羽翼禮服',
+      id: 'angel', category: 'outfit', name: '聖潔天使禮服', rarity: 'SSR', sprite: 'outfit_angel', desc: '鬆軟發光冰藍羽毛禮服',
       skill: { kind: 'speedBoost', speedBonusPct: [18, 24, 32] }
     },
     {
-      id: 'galaxy', category: 'outfit', name: '銀河偶像戰衣', rarity: 'SSR', sprite: 'outfit_galaxy', desc: '閃耀星塵千禧舞台戰衣',
+      id: 'galaxy', category: 'outfit', name: '銀河偶像戰衣', rarity: 'SSR', sprite: 'outfit_galaxy', desc: '閃令令星塵千禧舞台戰衣',
       skill: { kind: 'magnetTurbo', magnetBonusPct: [25, 35, 45], turboChargeBonusPct: [35, 50, 65], scoreBonusPct: [15, 15, 15] }
     }
   ];
@@ -155,11 +155,11 @@
   // 2 SSR-Only Back Wings Items (背翼)
   const WINGS = [
     {
-      id: 'seraph_wings', category: 'wings', name: '熾天使光翼', rarity: 'SSR', sprite: 'wing_seraph', desc: '純白金邊神聖光翼，自帶星光光環',
+      id: 'seraph_wings', category: 'wings', name: '熾天使光翼', rarity: 'SSR', sprite: 'wing_seraph', desc: '純白金邊神聖光翼，仲自帶星光光環',
       skill: { kind: 'shieldCd', shieldIntervalSec: [10.0, 8.5, 7.0] }
     },
     {
-      id: 'demon_wings', category: 'wings', name: '暗夜幻彩魔翼', rarity: 'SSR', sprite: 'wing_demon', desc: '紫金暗夜魔翼，散發幻彩星芒',
+      id: 'demon_wings', category: 'wings', name: '暗夜幻彩魔翼', rarity: 'SSR', sprite: 'wing_demon', desc: '紫金暗夜魔翼，散發幻彩星光',
       skill: { kind: 'scoreTurbo', scoreBonusPct: [25, 35, 50], turboChargeBonusPct: [25, 35, 50] }
     }
   ];
@@ -167,9 +167,9 @@
   const ALL_COSMETICS = [...ACCESSORIES, ...OUTFITS, ...WINGS];
 
   const BADGE_META = {
-    chickenStreak10: { id: 'chickenStreak10', label: '連續接中 10 塊雞肉乾', target: 10 },
-    score400: { id: 'score400', label: '單局達到 400 分', target: 400 },
-    gamesPlayed5: { id: 'gamesPlayed5', label: '累積遊玩 5 局', target: 5 }
+    chickenStreak10: { id: 'chickenStreak10', label: '連中 10 塊雞肉乾', target: 10 },
+    score400: { id: 'score400', label: '單局攞到 400 分', target: 400 },
+    gamesPlayed5: { id: 'gamesPlayed5', label: '累積玩夠 5 局', target: 5 }
   };
 
   // Cat Toys Shop (Active Skill Items — max 1 use per round, consumables cannot stack!)
@@ -183,7 +183,7 @@
       sprite: 'toy_catnip',
       badge: '1次消耗',
       skillName: '直線淨化',
-      desc: '消除貓咪正上方最近嘅陷阱（每局 1 次）'
+      desc: '清走貓咪正上方最近嘅陷阱（每局 1 次）'
     },
     {
       id: 'silvervine',
@@ -194,7 +194,7 @@
       sprite: 'toy_silvervine',
       badge: '3次消耗',
       skillName: '召喚金罐頭',
-      desc: '立即掉落 3 個金罐頭（每局 1 次）'
+      desc: '即刻跌 3 個金罐頭（每局 1 次）'
     },
     {
       id: 'teaser',
@@ -211,17 +211,17 @@
 
   // Breakthrough Achievement Titles (突破稱號 — 11 total incl. 爆機王)
   const BREAKTHROUGH_TITLES = [
-    { id: 'combo_50',     name: '連擊新星',       desc: '單局達 50 Combo',                  category: 'combo' },
+    { id: 'combo_50',     name: '連擊新星',       desc: '單局儲到 50 Combo',                  category: 'combo' },
     { id: 'combo_200',    name: '連擊狂魔 200+',   desc: '單局突破 200 Combo',               category: 'combo' },
     { id: 'combo_400',    name: '神級連擊王 400+', desc: '單局突破 400 Combo',               category: 'combo' },
-    { id: 'trap_10',      name: '陷阱吸塵機',     desc: '累積中陷阱達 10 次',               category: 'trap' },
-    { id: 'trap_30',      name: '專業踩雷大王',   desc: '累積中陷阱達 30 次',               category: 'trap' },
-    { id: 'trap_60',      name: '洋蔥終極品鑑師', desc: '累積中陷阱達 60 次',               category: 'trap' },
-    { id: 'trap_round_3', name: '一局食晒三連雷', desc: '單局中 3 次陷阱退場',              category: 'trap' },
-    { id: 'survive_60',   name: '一分鐘倖存貓',   desc: '單局生存達 60 秒',                 category: 'survive' },
-    { id: 'survive_120',  name: '不死九命神貓',   desc: '單局生存達 120 秒',                category: 'survive' },
-    { id: 'score_1500',   name: '黃金罐頭大富翁', desc: '單局達 1500 分',                   category: 'score' },
-    { id: 'all_maxed',    name: '爆機王',         desc: '買齊全部貓咪、玩具與外觀並全升爆 LV.3', category: 'master' }
+    { id: 'trap_10',      name: '陷阱吸塵機',     desc: '累積中陷阱 10 次',                 category: 'trap' },
+    { id: 'trap_30',      name: '專業踩雷大王',   desc: '累積中陷阱 30 次',                 category: 'trap' },
+    { id: 'trap_60',      name: '洋蔥終極品鑑師', desc: '累積中陷阱 60 次',                 category: 'trap' },
+    { id: 'trap_round_3', name: '一局食晒三連雷', desc: '單局中 3 次陷阱出局',              category: 'trap' },
+    { id: 'survive_60',   name: '一分鐘倖存貓',   desc: '單局撐到 60 秒',                   category: 'survive' },
+    { id: 'survive_120',  name: '不死九命神貓',   desc: '單局撐到 120 秒',                  category: 'survive' },
+    { id: 'score_1500',   name: '黃金罐頭大富翁', desc: '單局攞到 1500 分',                 category: 'score' },
+    { id: 'all_maxed',    name: '爆機王',         desc: '買齊全部貓咪、玩具同外觀，仲全部升爆 LV.3', category: 'master' }
   ];
 
   function createEmptyLoadouts() {

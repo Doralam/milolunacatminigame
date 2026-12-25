@@ -27,7 +27,7 @@
   const INTRO_PASSIVE_BLINK_WAIT = 2.4;
   const INTRO_PASSIVE_SNACK_TARGET = 7; // v26: +2 snacks between Combo tutorial & Passive trigger (was 5)
   const MILO_FAT_STAGES = [
-    { snacks: 5,  slowPct: 63, widthScale: 1.35, label: '1段微胖' },   // 0.57 * 0.65 ≈ 0.37
+    { snacks: 5,  slowPct: 63, widthScale: 1.35, label: '1段微肥' },   // 0.57 * 0.65 ≈ 0.37
     { snacks: 11, slowPct: 68, widthScale: 1.68, label: '2段圓滾滾' }, // 0.49 * 0.65 ≈ 0.32
     { snacks: 18, slowPct: 73, widthScale: 2.05, label: '3段巨肥' }    // 0.42 * 0.65 ≈ 0.27
   ];
@@ -171,14 +171,14 @@
       pos: 'above',
       sprite: 'milo_happy',
       title: '🐱 更多貓咪品種（收買貓咪）',
-      desc: '用小魚乾收買 5 隻唔同品種嘅貓咪（布丁、煤球、麻糬、毛毛、雪球），每隻都有專屬被動同 COMBO 絕招！'
+      desc: '用小魚乾收買 5 隻唔同品種嘅貓咪（布丁、毛毛、麻糬、煤球、雪球），每隻都有專屬被動同 COMBO 絕招！'
     },
     {
       targetId: 'btn-open-toy-shop',
       pos: 'above',
       sprite: 'toy_teaser',
       title: '🧶 貓玩具',
-      desc: '購買貓草、木天蓼或永久逗貓棒，裝備後喺遊戲左邊撳掣發動主動技能！'
+      desc: '買貓草、木天蓼或者永久逗貓棒，裝備好就可以喺遊戲左邊撳掣發動主動技能！'
     },
     {
       targetId: 'btn-open-gacha',
@@ -192,7 +192,7 @@
       pos: 'below',
       sprite: 'icon_wardrobe',
       title: '更換外觀',
-      desc: '自由配搭頭飾、服裝同背翼，升至 LV.3 解鎖超華麗造型，SR / SSR 仲附帶實戰技能！'
+      desc: '自由配搭頭飾、服裝同背翼，升到 LV.3 解鎖超華麗造型，SR / SSR 仲附帶實戰技能！'
     },
     {
       targetId: 'btn-feed-cat',
@@ -200,7 +200,7 @@
       sprite: 'icon_fish',
       spriteScale: 2,
       title: '🐟 餵貓咪食魚乾',
-      desc: '扣 10 條魚乾餵主子食魚乾！主子食完會開心飛愛心，而且之後 100% 願意俾你摸（心情唔好時必備安撫招）！'
+      desc: '扣 10 條魚乾餵主子食魚乾！主子食完會開心飛愛心，仲會 100% 肯俾你摸（心情唔好必備安撫招）！'
     },
     {
       targetId: 'preview-active-cat',
@@ -1211,13 +1211,13 @@
         btn.disabled = true;
       } else if (own) {
         btn.className = 'pixel-btn pixel-btn-white cat-shop-row-action';
-        btn.textContent = '切換出戰';
+        btn.textContent = '換佢上場';
         btn.addEventListener('click', () => {
           RetroAudio.unlock();
           RetroAudio.playClick();
           GameStorage.setSelectedCat(cat.id);
           viewingCatId = cat.id;
-          showToast(`已切換 ${cat.name}！`, 1600);
+          showToast(`已換咗 ${cat.name} 上場！`, 1600);
           renderCatShop();
           syncStartScreenUI();
           updatePreviewCanvases();
@@ -1284,7 +1284,7 @@
         const uses = GameStorage.getToyUses(eq.id, state);
         el.toyShopEquippedStrip.textContent = `裝備：${eq.name}（${uses === Infinity ? '∞' : `${uses} 次`}）`;
       } else {
-        el.toyShopEquippedStrip.textContent = '裝備：無';
+        el.toyShopEquippedStrip.textContent = '裝備：冇';
       }
     }
 
@@ -1340,12 +1340,12 @@
         buyBtn.type = 'button';
         if (isStocked) {
           buyBtn.className = 'pixel-btn pixel-btn-white cat-shop-row-action';
-          buyBtn.textContent = '已持有';
+          buyBtn.textContent = '已有';
           buyBtn.disabled = true;
         } else {
           const canAfford = state.totalFish >= toy.cost;
           buyBtn.className = `pixel-btn ${canAfford ? 'pixel-btn-gold' : 'pixel-btn-white'} cat-shop-row-action`;
-          buyBtn.textContent = `購買 ${toy.cost}🐟`;
+          buyBtn.textContent = `買 ${toy.cost}🐟`;
           buyBtn.disabled = !canAfford;
           buyBtn.addEventListener('click', () => {
             RetroAudio.unlock();
@@ -1355,7 +1355,7 @@
               showToast(
                 res.unlockedMasterTitle
                   ? '👑 恭喜解鎖終極稱號「爆機王」！'
-                  : `已購買 ${toy.name}！`,
+                  : `買咗 ${toy.name} 啦！`,
                 res.unlockedMasterTitle ? 3200 : 2000
               );
               renderToyShop();
@@ -1417,7 +1417,7 @@
     if (el.titlesMasterProgress && GameStorage.getCompletionProgress) {
       const p = GameStorage.getCompletionProgress(state);
       el.titlesMasterProgress.textContent = p.isAllMaxed
-        ? '👑 爆機王已達成！全部貓咪、玩具及外觀 LV.3 解鎖齊全！'
+        ? '👑 爆機王已達成！全部貓咪、玩具同外觀 LV.3 都解鎖齊晒！'
         : `👑 爆機王進度：貓咪 ${p.catsOwned}/${p.catsTotal}・外觀滿級 ${p.cosmeticsMaxed}/${p.cosmeticsTotal}・玩具 ${p.toysBought}/${p.toysTotal}`;
     }
 
@@ -1435,7 +1435,7 @@
         : `🔒 ${t.name}`;
       const ds = document.createElement('div');
       ds.className = 'title-card-desc';
-      ds.textContent = unlocked && !isPinned ? `${t.desc}（點擊設為主頁顯示）` : t.desc;
+      ds.textContent = unlocked && !isPinned ? `${t.desc}（撳一下設做主頁稱號）` : t.desc;
       card.appendChild(nm);
       card.appendChild(ds);
       if (unlocked) {
@@ -1446,7 +1446,7 @@
           if (GameStorage.setSelectedTitle) GameStorage.setSelectedTitle(t.id);
           renderTitlesModal();
           syncStartScreenUI();
-          showToast(`已設為主頁稱號「${t.name}」`, 1600);
+          showToast(`已設做主頁稱號「${t.name}」`, 1600);
         });
       }
       el.titlesList.appendChild(card);
@@ -1673,7 +1673,7 @@
     homeInteract = { type: 'angry', timer: 2.0, maxTimer: 2.0, catId: activeCatId };
     const msg = isGrumpy
       ? `💢 ${catMeta.name}仲嬲緊！要餵魚乾先肯俾摸`
-      : `💢 ${catMeta.name}心情不佳！餵魚乾先肯俾摸`;
+      : `💢 ${catMeta.name}心情唔好！餵魚乾先肯俾摸`;
     showHomeCatBubble(msg, 'bubble-angry');
     syncStartScreenUI();
     updatePreviewCanvases();
@@ -1821,7 +1821,7 @@
     }
     if (el.btnWelcomeSubmit) {
       el.btnWelcomeSubmit.textContent = postIntroInfo
-        ? '🏠 進入主頁'
+        ? '🏠 入主頁'
         : (state.playerName ? '✓ 儲存' : '▶ 確認');
     }
     el.welcomeModal.classList.remove('hidden');
@@ -1979,7 +1979,7 @@
         if (mode === 'start' && !GameStorage.getState().hasSeenHomeGuide) {
           openHomeGuide(0);
         } else {
-          showToast(wasPostIntro ? `歡迎 ${getDisplayName()}！快啲抽扭蛋或開局玩啦！` : `你好 ${getDisplayName()}！`, 1800);
+          showToast(wasPostIntro ? `歡迎 ${getDisplayName()}！快啲抽扭蛋或者開局玩啦！` : `你好 ${getDisplayName()}！`, 1800);
         }
       });
     }
@@ -2218,7 +2218,7 @@
           RetroAudio.unlock(targetMode, { forceRecover: true });
           if (RetroAudio.playSoundCheck) RetroAudio.playSoundCheck();
           syncAudioPromptUI();
-          showToast('🔊 音樂已開啟！', 1600);
+          showToast('🔊 開咗音樂啦！', 1600);
           return;
         }
         const next = !RetroAudio.isMuted();
@@ -2229,7 +2229,7 @@
           RetroAudio.unlock(targetMode, { forceRecover: true });
           if (RetroAudio.playSoundCheck) RetroAudio.playSoundCheck();
           syncAudioPromptUI();
-          showToast('🔊 音樂已開啟！', 1600);
+          showToast('🔊 開咗音樂啦！', 1600);
         }
       });
     }
@@ -2243,7 +2243,7 @@
         RetroAudio.unlock(targetMode, { forceRecover: true });
         if (RetroAudio.playSoundCheck) RetroAudio.playSoundCheck();
         renderMuteIcon();
-        showToast('🔊 音樂已開啟！', 1600);
+        showToast('🔊 開咗音樂啦！', 1600);
       });
     }
 
@@ -2321,7 +2321,7 @@
           : '';
         const text = `「${lastRoundSummary.playerName}」用 ${lastRoundSummary.catName} 喺《罐罐大作戰》生存咗 ${lastRoundSummary.survivalSec || 0} 秒，攞到 ${lastRoundSummary.score} 分【${lastRoundSummary.rankTitle}】！夠膽就嚟破我紀錄：${url}`;
         const copied = await copyToClipboard(text);
-        showToast(copied ? '已複製！快啲搵朋友挑機啦！' : '複製失敗，請手動分享', 2000);
+        showToast(copied ? '複製咗啦！快啲搵朋友挑機！' : '複製唔到，試下手動分享啦', 2000);
       });
     }
   }
@@ -2875,12 +2875,12 @@
         dizzyTimer = INTRO_TRAP_DEMO_DURATION;
         catPose = 'dizzy';
         demoName = '洋蔥暈眩中';
-        demoText = '體驗 2 秒無法移動！';
+        demoText = '體驗 2 秒郁唔到！';
         popupText = '暈眩 2 秒 X_X!';
       } else if (buffType === 'chocolate') {
         reverseTimer = INTRO_TRAP_DEMO_DURATION;
         demoName = '朱古力反向中';
-        demoText = '體驗 2 秒左右顛倒！';
+        demoText = '體驗 2 秒左右調轉！';
         popupText = '反向 2 秒 ?!';
       } else if (buffType === 'hairball') {
         slowTimer = INTRO_TRAP_DEMO_DURATION;
@@ -3863,7 +3863,7 @@
         if (remainingHp <= 0) {
           subText = '歸零';
         } else if (absorbedByExtra && isMochiCrit) {
-          subText = '藍心擋部傷';
+          subText = '藍心頂傷';
         } else if (remainingHp <= 1) {
           subText = `剩 ${formatHp(remainingHp)}`;
         } else if (isMochiCrit) {
@@ -3905,7 +3905,7 @@
       const remDmg = Math.max(0, Math.round((dmg - absorbed) * 2) / 2);
       if (remDmg <= 0) {
         renderHudHearts();
-        spawnPopup(hitX, hitY - 40, `💙 藍心擋住 -${formatHp(absorbed)}！`, '#0284C7', true, 2.0);
+        spawnPopup(hitX, hitY - 40, `💙 藍心幫手頂咗 -${formatHp(absorbed)}！`, '#0284C7', true, 2.0);
         return false;
       }
       const prevHp = hp;
@@ -3966,7 +3966,7 @@
       screenFlashColor = '#FF5BB2';
       spawnShockwave(item.x, item.y, '#FF5BB2', 78);
       spawnBurst(item.x, item.y, ['#FF5BB2', '#FFD93D', '#FFFFFF'], 12, true);
-      spawnPopup(item.x, item.y - 20, '❤️ 回復生命 +1！', '#E11D48', true, 2.2);
+      spawnPopup(item.x, item.y - 20, '❤️ 回血 +1！', '#E11D48', true, 2.2);
       return;
     }
 
@@ -3994,7 +3994,7 @@
           catBlinkTimer = INTRO_CAT_BLINK_DURATION;
           catScaleX = 1.65;
           catScaleY = 0.68;
-          spawnPassiveCallout('吃貨變肥');
+          spawnPassiveCallout('為食變肥');
           spawnPopup(catX, getFloorY() - 96, `🍊 變肥減速 -${stInfo.slowPct}%!`, '#C2410C', true, 2.2);
           RetroAudio.playTrapBounce();
           spawnShockwave(catX, getFloorY() - 28, '#FFD93D', 92);
@@ -4021,7 +4021,7 @@
           const stInfo = MILO_FAT_STAGES[newStage - 1];
           catScaleX = 1.48;
           catScaleY = 0.72;
-          spawnPassiveCallout('吃貨變肥');
+          spawnPassiveCallout('為食變肥');
           spawnPopup(catX, getFloorY() - 96, `🍊 變肥減速 -${stInfo.slowPct}%!`, '#C2410C', true, 2.2);
         }
       }
@@ -4221,7 +4221,7 @@
       screenFlashAlpha = 0.40;
       screenFlashColor = '#FFD93D';
       vibrate([35, 20, 35]);
-      spawnPopup(item.x, Math.min(item.y - 20, getFloorY() - 128), '⚡ COMBO TIME 結束!', '#D97706', true, 2.2);
+      spawnPopup(item.x, Math.min(item.y - 20, getFloorY() - 128), '⚡ COMBO TIME 完咗!', '#D97706', true, 2.2);
       spawnShockwave(item.x, item.y, '#FFD93D', 96);
       spawnBurst(item.x, item.y, ['#FFD93D', '#FF5BB2', '#FFFFFF'], 12, false);
 
@@ -4251,7 +4251,7 @@
     if (toyShieldTimer > 0) {
       RetroAudio.playShieldBlock();
       vibrate([20, 15, 25]);
-      spawnPopup(item.x, item.y - 14, '🪵 無敵擋住！', '#D97706', true, 2.2);
+      spawnPopup(item.x, item.y - 14, '🪵 無敵頂住！', '#D97706', true, 2.2);
       spawnShockwave(catX, getFloorY() - 28, '#FFD93D', 86);
       spawnBurst(item.x, item.y, ['#FFD93D', '#38BDF8', '#FFFFFF'], 12, false);
       return;
@@ -4263,7 +4263,7 @@
       shieldCooldown = activeSkills.shieldIntervalSec || 9.0;
       RetroAudio.playShieldBlock();
       vibrate([20, 15, 25]);
-      spawnPopup(item.x, item.y - 14, '🛡️ 護盾擋住！', '#0284C7', true, 2.2);
+      spawnPopup(item.x, item.y - 14, '🛡️ 護盾頂住！', '#0284C7', true, 2.2);
       spawnShockwave(catX, getFloorY() - 28, '#38BDF8', 84);
       spawnBurst(item.x, item.y, ['#38BDF8', '#FFD93D', '#FFFFFF'], 12, false);
       return;
@@ -4288,7 +4288,7 @@
       spawnPopup(
         item.x,
         item.y - 14,
-        nextReq >= 6 ? '🛡️ 厚毛免疫! (已達上限6罐)' : `🛡️ 厚毛免疫! 需${nextReq}罐`,
+        nextReq >= 6 ? '🛡️ 厚毛免疫! (到頂 6 罐)' : `🛡️ 厚毛免疫! 要${nextReq}罐`,
         '#64748B',
         true,
         2.2
@@ -4362,7 +4362,7 @@
       screenFlashAlpha = 0.38;
       screenFlashColor = '#FFD93D';
       vibrate([30, 20, 30]);
-      spawnPopup(item.x, item.y - 20, '⚡ COMBO TIME 結束!', '#D97706', true, 2.2);
+      spawnPopup(item.x, item.y - 20, '⚡ COMBO TIME 完咗!', '#D97706', true, 2.2);
       spawnShockwave(item.x, item.y, '#FFD93D', 90);
       spawnBurst(item.x, item.y, ['#FFD93D', '#FFFFFF', '#FF9F43'], 10, false);
       syncBgmMode(getDesiredPlayBgm());
@@ -4591,7 +4591,7 @@
           el.btnToySkill.setAttribute('aria-disabled', isReady ? 'false' : 'true');
           if (el.toySkillUses) el.toySkillUses.textContent = usedRound ? '✓' : (uses === Infinity ? '∞' : `×${uses}`);
           if (el.toySkillLabel) {
-            el.toySkillLabel.textContent = usedRound ? '已使用' : (onCd ? `${Math.ceil(toyCooldown)}s` : (isEmpty ? '已用完' : toy.name));
+            el.toySkillLabel.textContent = usedRound ? '用咗' : (onCd ? `${Math.ceil(toyCooldown)}s` : (isEmpty ? '用晒' : toy.name));
           }
         }
       }
@@ -4732,8 +4732,8 @@
           cls: 'status-chip-pant',
           bg: '#FED7AA',
           color: '#9A3412',
-          text: `氣喘 ${fmtHalf(pantTimer)}s`,
-          flyerText: '😮‍💨 氣喘減速!'
+          text: `喘氣 ${fmtHalf(pantTimer)}s`,
+          flyerText: '😮‍💨 喘氣減速!'
         });
       }
       if (turboActiveTimer > 0) {
@@ -4795,8 +4795,8 @@
           cls: '',
           bg: '#E2E8F0',
           color: '#334155',
-          text: `🛡️ 免疫×${maineImmuneCount} (需${reqCans}罐)`,
-          flyerText: `厚毛免疫！需 ${reqCans} 罐!`
+          text: `🛡️ 免疫×${maineImmuneCount} (要${reqCans}罐)`,
+          flyerText: `厚毛免疫！要 ${reqCans} 罐!`
         });
       }
       const spdBoost = !isIntroRound ? getTimeSpeedBoost(survivalSec) : 1.0;
@@ -5100,7 +5100,7 @@
       }
       if (catStamina <= 0) {
         pantTimer = 1.6;
-        spawnPopup(catX, getFloorY() - 76, '😮‍💨 氣喘!', '#EA580C', false, 2.1);
+        spawnPopup(catX, getFloorY() - 76, '😮‍💨 喘氣!', '#EA580C', false, 2.1);
       }
     }
 
@@ -6339,7 +6339,7 @@
       ctx.font = '900 11px "Noto Sans TC", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('😮‍💨 氣喘!', Math.round(catRect.cx), by + 11);
+      ctx.fillText('😮‍💨 喘氣!', Math.round(catRect.cx), by + 11);
     }
 
     // 7. Particles
@@ -6628,7 +6628,7 @@
     }
     if (el.resultFishEarned) {
       el.resultFishEarned.textContent = summary.bonusFish > 0
-        ? `+${summary.earnedFish}（含加成 +${summary.bonusFish}）`
+        ? `+${summary.earnedFish}（連加成 +${summary.bonusFish}）`
         : `+${summary.earnedFish}`;
     }
     if (el.resultFishTotal) el.resultFishTotal.textContent = `總數 ${summary.totalFish}`;
@@ -6638,13 +6638,13 @@
         el.nearmissBox.textContent = '🎉 破個人紀錄！';
         el.nearmissBox.classList.add('new-record');
       } else if (summary.isNewRecord) {
-        el.nearmissBox.textContent = '🎉 首次創下紀錄！';
+        el.nearmissBox.textContent = '🎉 第一次創紀錄！';
         el.nearmissBox.classList.add('new-record');
       } else if (score === summary.previousHighScore) {
-        el.nearmissBox.textContent = '平紀錄！差 1 分破紀錄！';
+        el.nearmissBox.textContent = '打和紀錄！差 1 分就破紀錄！';
         el.nearmissBox.classList.remove('new-record');
       } else {
-        el.nearmissBox.textContent = `差 ${summary.previousHighScore - score} 分破紀錄！`;
+        el.nearmissBox.textContent = `差 ${summary.previousHighScore - score} 分就破紀錄！`;
         el.nearmissBox.classList.remove('new-record');
       }
     }
@@ -6653,7 +6653,7 @@
       const hook = summary.closestBadgeHook;
       if (el.badgeNewTag) {
         if (summary.newlyUnlockedBadges.length > 0) {
-          el.badgeNewTag.textContent = `★ 解鎖：${summary.newlyUnlockedBadges[0]}`;
+          el.badgeNewTag.textContent = `★ 解鎖咗：${summary.newlyUnlockedBadges[0]}`;
           el.badgeNewTag.classList.remove('hidden');
         } else {
           el.badgeNewTag.classList.add('hidden');
@@ -6664,7 +6664,7 @@
         if (el.badgeHookCount) el.badgeHookCount.textContent = `${hook.current}/${hook.target}`;
         if (el.badgeHookFill) el.badgeHookFill.style.width = `${hook.percent}%`;
       } else {
-        if (el.badgeHookLabel) el.badgeHookLabel.textContent = '🏆 全部徽章已解鎖！';
+        if (el.badgeHookLabel) el.badgeHookLabel.textContent = '🏆 全部徽章解鎖晒啦！';
         if (el.badgeHookCount) el.badgeHookCount.textContent = 'MAX';
         if (el.badgeHookFill) el.badgeHookFill.style.width = '100%';
       }

@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Huninn&family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&family=VT323&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=28" />
+  <link rel="stylesheet" href="styles.css?v=29" />
 
   <script>
     // =====================================================================
@@ -29,18 +29,18 @@
 <body>
   <!-- Mobile-first full-height game shell -->
   <main id="app-shell" role="application" aria-label="罐罐大作戰">
-    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=28" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
-    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=28" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=29" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=29" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
 
     <!-- Persistent Top-Right Pause, Help & Sound Toggle Buttons -->
     <div class="top-right-controls">
       <button id="btn-pause" class="pause-btn hidden" type="button" aria-label="暫停遊戲" title="暫停">⏸</button>
       <button id="btn-help" class="help-btn" type="button" aria-label="介面說明" title="介面說明">?</button>
-      <button id="btn-mute" class="mute-btn" type="button" aria-label="切換音樂與音效" aria-pressed="false">
+      <button id="btn-mute" class="mute-btn" type="button" aria-label="開關音樂同音效" aria-pressed="false">
         <canvas id="mute-icon-canvas" width="24" height="24"></canvas>
       </button>
     </div>
-    <button id="audio-tap-hint" class="audio-tap-hint hidden" type="button" aria-label="點擊開啟音樂">🔊 撳一下</button>
+    <button id="audio-tap-hint" class="audio-tap-hint hidden" type="button" aria-label="撳一下開音樂">🔊 撳一下</button>
 
     <!-- =================================================================
          SCREEN 1: CLEAN UNIFIED HUB / START SCREEN (v12 罐罐大作戰)
@@ -54,7 +54,7 @@
       <div class="start-content">
         <!-- Row 1: Player Name + Fish (spaced cleanly left of top-right ? and mute buttons) -->
         <header class="start-top-stats">
-          <button id="btn-edit-name" class="stat-pill player-pill" type="button" title="修改姓名">
+          <button id="btn-edit-name" class="stat-pill player-pill" type="button" title="改名">
             <span aria-hidden="true">👤</span>
             <span id="start-player-name" class="player-name-text">玩家</span>
             <span aria-hidden="true" style="font-size:10px;opacity:0.7;">✎</span>
@@ -72,7 +72,7 @@
             <span class="score-pill-label">最高分</span>
             <span id="start-high-score" class="font-pixel" style="font-size:10px;">0</span>
           </div>
-          <button id="btn-open-titles" class="stat-pill titles-pill start-titles-btn" type="button" aria-label="查看突破稱號" title="查看稱號">
+          <button id="btn-open-titles" class="stat-pill titles-pill start-titles-btn" type="button" aria-label="睇突破稱號" title="睇稱號">
             <span aria-hidden="true">🏅</span>
             <span id="start-active-title" class="start-active-title">稱號圖鑑</span>
             <span id="start-titles-count" class="titles-badge">0/11</span>
@@ -146,7 +146,7 @@
             <span id="home-pet-hint" class="home-pet-hint" aria-hidden="true">✋ 摸吓主子</span>
             <div id="featured-rest-badge" class="cat-rest-overlay hidden" role="status" aria-label="貓咪休息中">
               <span class="cat-rest-stamp">休息中</span>
-              <span class="cat-rest-sub">💤 請切換另一隻貓出戰</span>
+              <span class="cat-rest-sub">💤 換過另一隻貓上場啦</span>
             </div>
             <canvas id="preview-active-cat" width="224" height="218" role="button" tabindex="0" aria-label="摸貓咪"></canvas>
           </div>
@@ -155,7 +155,7 @@
               <span id="featured-cat-name" class="featured-cat-name">布丁</span>
               <span id="featured-cat-breed" class="featured-cat-breed">橘貓</span>
             </div>
-            <div id="featured-cat-passive" class="featured-cat-passive">3 段變肥減速（全程生效）・Combo +0.5×</div>
+            <div id="featured-cat-passive" class="featured-cat-passive">開局敏捷・Combo +0.5×（愈食愈圓分 3 段變慢）</div>
             <div class="hero-tag-row">
               <span id="featured-cat-turbo" class="cat-turbo-tag milo">⚡ 閃電暴走</span>
               <span id="start-skill-summary" class="equipped-skill-strip hidden"></span>
@@ -164,7 +164,7 @@
         </div>
 
         <!-- Clean 3-Column Home Feature Row: 收買貓咪 + 貓玩具 + 扭蛋機 -->
-        <div class="home-feature-row home-feature-3col" aria-label="貓咪商店、貓玩具與扭蛋機">
+        <div class="home-feature-row home-feature-3col" aria-label="收買貓咪、貓玩具同扭蛋機">
           <button id="btn-open-cat-shop" class="pixel-btn pixel-btn-white home-feature-card" type="button" aria-label="收買貓咪">
             <div class="home-feature-top">
               <canvas id="home-shop-cat-icon" width="32" height="32"></canvas>
@@ -229,7 +229,7 @@
       <div id="sprint-border" aria-hidden="true"></div>
       <div id="reverse-border" aria-hidden="true"></div>
       <div id="low-hp-alarm" aria-hidden="true">
-        <div class="low-hp-warn-pill">⚠️ 最後生命！歸 0 即結束</div>
+        <div class="low-hp-warn-pill">⚠️ 淨返最後一粒心！</div>
       </div>
       <div id="passive-callout-banner" class="passive-callout-banner hidden" aria-live="polite">
         <span id="passive-callout-skill" class="passive-callout-skill"></span>
@@ -286,7 +286,7 @@
           <span class="intro-play-tri" aria-hidden="true">▶</span>
           <span class="font-pixel">START</span>
         </button>
-        <div class="intro-cue-pill">🎮 撳左右掣或拖曳控制貓咪</div>
+        <div class="intro-cue-pill">🎮 撳左右掣或者拖住隻貓郁</div>
       </div>
 
       <!-- Top HUD (hidden while intro-start-overlay is visible) -->
@@ -462,7 +462,7 @@
           <div id="result-title-unlock" class="result-title-unlock hidden"></div>
 
           <div id="nearmiss-box" class="nearmiss-box">
-            差 10 分破紀錄！
+            差 10 分就破紀錄！
           </div>
 
           <div id="badge-hook-box" class="badge-hook-box">
@@ -478,7 +478,7 @@
 
           <div class="gameover-actions">
             <div class="gameover-row-2col">
-              <button id="btn-back-menu" class="pixel-btn pixel-btn-periwinkle go-big-icon-btn" type="button" aria-label="返回首頁">
+              <button id="btn-back-menu" class="pixel-btn pixel-btn-periwinkle go-big-icon-btn" type="button" aria-label="返主頁">
                 <svg class="go-btn-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M3 10.5L12 3l9 7.5" />
                   <path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-5.5h3V21H18a1 1 0 0 0 1-1V9.5" />
@@ -565,16 +565,16 @@
             </div>
             <div class="wardrobe-eq-col">
               <div class="eq-chip">
-                <span id="wardrobe-eq-head-text" class="eq-chip-text">頭飾：無</span>
-                <button id="wardrobe-unequip-head" class="eq-clear-btn hidden" type="button" aria-label="除下頭飾">✕</button>
+                <span id="wardrobe-eq-head-text" class="eq-chip-text">頭飾：冇</span>
+                <button id="wardrobe-unequip-head" class="eq-clear-btn hidden" type="button" aria-label="除低頭飾">✕</button>
               </div>
               <div class="eq-chip">
-                <span id="wardrobe-eq-outfit-text" class="eq-chip-text">服裝：無</span>
-                <button id="wardrobe-unequip-outfit" class="eq-clear-btn hidden" type="button" aria-label="除下服裝">✕</button>
+                <span id="wardrobe-eq-outfit-text" class="eq-chip-text">服裝：冇</span>
+                <button id="wardrobe-unequip-outfit" class="eq-clear-btn hidden" type="button" aria-label="除低服裝">✕</button>
               </div>
               <div class="eq-chip">
-                <span id="wardrobe-eq-wings-text" class="eq-chip-text">背翼：無</span>
-                <button id="wardrobe-unequip-wings" class="eq-clear-btn hidden" type="button" aria-label="除下背翼">✕</button>
+                <span id="wardrobe-eq-wings-text" class="eq-chip-text">背翼：冇</span>
+                <button id="wardrobe-unequip-wings" class="eq-clear-btn hidden" type="button" aria-label="除低背翼">✕</button>
               </div>
               <button id="btn-wardrobe-gacha-home" class="pixel-btn pixel-btn-gold wardrobe-gacha-home-btn" type="button" aria-label="扭蛋機扭外觀">
                 <canvas data-sprite-icon="icon_gacha" data-sprite-scale="1"></canvas>
@@ -599,10 +599,10 @@
             <div id="inspector-skill" class="inspector-skill skill-none">純外觀</div>
             <div class="inspector-tier-row">
               <span id="inspector-tier">基礎像素款式</span>
-              <span id="inspector-next" class="inspector-next">下級：鑲金飾邊＋寶石胸針</span>
+              <span id="inspector-next" class="inspector-next">下一級：鑲金飾邊＋寶石胸針</span>
             </div>
             <div class="inspector-actions">
-              <button id="btn-inspector-equip" class="pixel-btn pixel-btn-pink inspector-btn" type="button">✓ 穿戴</button>
+              <button id="btn-inspector-equip" class="pixel-btn pixel-btn-pink inspector-btn" type="button">✓ 換上</button>
               <button id="btn-inspector-upgrade" class="pixel-btn pixel-btn-gold inspector-btn" type="button">⬆ LV.2 (29🐟)</button>
             </div>
           </div>
@@ -636,7 +636,7 @@
             <span class="rarity-pill rarity-r">R 60%</span>
             <span class="rarity-pill rarity-sr">SR 30%</span>
             <span class="rarity-pill rarity-ssr">SSR 10%</span>
-            <span id="gacha-pity-text" class="gacha-pity-text">保底剩 15 抽</span>
+            <span id="gacha-pity-text" class="gacha-pity-text">保底仲差 15 抽</span>
           </div>
 
           <div id="gacha-idle-stage" class="gacha-stage">
@@ -650,13 +650,13 @@
 
           <div id="gacha-spin-stage" class="gacha-stage hidden">
             <canvas id="gacha-spin-canvas" width="132" height="122"></canvas>
-            <div id="gacha-spin-label" class="gacha-spin-label">🎁 開箱中…點擊跳過</div>
+            <div id="gacha-spin-label" class="gacha-spin-label">🎁 開箱中…撳一下跳過</div>
           </div>
 
           <div id="gacha-reveal-stage" class="gacha-stage hidden">
             <div id="gacha-single-reveal" class="gacha-hero-card"></div>
             <div id="gacha-multi-reveal" class="gacha-multi-grid hidden"></div>
-            <button id="btn-gacha-equip-now" class="pixel-btn pixel-btn-pink hidden" type="button" style="width:100%;">✓ 穿戴</button>
+            <button id="btn-gacha-equip-now" class="pixel-btn pixel-btn-pink hidden" type="button" style="width:100%;">✓ 換上</button>
             <div class="gacha-btn-row">
               <button id="btn-gacha-again-single" class="pixel-btn pixel-btn-gold" type="button">🎲 45🐟</button>
               <button id="btn-gacha-again-multi" class="pixel-btn pixel-btn-gold" type="button">✨ ×5 (191🐟)</button>
@@ -678,7 +678,7 @@
               <canvas data-sprite-icon="icon_wardrobe" data-sprite-scale="1"></canvas>
               <span>去衣櫃更換外觀</span>
             </button>
-            <button id="btn-gacha-complete-close" class="pixel-btn pixel-btn-white" type="button" style="width:100%;">返回</button>
+            <button id="btn-gacha-complete-close" class="pixel-btn pixel-btn-white" type="button" style="width:100%;">返去</button>
           </div>
         </div>
       </div>
@@ -695,7 +695,7 @@
         </div>
         <div class="jpg-body">
           <img id="jpg-preview-img" class="jpg-preview-img" alt="罐罐大作戰 戰績圖片" />
-          <div class="jpg-tip">📱 長按圖片即可儲存分享</div>
+          <div class="jpg-tip">📱 長按張圖就可以儲存分享</div>
           <div class="gameover-action-row">
             <a id="btn-download-jpg" class="pixel-btn pixel-btn-pink" href="#" download="can-catch-score.jpg">⬇ JPG</a>
             <button id="btn-native-share-jpg" class="pixel-btn pixel-btn-white" type="button">📤 分享</button>
@@ -716,7 +716,7 @@
           <div id="pause-stats-line" class="pause-stats-line">SCORE 0 ｜ ⏱ 0s</div>
           <button id="btn-resume" class="pixel-btn pixel-btn-pink" type="button">▶ 繼續遊戲</button>
           <button id="btn-pause-restart" class="pixel-btn pixel-btn-gold" type="button">↻ 重新開始</button>
-          <button id="btn-pause-home" class="pixel-btn pixel-btn-periwinkle" type="button">🏠 返回首頁</button>
+          <button id="btn-pause-home" class="pixel-btn pixel-btn-periwinkle" type="button">🏠 返主頁</button>
         </div>
       </div>
     </div>
@@ -734,7 +734,7 @@
           </div>
         </div>
         <div class="cat-shop-body">
-          <div id="toy-shop-equipped-strip" class="cat-shop-owned-strip">裝備：無</div>
+          <div id="toy-shop-equipped-strip" class="cat-shop-owned-strip">裝備：冇</div>
           <div id="toy-shop-list" class="cat-shop-list"></div>
           <div class="toy-shop-hint">💡 消耗品每局 1 次（用完再買）・逗貓棒冷卻 28 秒</div>
         </div>
@@ -762,14 +762,14 @@
       </div>
     </div>
 
-    <div id="pixel-toast" class="hidden" role="status" aria-live="polite">已複製！</div>
+    <div id="pixel-toast" class="hidden" role="status" aria-live="polite">複製咗啦！</div>
   </main>
 
-  <script src="js/sprites.js?v=28"></script>
-  <script src="js/audio.js?v=28"></script>
-  <script src="js/storage.js?v=28"></script>
-  <script src="js/qrcode.js?v=28"></script>
-  <script src="js/cosmetics_ui.js?v=28"></script>
-  <script src="js/game.js?v=28"></script>
+  <script src="js/sprites.js?v=29"></script>
+  <script src="js/audio.js?v=29"></script>
+  <script src="js/storage.js?v=29"></script>
+  <script src="js/qrcode.js?v=29"></script>
+  <script src="js/cosmetics_ui.js?v=29"></script>
+  <script src="js/game.js?v=29"></script>
 </body>
 </html>

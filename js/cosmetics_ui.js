@@ -230,7 +230,7 @@
     }
     if (el.inspectorName) el.inspectorName.textContent = item.name;
     if (el.inspectorStars) {
-      el.inspectorStars.textContent = owned ? `LV.${lv} ${starsText(lv)}` : '未解鎖（試戴中）';
+      el.inspectorStars.textContent = owned ? `LV.${lv} ${starsText(lv)}` : '未解鎖（試戴緊）';
     }
     if (el.inspectorDesc) el.inspectorDesc.textContent = item.desc;
     if (el.inspectorSkill) {
@@ -256,15 +256,15 @@
       const hasBlueGoal = item.rarity === 'SR' || item.rarity === 'SSR';
       const blueAmt = item.rarity === 'SSR' ? '1' : '0.5';
       if (!owned) {
-        el.inspectorNext.textContent = hasBlueGoal ? `LV.3 💙+${blueAmt}` : '扭蛋獲得';
+        el.inspectorNext.textContent = hasBlueGoal ? `LV.3 💙+${blueAmt}` : '扭蛋抽返嚟';
       } else if (lv >= GameStorage.MAX_COSMETIC_LEVEL) {
-        el.inspectorNext.textContent = '★ 已滿級';
+        el.inspectorNext.textContent = '★ 升爆咗';
       } else if (hasBlueGoal && lv === GameStorage.MAX_COSMETIC_LEVEL - 1) {
-        el.inspectorNext.textContent = `下級滿級：💙+${blueAmt}`;
+        el.inspectorNext.textContent = `再升就爆級：💙+${blueAmt}`;
       } else if (hasBlueGoal) {
         el.inspectorNext.textContent = `LV.3 加 💙+${blueAmt}`;
       } else {
-        el.inspectorNext.textContent = `下級：${GameStorage.LEVEL_TIERS[lv + 1]}`;
+        el.inspectorNext.textContent = `下一級：${GameStorage.LEVEL_TIERS[lv + 1]}`;
       }
     }
 
@@ -275,26 +275,26 @@
     if (el.btnInspectorEquip) {
       el.btnInspectorEquip.classList.toggle('hidden', !owned);
       if (owned) {
-        let label = '✓ 穿戴';
+        let label = '✓ 換上';
         let disabled = false;
         let styleCls = 'pixel-btn-pink';
         if (isEquipped && isSelectedResting) {
-          label = '🔒 休息中不可除下';
+          label = '🔒 休息中除唔到';
           disabled = true;
           styleCls = 'pixel-btn-white';
         } else if (isEquipped) {
-          label = '✕ 除下';
+          label = '✕ 除低';
           styleCls = 'pixel-btn-white';
         } else if (wearerId && wearerId !== state.selectedCat && wearerResting) {
           label = `🔒 ${wearerName}休息中`;
           disabled = true;
           styleCls = 'pixel-btn-white';
         } else if (isSelectedResting && curSlotId !== null) {
-          label = '🔒 休息中不可更換';
+          label = '🔒 休息中換唔到';
           disabled = true;
           styleCls = 'pixel-btn-white';
         } else if (wearerId && wearerId !== state.selectedCat) {
-          label = `⇄ 由${wearerName}轉穿`;
+          label = `⇄ 由${wearerName}換過嚟`;
           styleCls = 'pixel-btn-gold';
         }
         el.btnInspectorEquip.textContent = label;
@@ -344,7 +344,7 @@
         btn.type = 'button';
         btn.className = `cat-mini-btn${state.selectedCat === id ? ' active' : ''}${catRest ? ' resting-cat' : ''}`;
         btn.textContent = catRest ? `${catObj.name} 💤` : catObj.name;
-        btn.setAttribute('aria-label', `切換預覽貓咪 ${catObj.name}${catRest ? '（休息中）' : ''}`);
+        btn.setAttribute('aria-label', `轉睇貓咪 ${catObj.name}${catRest ? '（休息中）' : ''}`);
         btn.addEventListener('click', () => {
           RetroAudio.unlock();
           RetroAudio.playClick();
@@ -380,7 +380,7 @@
     const eqAcc = ld.accessory ? GameStorage.getAccessoryById(ld.accessory) : null;
     const eqAccLv = eqAcc ? GameStorage.getCosmeticLevel('headwear', eqAcc.id) : 0;
     if (el.eqHeadText) {
-      el.eqHeadText.textContent = eqAcc ? `頭飾：${eqAcc.name} [${eqAcc.rarity} LV.${eqAccLv}]` : '頭飾：無';
+      el.eqHeadText.textContent = eqAcc ? `頭飾：${eqAcc.name} [${eqAcc.rarity} LV.${eqAccLv}]` : '頭飾：冇';
     }
     if (el.unequipHead) {
       el.unequipHead.classList.toggle('hidden', !eqAcc);
@@ -391,7 +391,7 @@
     const eqOut = ld.outfit ? GameStorage.getOutfitById(ld.outfit) : null;
     const eqOutLv = eqOut ? GameStorage.getCosmeticLevel('outfit', eqOut.id) : 0;
     if (el.eqOutfitText) {
-      el.eqOutfitText.textContent = eqOut ? `服裝：${eqOut.name} [${eqOut.rarity} LV.${eqOutLv}]` : '服裝：無';
+      el.eqOutfitText.textContent = eqOut ? `服裝：${eqOut.name} [${eqOut.rarity} LV.${eqOutLv}]` : '服裝：冇';
     }
     if (el.unequipOutfit) {
       el.unequipOutfit.classList.toggle('hidden', !eqOut);
@@ -402,7 +402,7 @@
     const eqWings = ld.wings && GameStorage.getWingsById ? GameStorage.getWingsById(ld.wings) : null;
     const eqWingsLv = eqWings ? GameStorage.getCosmeticLevel('wings', eqWings.id) : 0;
     if (el.eqWingsText) {
-      el.eqWingsText.textContent = eqWings ? `背翼：${eqWings.name} [${eqWings.rarity} LV.${eqWingsLv}]` : '背翼：無';
+      el.eqWingsText.textContent = eqWings ? `背翼：${eqWings.name} [${eqWings.rarity} LV.${eqWingsLv}]` : '背翼：冇';
     }
     if (el.unequipWings) {
       el.unequipWings.classList.toggle('hidden', !eqWings);
@@ -428,7 +428,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `w-card rarity-border-${item.rarity.toLowerCase()}${owned ? ' owned' : ' locked'}${equipped ? ' equipped' : ''}${wornByOther ? (otherResting ? ' worn-by-resting' : ' worn-by-other') : ''}${selected ? ' selected' : ''}`;
-        btn.setAttribute('aria-label', `${item.name} ${item.rarity} ${owned ? `LV.${lv}` : '未解鎖'}${wornByOther && otherObj ? ` (${otherObj.name}穿著中)` : ''}`);
+        btn.setAttribute('aria-label', `${item.name} ${item.rarity} ${owned ? `LV.${lv}` : '未解鎖'}${wornByOther && otherObj ? ` (${otherObj.name}著緊)` : ''}`);
 
         const rBadge = document.createElement('span');
         rBadge.className = `w-rarity-tag rarity-${item.rarity.toLowerCase()}`;
@@ -597,8 +597,8 @@
     const rem = Math.max(0, GameStorage.SSR_PITY_LIMIT - state.gachaPitySSR);
     if (el.gachaPity) {
       el.gachaPity.textContent = rem === 0
-        ? '★ 下抽必中 SSR!'
-        : `保底剩 ${rem} 抽`;
+        ? '★ 下一抽必中 SSR!'
+        : `保底仲差 ${rem} 抽`;
     }
     if (el.btnGachaSingle) {
       el.btnGachaSingle.textContent = `🎲 ${singleCost}🐟`;
@@ -747,7 +747,7 @@
       if (el.gachaMultiReveal) el.gachaMultiReveal.classList.add('hidden');
       if (el.btnGachaEquipNow) {
         el.btnGachaEquipNow.classList.remove('hidden');
-        el.btnGachaEquipNow.textContent = `✓ 穿戴「${r.item.name}」`;
+        el.btnGachaEquipNow.textContent = `✓ 換上「${r.item.name}」`;
       }
     } else {
       if (el.gachaSingleReveal) el.gachaSingleReveal.classList.add('hidden');
@@ -813,15 +813,15 @@
               : (r.item.category === 'outfit' ? GameStorage.equipOutfit(r.item.id) : (r.item.category === 'wings' && GameStorage.equipWings ? GameStorage.equipWings(r.item.id) : GameStorage.equipAccessory(r.item.id)));
             if (res && res.ok === false) {
               const lockCat = res.lockedByCat && GameStorage.getCatById ? GameStorage.getCatById(res.lockedByCat) : null;
-              toast(lockCat ? `💤 ${lockCat.name} 休息中，無法脫下或轉穿「${r.item.name}」！` : '休息中無法更換外觀！', 2200);
+              toast(lockCat ? `💤 ${lockCat.name} 休息緊，除唔到或者換唔到「${r.item.name}」！` : '休息緊換唔到外觀！', 2200);
               return;
             }
             notifyChange();
             if (res && res.transferredFrom && GameStorage.getCatById) {
               const fromCat = GameStorage.getCatById(res.transferredFrom);
-              toast(`⇄ 已由${fromCat.name}轉穿「${r.item.name}」！`, 2000);
+              toast(`⇄ 已由${fromCat.name}換過嚟「${r.item.name}」！`, 2000);
             } else {
-              toast(miniSkill ? `已穿戴「${r.item.name}」(${miniSkill})` : `已穿戴「${r.item.name}」!`, 2000);
+              toast(miniSkill ? `已換上「${r.item.name}」(${miniSkill})` : `已換上「${r.item.name}」！`, 2000);
             }
           });
 
@@ -836,7 +836,7 @@
     if (allMaxed) {
       toast(
         lastGachaResult.unusedRefund > 0
-          ? `🎉 全部 22 款外觀已儲齊升爆 LV.3！（退回 ${lastGachaResult.unusedRefund}🐟）`
+          ? `🎉 全部 22 款外觀已儲齊升爆 LV.3！（退返 ${lastGachaResult.unusedRefund}🐟）`
           : '🎉 全部 22 款外觀已儲齊升爆 LV.3！',
         3400
       );
@@ -872,8 +872,8 @@
     const best = res.results.length > 0 ? getBestRarity(res.results) : 'SSR';
     if (el.gachaSpinLabel) {
       el.gachaSpinLabel.textContent = best === 'SSR'
-        ? '🌈 超級閃光出現！點擊跳過'
-        : (best === 'SR' ? '✨ 紫色光芒！點擊跳過' : '🎁 開箱中…點擊跳過');
+        ? '🌈 超級閃光！撳一下跳過'
+        : (best === 'SR' ? '✨ 紫色閃光！撳一下跳過' : '🎁 開箱中…撳一下跳過');
     }
     setGachaStage('spin');
     drawGachaCapsule(el.gachaSpinCanvas, best, 6, lastAnimTime);
@@ -1212,7 +1212,7 @@
     try {
       currentJpgDataUrl = generateShareJpg(currentJpgSummary);
     } catch (_e) {
-      toast('產生圖片失敗，請再試一次', 2000);
+      toast('整圖失敗，再試多一次啦', 2000);
       return;
     }
     if (el.jpgPreviewImg) {
@@ -1279,7 +1279,7 @@
         if (res && res.ok === false) {
           const st = GameStorage.getState();
           const cObj = GameStorage.getCatById ? GameStorage.getCatById(st.selectedCat) : null;
-          toast(`💤 ${cObj ? cObj.name : '貓咪'} 休息中，不能脫下頭飾！`, 2000);
+          toast(`💤 ${cObj ? cObj.name : '貓咪'} 休息緊，除唔到頭飾！`, 2000);
           return;
         }
         renderWardrobe();
@@ -1294,7 +1294,7 @@
         if (res && res.ok === false) {
           const st = GameStorage.getState();
           const cObj = GameStorage.getCatById ? GameStorage.getCatById(st.selectedCat) : null;
-          toast(`💤 ${cObj ? cObj.name : '貓咪'} 休息中，不能脫下服裝！`, 2000);
+          toast(`💤 ${cObj ? cObj.name : '貓咪'} 休息緊，除唔到服裝！`, 2000);
           return;
         }
         renderWardrobe();
@@ -1309,7 +1309,7 @@
         if (res && res.ok === false) {
           const st = GameStorage.getState();
           const cObj = GameStorage.getCatById ? GameStorage.getCatById(st.selectedCat) : null;
-          toast(`💤 ${cObj ? cObj.name : '貓咪'} 休息中，不能脫下背翼！`, 2000);
+          toast(`💤 ${cObj ? cObj.name : '貓咪'} 休息緊，除唔到背翼！`, 2000);
           return;
         }
         renderWardrobe();
@@ -1343,8 +1343,8 @@
           const lockName = lockCat ? lockCat.name : '貓咪';
           toast(
             res.reason === 'worn_by_resting_cat'
-              ? `💤 ${lockName} 休息中，無法脫下「${item.name}」！`
-              : `💤 ${lockName} 休息中，無法脫下或更換外觀！`,
+              ? `💤 ${lockName} 休息緊，除唔到「${item.name}」！`
+              : `💤 ${lockName} 休息緊，除唔到或者換唔到外觀！`,
             2200
           );
           renderWardrobe();
@@ -1354,9 +1354,9 @@
         notifyChange();
         if (res && res.transferredFrom && GameStorage.getCatById) {
           const fromCat = GameStorage.getCatById(res.transferredFrom);
-          toast(`⇄ 已由${fromCat.name}轉穿「${item.name}」！`, 1800);
+          toast(`⇄ 已由${fromCat.name}換過嚟「${item.name}」！`, 1800);
         } else {
-          toast(next ? `已穿戴「${item.name}」!` : '已除下', 1400);
+          toast(next ? `已換上「${item.name}」！` : '已除低', 1400);
         }
       });
     }
@@ -1377,7 +1377,7 @@
           toast(
             res.unlockedMasterTitle
               ? '👑 恭喜解鎖終極稱號「爆機王」！'
-              : `「${res.item.name}」升至 LV.${res.newLevel}！`,
+              : `「${res.item.name}」升到 LV.${res.newLevel}！`,
             res.unlockedMasterTitle ? 3200 : 2000
           );
         } else if (res.reason === 'insufficient') {
@@ -1422,15 +1422,15 @@
             : (item.category === 'outfit' ? GameStorage.equipOutfit(item.id) : (item.category === 'wings' && GameStorage.equipWings ? GameStorage.equipWings(item.id) : GameStorage.equipAccessory(item.id)));
           if (res && res.ok === false) {
             const lockCat = res.lockedByCat && GameStorage.getCatById ? GameStorage.getCatById(res.lockedByCat) : null;
-            toast(lockCat ? `💤 ${lockCat.name} 休息中，無法脫下或轉穿「${item.name}」！` : '休息中無法更換外觀！', 2200);
+            toast(lockCat ? `💤 ${lockCat.name} 休息緊，除唔到或者換唔到「${item.name}」！` : '休息緊換唔到外觀！', 2200);
             return;
           }
           notifyChange();
           if (res && res.transferredFrom && GameStorage.getCatById) {
             const fromCat = GameStorage.getCatById(res.transferredFrom);
-            toast(`⇄ 已由${fromCat.name}轉穿「${item.name}」！`, 1800);
+            toast(`⇄ 已由${fromCat.name}換過嚟「${item.name}」！`, 1800);
           } else {
-            toast(`已穿戴「${item.name}」!`, 1600);
+            toast(`已換上「${item.name}」！`, 1600);
           }
         }
       });
@@ -1471,7 +1471,7 @@
       el.btnDownloadJpg.addEventListener('click', () => {
         RetroAudio.unlock();
         RetroAudio.playClick();
-        toast('已開始下載 JPG！', 1800);
+        toast('開始下載 JPG 啦！', 1800);
       });
     }
     if (el.btnNativeShareJpg) {
@@ -1494,7 +1494,7 @@
         if (el.btnDownloadJpg) {
           try { el.btnDownloadJpg.click(); } catch (_err) {}
         }
-        toast('圖片已準備好，亦可長按儲存分享！', 2200);
+        toast('張圖準備好啦，都可以長按儲存分享！', 2200);
       });
     }
   }
