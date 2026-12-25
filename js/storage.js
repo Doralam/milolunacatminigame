@@ -7,7 +7,7 @@
   'use strict';
 
   const STORAGE_KEY = 'luna_milo_snack_catch_v1';
-  const SAVE_EPOCH = 'v23_reset_20261225';
+  const SAVE_EPOCH = 'v33_reset_20261225';
 
   // v23: Global reset, Mochi 35% -1.5 heart, SR/SSR LV.3 Blue Hearts, Feed Cat 10 fish, Smart Gacha!
   const FEED_CAT_COST = 10;
