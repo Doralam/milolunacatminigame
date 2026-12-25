@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Huninn&family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&family=VT323&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=16" />
+  <link rel="stylesheet" href="styles.css?v=17" />
 
   <script>
     // =====================================================================
@@ -27,8 +27,8 @@
 <body>
   <!-- Mobile-first full-height game shell -->
   <main id="app-shell" role="application" aria-label="罐罐大作戰">
-    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=16" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
-    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=16" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=17" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=17" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
 
     <!-- Persistent Top-Right Pause, Help & Sound Toggle Buttons -->
     <div class="top-right-controls">
@@ -50,23 +50,32 @@
       </div>
 
       <div class="start-content">
-        <!-- Minimal Top Stats -->
+        <!-- Row 1: Player Name + Fish (spaced cleanly left of top-right ? and mute buttons) -->
         <header class="start-top-stats">
           <button id="btn-edit-name" class="stat-pill player-pill" type="button" title="修改姓名">
             <span aria-hidden="true">👤</span>
             <span id="start-player-name" class="player-name-text">玩家</span>
             <span aria-hidden="true" style="font-size:10px;opacity:0.7;">✎</span>
           </button>
-          <button id="btn-open-titles" class="stat-pill titles-pill" type="button" aria-label="突破稱號與最高分" title="突破稱號">
-            <span aria-hidden="true">🏆</span>
-            <span id="start-high-score" class="font-pixel" style="font-size:10px;">0</span>
-            <span id="start-titles-count" class="titles-badge">🏅0/10</span>
-          </button>
           <div class="stat-pill" title="小魚乾">
             <canvas id="fish-icon-start" width="16" height="10"></canvas>
             <span id="start-total-fish" class="font-pixel" style="font-size:10px;">0</span>
           </div>
         </header>
+
+        <!-- Row 2: High Score + Clickable Breakthrough Titles Bar -->
+        <div class="start-titles-bar">
+          <div class="stat-pill score-pill" title="個人最高分">
+            <span aria-hidden="true">🏆</span>
+            <span class="score-pill-label">最高分</span>
+            <span id="start-high-score" class="font-pixel" style="font-size:10px;">0</span>
+          </div>
+          <button id="btn-open-titles" class="stat-pill titles-pill start-titles-btn" type="button" aria-label="查看突破稱號" title="查看稱號">
+            <span aria-hidden="true">🏅</span>
+            <span id="start-active-title" class="start-active-title">稱號圖鑑</span>
+            <span id="start-titles-count" class="titles-badge">0/11</span>
+          </button>
+        </div>
 
         <!-- Custom Y2K Logo for 罐罐大作戰 -->
         <div class="game-title-wrap">
@@ -166,7 +175,7 @@
               <canvas data-sprite-icon="icon_gacha" data-sprite-scale="2"></canvas>
             </div>
             <span class="home-feature-title">扭蛋機</span>
-            <span id="home-gacha-cost" class="home-feature-sub">23🐟</span>
+            <span id="home-gacha-cost" class="home-feature-sub">75🐟</span>
           </button>
         </div>
 
@@ -174,6 +183,29 @@
         <button id="btn-start" class="pixel-btn pixel-btn-pink" type="button">
           ▶ 開始遊戲
         </button>
+      </div>
+
+      <!-- v17 4-Step Home UI Guide Overlay (highlights 收買貓咪 / 扭蛋機 / 貓玩具 / 更換外觀) -->
+      <div id="home-guide-overlay" class="home-guide-overlay hidden" role="dialog" aria-modal="true" aria-label="主頁功能說明">
+        <div id="home-guide-card" class="home-guide-card">
+          <div class="home-guide-header">
+            <span id="home-guide-step-pill" class="intro-step-pill">介面說明 1/4</span>
+            <button id="btn-home-guide-skip" class="home-guide-skip-btn" type="button">跳過</button>
+          </div>
+          <div class="home-guide-body">
+            <div class="home-guide-icon-box">
+              <canvas id="home-guide-icon" width="44" height="44"></canvas>
+            </div>
+            <div class="home-guide-copy">
+              <div id="home-guide-title" class="home-guide-title">收買貓咪</div>
+              <div id="home-guide-desc" class="home-guide-desc"></div>
+            </div>
+          </div>
+          <div class="home-guide-footer">
+            <button id="btn-home-guide-prev" class="pixel-btn pixel-btn-white home-guide-nav-btn hidden" type="button">◀ 上一步</button>
+            <button id="btn-home-guide-next" class="pixel-btn pixel-btn-pink home-guide-nav-btn" type="button">下一步 ▶</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -385,10 +417,6 @@
           </div>
 
           <div class="welcome-action-row">
-            <button id="btn-welcome-gacha" class="pixel-btn pixel-btn-gold hidden" type="button" aria-label="前往扭蛋">
-              <canvas data-sprite-icon="icon_gacha" data-sprite-scale="1"></canvas>
-              <span id="welcome-gacha-text">扭蛋 23🐟</span>
-            </button>
             <button id="btn-welcome-submit" class="pixel-btn pixel-btn-pink" type="submit">
               ▶ 確認
             </button>
@@ -491,7 +519,7 @@
     </div>
 
     <!-- =================================================================
-         MODAL: CAT SHOP (收買貓咪 — All 5 Cats, Pure Chinese Names, 雪球 180🐟)
+         MODAL: CAT SHOP (收買貓咪 — All 5 Cats, Pure Chinese Names, 雪球 585🐟)
          ================================================================= -->
     <div id="cat-shop-modal" class="cosmetic-modal hidden" role="dialog" aria-modal="true" aria-label="收買貓咪">
       <div class="cosmetic-dialog">
@@ -548,7 +576,7 @@
               <button id="btn-wardrobe-gacha-home" class="pixel-btn pixel-btn-gold wardrobe-gacha-home-btn" type="button" aria-label="扭蛋機扭外觀">
                 <canvas data-sprite-icon="icon_gacha" data-sprite-scale="1"></canvas>
                 <span>扭蛋機</span>
-                <span class="wardrobe-gacha-cost">23🐟</span>
+                <span class="wardrobe-gacha-cost">75🐟</span>
               </button>
             </div>
           </div>
@@ -567,12 +595,12 @@
             </div>
             <div id="inspector-skill" class="inspector-skill skill-none">純外觀</div>
             <div class="inspector-tier-row">
-              <span id="inspector-tier">基礎像素外型</span>
-              <span id="inspector-next" class="inspector-next">下級：光邊＋寶石雙翼</span>
+              <span id="inspector-tier">基礎像素款式</span>
+              <span id="inspector-next" class="inspector-next">下級：鑲金飾邊＋寶石胸針</span>
             </div>
             <div class="inspector-actions">
               <button id="btn-inspector-equip" class="pixel-btn pixel-btn-pink inspector-btn" type="button">✓ 穿戴</button>
-              <button id="btn-inspector-upgrade" class="pixel-btn pixel-btn-gold inspector-btn" type="button">⬆ LV.2 (15🐟)</button>
+              <button id="btn-inspector-upgrade" class="pixel-btn pixel-btn-gold inspector-btn" type="button">⬆ LV.2 (49🐟)</button>
             </div>
           </div>
 
@@ -612,8 +640,8 @@
             <canvas id="gacha-capsule-canvas" width="132" height="122"></canvas>
             <p class="gacha-hint-text">重複自動升級・SR+ 附實戰技能</p>
             <div class="gacha-btn-row">
-              <button id="btn-gacha-single" class="pixel-btn pixel-btn-gold" type="button">🎲 23🐟</button>
-              <button id="btn-gacha-multi" class="pixel-btn pixel-btn-gold" type="button">✨ ×5 (98🐟)</button>
+              <button id="btn-gacha-single" class="pixel-btn pixel-btn-gold" type="button">🎲 75🐟</button>
+              <button id="btn-gacha-multi" class="pixel-btn pixel-btn-gold" type="button">✨ ×5 (319🐟)</button>
             </div>
           </div>
 
@@ -627,8 +655,8 @@
             <div id="gacha-multi-reveal" class="gacha-multi-grid hidden"></div>
             <button id="btn-gacha-equip-now" class="pixel-btn pixel-btn-pink hidden" type="button" style="width:100%;">✓ 穿戴</button>
             <div class="gacha-btn-row">
-              <button id="btn-gacha-again-single" class="pixel-btn pixel-btn-gold" type="button">🎲 23🐟</button>
-              <button id="btn-gacha-again-multi" class="pixel-btn pixel-btn-gold" type="button">✨ ×5 (98🐟)</button>
+              <button id="btn-gacha-again-single" class="pixel-btn pixel-btn-gold" type="button">🎲 75🐟</button>
+              <button id="btn-gacha-again-multi" class="pixel-btn pixel-btn-gold" type="button">✨ ×5 (319🐟)</button>
             </div>
             <div class="gacha-btn-row">
               <button id="btn-gacha-open-wardrobe" class="pixel-btn pixel-btn-white btn-with-sprite" type="button">
@@ -680,7 +708,7 @@
     </div>
 
     <!-- =================================================================
-         MODAL: CAT TOY SHOP (貓玩具店 — 貓草 15🐟 / 木天蓼 35🐟 / 逗貓棒 75🐟)
+         MODAL: CAT TOY SHOP (貓玩具店 — 貓草 49🐟 / 木天蓼 114🐟 / 逗貓棒 244🐟)
          ================================================================= -->
     <div id="toy-shop-modal" class="cosmetic-modal hidden" role="dialog" aria-modal="true" aria-label="貓玩具店">
       <div class="cosmetic-dialog">
@@ -700,12 +728,12 @@
     </div>
 
     <!-- =================================================================
-         MODAL: BREAKTHROUGH TITLES (突破稱號)
+         MODAL: BREAKTHROUGH TITLES (突破稱號 — 11 total incl. 爆機王)
          ================================================================= -->
     <div id="titles-modal" class="cosmetic-modal hidden" role="dialog" aria-modal="true" aria-label="突破稱號">
       <div class="cosmetic-dialog">
         <div class="gameover-titlebar">
-          <span class="gameover-titlebar-text">🏆 突破稱號 <span id="titles-owned-count">0/10</span></span>
+          <span class="gameover-titlebar-text">🏆 突破稱號 <span id="titles-owned-count">0/11</span></span>
           <button id="btn-close-titles" class="pixel-btn pixel-btn-white icon-sq-btn" type="button" aria-label="關閉">✕</button>
         </div>
         <div class="cat-shop-body">
@@ -714,6 +742,7 @@
             <span>最長生存 <strong id="titles-stat-survive">0s</strong></span>
             <span>累積踩雷 <strong id="titles-stat-traps">0</strong></span>
           </div>
+          <div id="titles-master-progress" class="titles-master-progress">👑 爆機王進度：貓咪 1/5・外觀滿級 0/22・玩具 0/3</div>
           <div id="titles-list" class="titles-grid"></div>
         </div>
       </div>
@@ -722,11 +751,11 @@
     <div id="pixel-toast" class="hidden" role="status" aria-live="polite">已複製！</div>
   </main>
 
-  <script src="js/sprites.js?v=16"></script>
-  <script src="js/audio.js?v=16"></script>
-  <script src="js/storage.js?v=16"></script>
-  <script src="js/qrcode.js?v=16"></script>
-  <script src="js/cosmetics_ui.js?v=16"></script>
-  <script src="js/game.js?v=16"></script>
+  <script src="js/sprites.js?v=17"></script>
+  <script src="js/audio.js?v=17"></script>
+  <script src="js/storage.js?v=17"></script>
+  <script src="js/qrcode.js?v=17"></script>
+  <script src="js/cosmetics_ui.js?v=17"></script>
+  <script src="js/game.js?v=17"></script>
 </body>
 </html>

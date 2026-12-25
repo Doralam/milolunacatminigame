@@ -733,6 +733,9 @@
       }
     }
     notifyChange();
+    if (lastGachaResult && lastGachaResult.unlockedMasterTitle) {
+      toast('👑 恭喜解鎖終極稱號「爆機王」！', 3200);
+    }
   }
 
   function startGachaPull(count) {
@@ -1207,7 +1210,12 @@
           }
           renderWardrobe();
           notifyChange();
-          toast(`「${res.item.name}」升至 LV.${res.newLevel}！`, 2000);
+          toast(
+            res.unlockedMasterTitle
+              ? '👑 恭喜解鎖終極稱號「爆機王」！'
+              : `「${res.item.name}」升至 LV.${res.newLevel}！`,
+            res.unlockedMasterTitle ? 3200 : 2000
+          );
         } else if (res.reason === 'insufficient') {
           RetroAudio.playClick();
           toast(`小魚乾唔夠，仲差 ${res.missing} 條！`, 2000);

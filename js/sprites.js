@@ -1218,6 +1218,156 @@
     ctx.fillRect(Math.round(x + dir * u * 1.4), Math.round(y - u * (tall ? 1.8 : 1.0)), Math.round(u * 1.4), Math.round(u * (tall ? 2.0 : 1.2)));
   }
 
+  const OUTFIT_THEMES = {
+    sailor:   { silk: '#FF78C4', accent: '#FFFDF0', gem: '#38BDF8', trim: '#FFD93D', flair: 'ribbons' },
+    scarf:    { silk: '#E11D48', accent: '#FFF1B5', gem: '#FFD93D', trim: '#FFD93D', flair: 'tassels' },
+    apron:    { silk: '#34D399', accent: '#FF78C4', gem: '#FF5BB2', trim: '#FFFDF0', flair: 'ribbons' },
+    overalls: { silk: '#4F46E5', accent: '#FFD93D', gem: '#38BDF8', trim: '#FFD93D', flair: 'clasps'  },
+    bell:     { silk: '#EF4444', accent: '#FFD93D', gem: '#FFD93D', trim: '#FFD93D', flair: 'tassels' },
+    cape:     { silk: '#DC2626', accent: '#FFD93D', gem: '#FF5BB2', trim: '#FFD93D', flair: 'clasps'  },
+    hoodie:   { silk: '#8B5CF6', accent: '#38BDF8', gem: '#B8F566', trim: '#38BDF8', flair: 'clasps'  },
+    kimono:   { silk: '#FF5BB2', accent: '#FFF59D', gem: '#FFD93D', trim: '#FFD93D', flair: 'ribbons' },
+    angel:    { silk: '#E0F2FE', accent: '#FFD93D', gem: '#38BDF8', trim: '#FFFDF0', flair: 'pearl'   },
+    galaxy:   { silk: '#7C3AED', accent: '#00F5D4', gem: '#FF5BB2', trim: '#FFD93D', flair: 'stars'   }
+  };
+
+  function drawOrnateOutfitBehind(ctx, outfitId, oxPx, oyPx, ow, oh, s, t) {
+    const th = OUTFIT_THEMES[outfitId] || OUTFIT_THEMES.sailor;
+    const u = Math.max(1.5, s * 0.85);
+    const wave = Math.sin(t * 5.5) * u * 1.1;
+    ctx.save();
+    // Symmetrical flowing royal silk ribbon streamers trailing left & right behind torso
+    [-1, 1].forEach((dir) => {
+      const baseX = dir < 0 ? oxPx : (oxPx + ow);
+      const yTop = oyPx + oh * 0.25;
+      // Outer dark pixel outline + royal silk fill + gold edge
+      for (let seg = 0; seg < 4; seg++) {
+        const sx = Math.round(baseX + dir * (seg * u * 1.2 + u * 0.4));
+        const sy = Math.round(yTop + seg * u * 1.05 + (seg % 2 === 0 ? wave * 0.5 : wave * 0.85));
+        const rw = Math.max(2, Math.round(u * (1.7 - seg * 0.16)));
+        const rh = Math.max(2, Math.round(u * 1.35));
+        ctx.fillStyle = '#1A1A1A';
+        ctx.fillRect(sx - 1, sy - 1, rw + 2, rh + 2);
+        ctx.fillStyle = seg === 3 ? th.trim : (seg % 2 === 0 ? th.silk : th.accent);
+        ctx.fillRect(sx, sy, rw, rh);
+      }
+      // Ornate shoulder epaulette wing-ruff behind edge
+      const ex = Math.round(baseX + (dir < 0 ? -u * 2.1 : -u * 0.1));
+      const ey = Math.round(oyPx - u * 0.4);
+      ctx.fillStyle = '#1A1A1A';
+      ctx.fillRect(ex - 1, ey - 1, Math.round(u * 2.2) + 2, Math.round(u * 2.0) + 2);
+      ctx.fillStyle = th.trim;
+      ctx.fillRect(ex, ey, Math.round(u * 2.2), Math.round(u * 1.1));
+      ctx.fillStyle = th.accent;
+      ctx.fillRect(ex, ey + Math.round(u * 1.1), Math.round(u * 2.2), Math.round(u * 0.9));
+    });
+    ctx.restore();
+  }
+
+  function drawOrnateOutfitFront(ctx, outfitId, outLv, outRarity, oxPx, oyPx, ow, oh, s, t) {
+    const th = OUTFIT_THEMES[outfitId] || OUTFIT_THEMES.sailor;
+    const u = Math.max(1.2, s * 0.55);
+    const p = Math.max(1, Math.round(u));
+    const cx = Math.round(oxPx + ow * 0.5);
+    const broochY = Math.round(oyPx + oh * 0.42);
+    const blink = Math.sin(t * 7.5);
+    const rainbowCol = RAINBOW_COLS[Math.floor(t * 7) % RAINBOW_COLS.length];
+
+    ctx.save();
+    // 1. Crisp stitched gold/pearl collar trim (top edge — NO solid blotchy box!)
+    for (let x = Math.round(oxPx + ow * 0.12); x <= Math.round(oxPx + ow * 0.88); x += p * 2) {
+      ctx.fillStyle = '#1A1A1A';
+      ctx.fillRect(x, Math.round(oyPx - p * 0.2), p + 1, p + 1);
+      ctx.fillStyle = (Math.floor(x / p) % 4 === 0) ? th.accent : th.trim;
+      ctx.fillRect(x, Math.round(oyPx), Math.max(1, p - 0.5), Math.max(1, p - 0.5));
+    }
+
+    // 2. Stitched hem piping (bottom edge; LV.3 adds double royal lace beads!)
+    for (let x = Math.round(oxPx + ow * 0.1); x <= Math.round(oxPx + ow * 0.9); x += p * 2) {
+      ctx.fillStyle = outLv >= 3 ? (Math.floor(x / p) % 4 === 0 ? '#FFFFFF' : '#FFD93D') : th.trim;
+      ctx.fillRect(x, Math.round(oyPx + oh - p), p, p);
+      if (outLv >= 3) {
+        ctx.fillStyle = th.silk;
+        ctx.fillRect(x, Math.round(oyPx + oh + 1), p, Math.max(1, Math.round(p * 0.85)));
+      }
+    }
+
+    // 3. Per-outfit themed LV.2+ flair
+    if (th.flair === 'ribbons') {
+      // Double sash bow tails on chest sides
+      [-1, 1].forEach((dir) => {
+        ctx.fillStyle = '#1A1A1A';
+        ctx.fillRect(cx + dir * Math.round(ow * 0.22) - p, broochY, p * 2 + 1, p * 3);
+        ctx.fillStyle = th.silk;
+        ctx.fillRect(cx + dir * Math.round(ow * 0.22) - Math.max(1, p - 1), broochY + 1, p + 1, p * 2);
+      });
+    } else if (th.flair === 'tassels') {
+      // Hanging gold tassels along hem corners
+      [-1, 1].forEach((dir) => {
+        const tx = Math.round(oxPx + ow * (dir < 0 ? 0.18 : 0.82));
+        const ty = Math.round(oyPx + oh - p);
+        ctx.fillStyle = '#1A1A1A';
+        ctx.fillRect(tx - 1, ty, p + 2, p * 3 + 1);
+        ctx.fillStyle = '#FFD93D';
+        ctx.fillRect(tx, ty + 1, p, p * 2 + 1);
+      });
+    } else if (th.flair === 'clasps') {
+      // Gleaming gold shoulder clasps
+      [-1, 1].forEach((dir) => {
+        const kx = Math.round(oxPx + ow * (dir < 0 ? 0.16 : 0.80));
+        ctx.fillStyle = '#1A1A1A';
+        ctx.fillRect(kx - 1, Math.round(oyPx + p * 0.5), p * 2, p * 2);
+        ctx.fillStyle = '#FFD93D';
+        ctx.fillRect(kx, Math.round(oyPx + p * 0.5) + 1, Math.max(1, p * 2 - 2), Math.max(1, p * 2 - 2));
+      });
+    } else if (th.flair === 'pearl') {
+      // Radiant pearl halo-collar arcs
+      for (let k = -2; k <= 2; k++) {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(cx + k * p * 2, Math.round(oyPx + p * 0.8 + Math.abs(k) * 0.6), p, p);
+      }
+    } else if (th.flair === 'stars') {
+      // Neon star-grid piping across sleeves
+      drawPixelSparkle(ctx, oxPx + ow * 0.2, oyPx + oh * 0.55, s * 0.45, '#00F5D4');
+      drawPixelSparkle(ctx, oxPx + ow * 0.8, oyPx + oh * 0.55, s * 0.45, '#FFD93D');
+    }
+
+    // 4. Faceted pixel gem brooch centerpiece (LV.2+) / royal starburst crest (LV.3)
+    const bw = Math.max(4, Math.round(s * (outLv >= 3 ? 2.8 : 2.1)));
+    const bh = Math.max(4, Math.round(s * (outLv >= 3 ? 2.4 : 1.9)));
+    if (outLv >= 3) {
+      // Twin gold filigree wings flanking crest
+      ctx.fillStyle = '#FFD93D';
+      ctx.fillRect(cx - bw, broochY - Math.round(p * 0.4), bw * 2, Math.max(2, p));
+    }
+    ctx.fillStyle = '#1A1A1A';
+    ctx.fillRect(cx - Math.round(bw / 2) - 1, broochY - Math.round(bh / 2) - 1, bw + 2, bh + 2);
+    ctx.fillStyle = '#FFD93D';
+    ctx.fillRect(cx - Math.round(bw / 2), broochY - Math.round(bh / 2), bw, bh);
+    ctx.fillStyle = outLv >= 3 ? rainbowCol : (outRarity === 'SSR' ? '#FF5BB2' : th.gem);
+    ctx.fillRect(cx - Math.round(bw / 2) + 1, broochY - Math.round(bh / 2) + 1, Math.max(2, bw - 2), Math.max(2, bh - 2));
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(cx - Math.round(bw / 2) + 1, broochY - Math.round(bh / 2) + 1, Math.max(1, Math.round(bw * 0.35)), Math.max(1, Math.round(bh * 0.35)));
+
+    // 5. Crisp twinkling sparks (LV.2) & 4 orbiting diamond pixel crystals (LV.3)
+    drawPixelSparkle(ctx, oxPx + ow * 0.14, oyPx + oh * 0.28, s * (blink > 0 ? 0.80 : 0.55), '#FFD93D');
+    drawPixelSparkle(ctx, oxPx + ow * 0.86, oyPx + oh * 0.65, s * (blink < 0 ? 0.80 : 0.55), '#FFFFFF');
+    if (outLv >= 3) {
+      for (let k = 0; k < 4; k++) {
+        const ang = -t * 3.0 + (k * Math.PI) / 2;
+        const dx = cx + Math.cos(ang) * (ow * 0.64);
+        const dy = (oyPx + oh * 0.5) + Math.sin(ang) * (oh * 0.72);
+        const cSz = Math.max(2, Math.round(s * 0.75));
+        ctx.fillStyle = '#1A1A1A';
+        ctx.fillRect(Math.round(dx - cSz / 2) - 1, Math.round(dy - cSz / 2) - 1, cSz + 2, cSz + 2);
+        ctx.fillStyle = RAINBOW_COLS[(k + Math.floor(t * 6)) % RAINBOW_COLS.length];
+        ctx.fillRect(Math.round(dx - cSz / 2), Math.round(dy - cSz / 2), cSz, cSz);
+      }
+      drawPixelSparkle(ctx, cx, oyPx - s * 0.4, s * 0.85, '#FFD93D');
+    }
+    ctx.restore();
+  }
+
   function drawCatWithAccessory(ctx, catId, pose, accessoryId, x, y, scale, flipX, outfitId, opts) {
     const s = scale || 3;
     const catW = 18;
@@ -1351,7 +1501,7 @@
     const resolvedKey = RAW_GRIDS[key] ? key : `${catId}_idle_0`;
     draw(ctx, resolvedKey, x, y, s, flipX);
 
-    // 3. Outfit Layer + Dramatic LV.1-LV.3 Evolution
+    // 3. Outfit Layer + Ornate LV.2/LV.3 Royal Evolution (NO bloated scale enlargement!)
     if (outfitId && OUTFIT_OFFSETS[outfitId]) {
       const ocfg = OUTFIT_OFFSETS[outfitId];
       let ooy = ocfg.oy + catYOff;
@@ -1359,59 +1509,23 @@
       if (pose === 'dizzy') ooy = ocfg.dizzyOy + catYOff;
       const oSpr = getSpriteCanvas(ocfg.sprite);
       const oox = flipX ? (catW - ocfg.ox - oSpr.width) : ocfg.ox;
-      const scaleBoost = outLv >= 3 ? 1.18 : (outLv >= 2 ? 1.10 : 1.0);
-      const os = s * scaleBoost;
-      const baseW = oSpr.width * s;
-      const baseH = oSpr.height * s;
+      const os = s; // v17: Keep exact 1.0× garment scale — upgrades add ornate detail, NOT bloating!
       const ow = oSpr.width * os;
       const oh = oSpr.height * os;
-      const oxPx = x + oox * s - (ow - baseW) / 2;
-      const oyPx = y + ooy * s - (oh - baseH) / 2;
+      const oxPx = x + oox * s;
+      const oyPx = y + ooy * s;
 
-      // LV.3 MAX: twin glowing prismatic energy wing-flares behind torso!
+      // Behind outfit: LV.3 flowing royal silk ribbon streamers & layered capelet tails
       if (outLv >= 3) {
-        ctx.save();
-        const flap = Math.sin(t * 7) * s * 0.8;
-        const wingCol = RAINBOW_COLS[Math.floor(t * 6) % RAINBOW_COLS.length];
-        drawMiniWing(ctx, oxPx - s * 3.8, oyPx + oh * 0.3 + flap, s * 1.15, -1, '#FFFFFF', wingCol, true);
-        drawMiniWing(ctx, oxPx + ow + s * 1.4, oyPx + oh * 0.3 + flap, s * 1.15, 1, '#FFFFFF', wingCol, true);
-        ctx.restore();
-      }
-
-      // LV.2+: crisp golden/rarity outline glow behind evolved outfit
-      if (outLv >= 2) {
-        ctx.save();
-        ctx.globalAlpha = 0.55;
-        ctx.fillStyle = outLv >= 3 ? '#FFD93D' : (RARITY_GLOW[outRarity] || '#38BDF8');
-        ctx.fillRect(Math.round(oxPx - 1), Math.round(oyPx - 1), Math.round(ow + 2), Math.round(oh + 2));
-        ctx.restore();
+        drawOrnateOutfitBehind(ctx, outfitId, oxPx, oyPx, ow, oh, s, t);
       }
 
       draw(ctx, ocfg.sprite, oxPx, oyPx, os, flipX);
 
+      // Over outfit: LV.2 gold/pearl collar trim, stitched hem, themed flair & gem brooch;
+      // LV.3 adds double lace hem, royal chest starburst crest & 4 orbiting pixel crystals!
       if (outLv >= 2) {
-        const blink = Math.sin(t * 7.5);
-        const rimCol = outLv >= 3 ? RAINBOW_COLS[Math.floor(t * 7) % RAINBOW_COLS.length] : (RARITY_GLOW[outRarity] || '#FFD93D');
-        ctx.save();
-        // Shoulder/hem shimmer & center chest jewel
-        drawPixelSparkle(ctx, oxPx + ow * 0.14, oyPx + oh * 0.25, s * (blink > 0 ? 1.05 : 0.72), '#FFD93D');
-        drawPixelSparkle(ctx, oxPx + ow * 0.86, oyPx + oh * 0.68, s * (blink < 0 ? 1.05 : 0.72), '#FFFFFF');
-        drawPixelSparkle(ctx, oxPx + ow * 0.5, oyPx + oh * 0.45, s * 1.15, rimCol);
-        // Rising golden pixel dust
-        const rise = (t * 18) % (oh + s * 4);
-        ctx.fillStyle = '#FEF08A';
-        ctx.fillRect(Math.round(oxPx + ow * 0.25), Math.round(oyPx + oh - rise), Math.max(2, s * 0.85), Math.max(2, s * 0.85));
-        ctx.fillRect(Math.round(oxPx + ow * 0.75), Math.round(oyPx + oh - ((rise + 10) % (oh + s * 4))), Math.max(2, s * 0.85), Math.max(2, s * 0.85));
-
-        if (outLv >= 3) {
-          for (let k = 0; k < 4; k++) {
-            const ang = -t * 3.2 + (k * Math.PI) / 2;
-            const sx = oxPx + ow * 0.5 + Math.cos(ang) * (ow * 0.72);
-            const sy = oyPx + oh * 0.5 + Math.sin(ang) * (oh * 0.78);
-            drawPixelSparkle(ctx, sx, sy, s * 0.9, RAINBOW_COLS[(k + Math.floor(t * 6)) % RAINBOW_COLS.length]);
-          }
-        }
-        ctx.restore();
+        drawOrnateOutfitFront(ctx, outfitId, outLv, outRarity, oxPx, oyPx, ow, oh, s, t);
       }
     }
 
@@ -1544,6 +1658,34 @@
     }
 
     ctx.drawImage(spr, pad, pad, spr.width * s, spr.height * s);
+
+    if (spriteKey && spriteKey.startsWith('outfit_') && lv >= 2) {
+      const id = spriteKey.slice('outfit_'.length);
+      const th = OUTFIT_THEMES[id] || OUTFIT_THEMES.sailor;
+      const icx = Math.round(w / 2);
+      const iby = Math.round(pad + spr.height * s * 0.45);
+      // Crisp gold collar & stitched hem beads
+      for (let bx = pad + 2; bx < w - pad - 1; bx += 4) {
+        ctx.fillStyle = th.trim;
+        ctx.fillRect(bx, pad, 2, 2);
+        ctx.fillRect(bx, h - pad - 2, 2, 2);
+      }
+      // Mini gem brooch
+      ctx.fillStyle = '#1A1A1A';
+      ctx.fillRect(icx - 3, iby - 2, 6, 5);
+      ctx.fillStyle = lv >= 3 ? '#FF5BB2' : th.gem;
+      ctx.fillRect(icx - 2, iby - 1, 4, 3);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(icx - 2, iby - 1, 1, 1);
+      if (lv >= 3) {
+        // Mini flowing side silk ribbons + golden crown glint
+        ctx.fillStyle = th.silk;
+        ctx.fillRect(1, iby - 1, Math.max(2, pad - 1), 4);
+        ctx.fillRect(w - pad, iby - 1, Math.max(2, pad - 1), 4);
+        ctx.fillStyle = '#FFD93D';
+        ctx.fillRect(icx - 3, Math.max(1, pad - 3), 6, 2);
+      }
+    }
 
     if (isSSR) {
       drawPixelSparkle(ctx, w - 5, 5, 1.8, '#FFD93D');

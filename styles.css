@@ -309,15 +309,58 @@ canvas {
   flex-direction: column;
   height: 100%;
   justify-content: flex-start;
-  gap: 10px;
+  gap: 7px;
+}
+
+.start-content.guide-open {
+  z-index: auto;
 }
 
 .start-top-stats {
   display: flex;
   align-items: center;
-  gap: 5px;
-  padding-right: 80px;
+  gap: 6px;
+  padding-right: 88px;
   min-height: 34px;
+  flex-wrap: nowrap;
+}
+
+.start-titles-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.score-pill {
+  flex: 0 0 auto;
+  background: #FFFDF0;
+  gap: 3px;
+}
+
+.score-pill-label {
+  font-size: 9.5px;
+  font-weight: 900;
+  color: #57534E;
+}
+
+.start-titles-btn {
+  flex: 1 1 auto;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 4px 8px;
+  background: linear-gradient(180deg, #FFF9D6 0%, #FFE875 100%);
+}
+
+.start-active-title {
+  flex: 1 1 auto;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+  font-weight: 900;
+  color: var(--y2k-ink);
 }
 
 .game-title-wrap {
@@ -2369,12 +2412,12 @@ canvas {
   border: 2.5px solid var(--y2k-ink);
   box-shadow: inset 0 -4px 0 rgba(152, 193, 165, 0.55);
   padding: 8px 6px 4px;
-  min-height: 208px;
+  min-height: 194px;
 }
 
 #preview-active-cat {
-  width: 200px;
-  height: 194px;
+  width: 192px;
+  height: 186px;
   display: block;
 }
 
@@ -2394,8 +2437,7 @@ canvas {
 
 .hero-wardrobe-btn canvas,
 .titlebar-with-sprite canvas,
-.btn-with-sprite canvas,
-#btn-welcome-gacha canvas {
+.btn-with-sprite canvas {
   width: 16px;
   height: 16px;
   flex-shrink: 0;
@@ -2669,7 +2711,7 @@ canvas {
   touch-action: manipulation;
   color: #FFFFFF;
   text-shadow: 2px 2px 0 var(--y2k-ink);
-  animation: lunaPushPulse 0.36s steps(2) infinite;
+  animation: lunaPushPulse 0.16s steps(2) infinite;
 }
 
 .luna-push-btn:active {
@@ -3690,4 +3732,155 @@ canvas {
 .flash-banner {
   top: 22% !important;
 }
+
+/* =================================================================
+   v17 Home UI Guide Spotlight + 爆機王 Master Title + Pinned Titles
+   ================================================================= */
+.home-guide-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 62;
+  background: rgba(15, 23, 42, 0.58);
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px;
+}
+
+.home-guide-overlay.align-top {
+  justify-content: flex-start;
+  padding-top: 96px;
+}
+
+.home-guide-overlay.align-bottom {
+  justify-content: flex-end;
+  padding-bottom: 30px;
+}
+
+.home-guide-card {
+  position: relative;
+  z-index: 66;
+  width: min(352px, calc(100% - 8px));
+  background: linear-gradient(180deg, #FFFDF0 0%, #FFF5C0 100%);
+  border: 3.5px solid var(--y2k-ink);
+  box-shadow: 5px 5px 0 var(--y2k-ink);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.home-guide-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.home-guide-skip-btn {
+  background: #FFFFFF;
+  border: 2px solid var(--y2k-ink);
+  box-shadow: 2px 2px 0 var(--y2k-ink);
+  border-radius: 6px;
+  padding: 2px 9px;
+  font-size: 10.5px;
+  font-weight: 900;
+  color: var(--y2k-ink);
+  cursor: pointer;
+}
+
+.home-guide-body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.home-guide-icon-box {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  background: #FFFFFF;
+  border: 2.5px solid var(--y2k-ink);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-guide-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.home-guide-title {
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--y2k-ink);
+  line-height: 1.25;
+}
+
+.home-guide-desc {
+  font-size: 11px;
+  font-weight: 700;
+  color: #334155;
+  line-height: 1.38;
+}
+
+.home-guide-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.home-guide-nav-btn {
+  padding: 6px 12px;
+  font-size: 11.5px;
+  min-height: 32px;
+}
+
+.home-guide-highlight {
+  z-index: 65 !important;
+  box-shadow: 0 0 0 4px #FFD93D, 0 0 0 7px #1A1A1A, 0 0 22px rgba(255, 217, 61, 0.95) !important;
+  animation: guideSpotlightPulse 0.7s ease-in-out infinite alternate;
+}
+
+.home-guide-highlight:not(.hero-wardrobe-btn) {
+  position: relative;
+}
+
+@keyframes guideSpotlightPulse {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.04); }
+}
+
+.titles-master-progress {
+  background: linear-gradient(90deg, #FEF08A 0%, #FFE4F2 100%);
+  border: 2.5px solid #D97706;
+  box-shadow: 2px 2px 0 var(--y2k-ink);
+  padding: 6px 8px;
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #78350F;
+  text-align: center;
+}
+
+.title-card.unlocked {
+  cursor: pointer;
+}
+
+.title-card.pinned {
+  box-shadow: 0 0 0 3px #FF5BB2, 3px 3px 0 var(--y2k-ink);
+}
+
+.title-card.master-card.unlocked {
+  background: linear-gradient(135deg, #FEF08A 0%, #FF9EE5 50%, #93C5FD 100%);
+  border-color: #D97706;
+}
+
 
