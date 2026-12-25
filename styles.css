@@ -2719,6 +2719,52 @@ canvas {
   word-break: break-word;
 }
 
+.cat-shop-traits {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 2px;
+}
+
+.cat-shop-trait-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.28;
+  color: #1E293B;
+}
+
+.cat-trait-tag {
+  flex-shrink: 0;
+  font-size: 8.5px;
+  font-weight: 900;
+  padding: 1px 4px;
+  border: 1.5px solid var(--y2k-ink);
+  border-radius: 3px;
+  line-height: 1.2;
+  margin-top: 1px;
+  white-space: nowrap;
+}
+
+.cat-trait-tag.perk {
+  background: #DCFCE7;
+  color: #166534;
+}
+
+.cat-trait-tag.tradeoff {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.cat-trait-text {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
 .cat-shop-row-action {
   flex-shrink: 0;
   min-width: 78px;

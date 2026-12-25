@@ -1135,11 +1135,37 @@
         md.textContent = 'UP!';
         titleRow.appendChild(md);
       }
-      const ps = document.createElement('div');
-      ps.className = 'cat-shop-row-passive';
-      ps.textContent = `${cat.passive}`;
+      const traits = document.createElement('div');
+      traits.className = 'cat-shop-traits';
+
+      const perkLine = document.createElement('div');
+      perkLine.className = 'cat-shop-trait-line';
+      const perkTag = document.createElement('span');
+      perkTag.className = 'cat-trait-tag perk';
+      perkTag.textContent = '特點';
+      const perkText = document.createElement('span');
+      perkText.className = 'cat-trait-text';
+      perkText.textContent = cat.shopPerk || cat.passive;
+      perkLine.appendChild(perkTag);
+      perkLine.appendChild(perkText);
+      traits.appendChild(perkLine);
+
+      if (cat.shopTradeoff) {
+        const tradeLine = document.createElement('div');
+        tradeLine.className = 'cat-shop-trait-line';
+        const tradeTag = document.createElement('span');
+        tradeTag.className = 'cat-trait-tag tradeoff';
+        tradeTag.textContent = '代價';
+        const tradeText = document.createElement('span');
+        tradeText.className = 'cat-trait-text';
+        tradeText.textContent = cat.shopTradeoff;
+        tradeLine.appendChild(tradeTag);
+        tradeLine.appendChild(tradeText);
+        traits.appendChild(tradeLine);
+      }
+
       info.appendChild(titleRow);
-      info.appendChild(ps);
+      info.appendChild(traits);
       row.appendChild(info);
 
       const btn = document.createElement('button');

@@ -38,7 +38,9 @@
       breed: '橘貓',
       color: '#E66B2C',
       cost: 0,
-      passive: '3 段變肥減速（全程生效）・Combo +0.5×',
+      passive: '開局敏捷・Combo +0.5×（愈食愈圓分 3 段變慢）',
+      shopPerk: '開局敏捷・Combo +0.5×・COMBO 暴走 ×2.5',
+      shopTradeoff: '愈食愈圓會分 3 段變慢（發動 COMBO 即回速）',
       turboName: '閃電暴走 ×2.5！',
       turboShort: '⚡ 閃電暴走'
     },
@@ -48,7 +50,9 @@
       breed: '長毛灰色英短',
       color: '#8B95A5',
       cost: 146,
-      passive: '接食範圍 +35%・50% 免疫陷阱（每次免疫需多食 1 金罐，上限 6 罐）',
+      passive: '接食 +35%・50% 免疫大小陷阱（免疫後多需 1 金罐）',
+      shopPerk: '接食 +35%・50% 免疫大小陷阱・負面減半',
+      shopTradeoff: '每次免疫後，儲 COMBO 需多 1 金罐（上限 6）',
       turboName: '貓王咆哮清場！',
       turboShort: '⚡ 貓王咆哮'
     },
@@ -58,7 +62,9 @@
       breed: '三色花貓',
       color: '#D97706',
       cost: 176,
-      passive: '極慢移速・35% 變近身陷阱為金罐即食・中陷阱 35% 扣 1.5 心',
+      passive: '近身陷阱 35% 變金罐即食（短腳較慢・中陷阱 35% 扣 1.5 心）',
+      shopPerk: '近身陷阱 35% 變金罐即食，極速儲 COMBO',
+      shopTradeoff: '短腳步速較悠閒，直接中陷阱 35% 多扣半粒心',
       turboName: '彈力滾滾球！',
       turboShort: '⚡ 彈力滾球'
     },
@@ -68,7 +74,9 @@
       breed: '幸運黑貓',
       color: '#334155',
       cost: 215,
-      passive: '2 金罐自動 COMBO・3 隻分身接食（分身中陷阱即斷 COMBO）',
+      passive: '2 金罐自動 COMBO・3 分身＋22% 閃避（分身中陷阱即斷）',
+      shopPerk: '2 金罐即自動 COMBO・3 分身接食＋22% 閃避',
+      shopTradeoff: '分身範圍闊，任一分身掂到陷阱會提早完 COMBO',
       turboName: '暗影分身！',
       turboShort: '⚡ 暗影分身'
     },
@@ -78,7 +86,9 @@
       breed: '灰白虎斑美短',
       color: '#FF5BB2',
       cost: 351,
-      passive: 'COMBO 得分比其他貓多 1.25 倍・吸食物及大陷阱（大陷阱快 15%・PUSH 閃更快）',
+      passive: '全場最快・COMBO ×1.25 吸零食（會喘氣・大陷阱要 PUSH）',
+      shopPerk: '全場最快・COMBO 得分 ×1.25＋黑洞全場吸零食',
+      shopTradeoff: '連衝會稍作喘氣；COMBO 吸埋較快大陷阱要 PUSH',
       turboName: '黑洞大吸力 ×1.25！',
       turboShort: '⚡ 黑洞吸力 ×1.25'
     }
