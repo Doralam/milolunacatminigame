@@ -4559,4 +4559,145 @@ canvas {
   75%      { transform: translateX(calc(-50% + 3px)) rotate(3deg); }
 }
 
+/* ==========================================================================
+   v30 Slanted Y2K Arcade Sweep Banners (教學開始 / 教學完成 / 正式開始)
+   ========================================================================== */
+.phase-sweep-banner {
+  position: absolute;
+  left: 50%;
+  top: 43%;
+  width: 118%;
+  z-index: 48;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transform: translate(-165%, -50%) rotate(-5.5deg);
+}
+
+.phase-sweep-banner.sweeping {
+  animation: phaseSweepLeftToRight var(--sweep-dur, 4s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.phase-sweep-banner.paused {
+  animation-play-state: paused !important;
+}
+
+.phase-sweep-ribbon {
+  width: 100%;
+  padding: 12px 18px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-top: 4px solid #1A1A1A;
+  border-bottom: 4px solid #1A1A1A;
+  box-shadow:
+    0 7px 0 rgba(26, 26, 26, 0.92),
+    inset 0 3px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -3px 0 rgba(26, 26, 26, 0.2);
+  background-image:
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.16) 0 10px, transparent 10px 20px),
+    linear-gradient(90deg, #FF5BB2 0%, #FFD93D 52%, #9EA6FF 100%);
+}
+
+.phase-sweep-banner.theme-start .phase-sweep-ribbon {
+  background-image:
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.16) 0 10px, transparent 10px 20px),
+    linear-gradient(90deg, #FF5BB2 0%, #FFD93D 52%, #9EA6FF 100%);
+}
+
+.phase-sweep-banner.theme-clear .phase-sweep-ribbon {
+  background-image:
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.16) 0 10px, transparent 10px 20px),
+    linear-gradient(90deg, #B8F566 0%, #FFE066 50%, #6EE7B7 100%);
+}
+
+.phase-sweep-banner.theme-go .phase-sweep-ribbon {
+  background-image:
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.16) 0 10px, transparent 10px 20px),
+    linear-gradient(90deg, #FF4D6D 0%, #FFD93D 50%, #38BDF8 100%);
+}
+
+.phase-sweep-sub {
+  background: #1A1A1A;
+  color: #FFD93D;
+  font-family: var(--font-pixel), 'Huninn', sans-serif;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  border: 2px solid #FFFFFF;
+  transform: skewX(-10deg);
+  white-space: nowrap;
+}
+
+.phase-sweep-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.phase-sweep-text {
+  font-family: 'Huninn', 'Zen Maru Gothic', 'PingFang HK', 'Noto Sans TC', sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  font-size: clamp(44px, 13.5vw, 58px);
+  line-height: 1.08;
+  letter-spacing: 3px;
+  white-space: nowrap;
+  color: #FFFDF0;
+  transform: skewX(-11deg);
+  padding: 0 6px;
+  text-shadow:
+    3px 3px 0 #1A1A1A,
+    -3px -3px 0 #1A1A1A,
+    3px -3px 0 #1A1A1A,
+    -3px 3px 0 #1A1A1A,
+    0 4px 0 #1A1A1A,
+    5px 6px 0 #FF5BB2;
+}
+
+.phase-sweep-banner.theme-clear .phase-sweep-text {
+  text-shadow:
+    3px 3px 0 #1A1A1A,
+    -3px -3px 0 #1A1A1A,
+    3px -3px 0 #1A1A1A,
+    -3px 3px 0 #1A1A1A,
+    0 4px 0 #1A1A1A,
+    5px 6px 0 #16A34A;
+}
+
+.phase-sweep-banner.theme-go .phase-sweep-text {
+  text-shadow:
+    3px 3px 0 #1A1A1A,
+    -3px -3px 0 #1A1A1A,
+    3px -3px 0 #1A1A1A,
+    -3px 3px 0 #1A1A1A,
+    0 4px 0 #1A1A1A,
+    5px 6px 0 #0284C7;
+}
+
+.phase-sweep-spark {
+  font-size: 24px;
+  color: #FFF9C4;
+  text-shadow: 2px 2px 0 #1A1A1A, -1px -1px 0 #1A1A1A;
+  animation: sweepSparkTwinkle 0.35s steps(2) infinite alternate;
+}
+
+@keyframes phaseSweepLeftToRight {
+  0%   { transform: translate(-165%, -50%) rotate(-5.5deg) scale(0.92); opacity: 0; }
+  9%   { transform: translate(-48%, -50%) rotate(-5.5deg) scale(1.04); opacity: 1; }
+  12%  { transform: translate(-50%, -50%) rotate(-5.5deg) scale(1); opacity: 1; }
+  89%  { transform: translate(-50%, -50%) rotate(-5.5deg) scale(1); opacity: 1; }
+  100% { transform: translate(65%, -50%) rotate(-5.5deg) scale(0.95); opacity: 0; }
+}
+
+@keyframes sweepSparkTwinkle {
+  0%   { transform: scale(0.85) rotate(-8deg); }
+  100% { transform: scale(1.18) rotate(12deg); }
+}
+
+
 

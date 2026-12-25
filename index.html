@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Huninn&family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&family=VT323&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=29" />
+  <link rel="stylesheet" href="styles.css?v=30" />
 
   <script>
     // =====================================================================
@@ -29,8 +29,8 @@
 <body>
   <!-- Mobile-first full-height game shell -->
   <main id="app-shell" role="application" aria-label="罐罐大作戰">
-    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=29" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
-    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=29" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=30" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=30" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
 
     <!-- Persistent Top-Right Pause, Help & Sound Toggle Buttons -->
     <div class="top-right-controls">
@@ -240,6 +240,16 @@
         <span id="heart-dmg-delta" class="heart-dmg-delta">-1</span>
         <span id="heart-dmg-sub" class="heart-dmg-sub hidden"></span>
       </div>
+      <div id="phase-sweep-banner" class="phase-sweep-banner hidden" role="status" aria-live="assertive">
+        <div class="phase-sweep-ribbon">
+          <span id="phase-sweep-sub" class="phase-sweep-sub">TUTORIAL</span>
+          <div class="phase-sweep-title-row">
+            <span class="phase-sweep-spark" aria-hidden="true">✦</span>
+            <span id="phase-sweep-text" class="phase-sweep-text">教學開始</span>
+            <span class="phase-sweep-spark" aria-hidden="true">★</span>
+          </div>
+        </div>
+      </div>
 
       <!-- First-Entry Instant-Play Overlay (live 布丁 & seasonal canvas behind) -->
       <div id="intro-start-overlay" class="intro-start-overlay hidden">
@@ -333,7 +343,7 @@
           <div id="intro-trap-name" class="intro-trap-name">🍗 零食計分</div>
           <div id="intro-trap-effect" class="intro-trap-effect">接住掉落嘅零食！</div>
         </div>
-        <button id="btn-intro-next" class="pixel-btn pixel-btn-pink intro-next-btn hidden" type="button">▶ 繼續 (4s)</button>
+        <button id="btn-intro-next" class="pixel-btn pixel-btn-pink intro-next-btn hidden" type="button">▶ 繼續 (3s)</button>
       </div>
 
       <!-- Left-edge Active Cat Toy Skill Button -->
@@ -765,11 +775,11 @@
     <div id="pixel-toast" class="hidden" role="status" aria-live="polite">複製咗啦！</div>
   </main>
 
-  <script src="js/sprites.js?v=29"></script>
-  <script src="js/audio.js?v=29"></script>
-  <script src="js/storage.js?v=29"></script>
-  <script src="js/qrcode.js?v=29"></script>
-  <script src="js/cosmetics_ui.js?v=29"></script>
-  <script src="js/game.js?v=29"></script>
+  <script src="js/sprites.js?v=30"></script>
+  <script src="js/audio.js?v=30"></script>
+  <script src="js/storage.js?v=30"></script>
+  <script src="js/qrcode.js?v=30"></script>
+  <script src="js/cosmetics_ui.js?v=30"></script>
+  <script src="js/game.js?v=30"></script>
 </body>
 </html>
