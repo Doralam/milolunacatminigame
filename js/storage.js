@@ -1,12 +1,13 @@
 /* ==========================================================================
-   Luna & Milo's Snack Catch v7 — 5-Cat Roster, +50% Prices, 3-LV & Skills
+   Luna & Milo's Snack Catch v19 — One-Time Save Epoch Reset
    Wraps localStorage with safe in-memory fallback for WebViews / sandboxes.
-   Preserves STORAGE_KEY ('luna_milo_snack_catch_v1') and migrates older saves.
+   Uses STORAGE_KEY ('luna_milo_snack_catch_v1') with SAVE_EPOCH one-time wipe.
    ========================================================================== */
 (function (global) {
   'use strict';
 
   const STORAGE_KEY = 'luna_milo_snack_catch_v1';
+  const SAVE_EPOCH = 'v19_reset_20261225';
 
   // v17: +225% Prices (round(old * 3.25)), Max LV.3!
   const GACHA_COST_SINGLE = 75;
@@ -214,6 +215,7 @@
 
   function createDefaultState() {
     return {
+      saveEpoch: SAVE_EPOCH,
       playerName: '',
       highScore: 0,
       totalFish: 0,
@@ -262,9 +264,17 @@
     try {
       if (typeof localStorage === 'undefined') return null;
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return null;
-      return JSON.parse(raw);
+      if (raw === null || raw === '') return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (_e2) {}
+        return null;
+      }
+      return parsed;
     } catch (_e) {
+      try {
+        if (typeof localStorage !== 'undefined') localStorage.removeItem(STORAGE_KEY);
+      } catch (_e2) {}
       return null;
     }
   }
@@ -388,6 +398,7 @@
       : null;
 
     const normalized = {
+      saveEpoch: SAVE_EPOCH,
       playerName: sanitizeName(raw.playerName),
       highScore: Math.max(0, Math.floor(Number(raw.highScore) || 0)),
       totalFish: Math.max(0, Math.floor(Number(raw.totalFish) || 0)),
@@ -473,7 +484,17 @@
 
   function load() {
     const parsed = safeRead();
-    memoryState = normalize(parsed || memoryState);
+    if (parsed) {
+      if (parsed.saveEpoch !== SAVE_EPOCH) {
+        // v19 one-time global player record reset: wipe legacy save once and stamp current epoch
+        const fresh = createDefaultState();
+        safeWrite(fresh);
+        return memoryState;
+      }
+      memoryState = normalize(parsed);
+      return memoryState;
+    }
+    memoryState = normalize(memoryState);
     return memoryState;
   }
 
@@ -1155,6 +1176,7 @@
 
   global.GameStorage = {
     STORAGE_KEY,
+    SAVE_EPOCH,
     CATS,
     TOYS,
     BREAKTHROUGH_TITLES,
