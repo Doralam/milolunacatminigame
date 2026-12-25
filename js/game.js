@@ -193,6 +193,22 @@
       sprite: 'icon_wardrobe',
       title: '更換外觀',
       desc: '自由配搭頭飾、服裝同背翼，升至 LV.3 解鎖超華麗造型，SR / SSR 仲附帶實戰技能！'
+    },
+    {
+      targetId: 'btn-feed-cat',
+      pos: 'below',
+      sprite: 'icon_fish',
+      spriteScale: 2,
+      title: '🐟 餵貓咪食魚乾',
+      desc: '扣 10 條魚乾餵主子食魚乾！主子食完會開心飛愛心，而且之後 100% 願意俾你摸（心情唔好時必備安撫招）！'
+    },
+    {
+      targetId: 'preview-active-cat',
+      pos: 'below',
+      sprite: 'icon_heart',
+      spriteScale: 3,
+      title: '✋ 摸貓咪互動',
+      desc: '直接撳主子就可以摸佢！心情好會開心「咕嚕咕嚕」；如果主子心情唔好會嬲嬲拒絕，記得先餵魚乾安撫佢再摸！'
     }
   ];
 
@@ -1893,7 +1909,7 @@
     if (el.homeGuideTitle) el.homeGuideTitle.textContent = step.title;
     if (el.homeGuideDesc) el.homeGuideDesc.textContent = step.desc;
     if (el.homeGuideIcon && global.PixelSprites) {
-      PixelSprites.renderToCanvas(el.homeGuideIcon, step.sprite, 2);
+      PixelSprites.renderToCanvas(el.homeGuideIcon, step.sprite, step.spriteScale || 2);
     }
     if (el.btnHomeGuidePrev) {
       el.btnHomeGuidePrev.classList.toggle('hidden', homeGuideStep === 0);

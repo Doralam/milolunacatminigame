@@ -4331,8 +4331,18 @@ canvas {
   animation: guideSpotlightPulse 0.7s ease-in-out infinite alternate;
 }
 
-.home-guide-highlight:not(.hero-wardrobe-btn) {
+.home-guide-highlight:not(.hero-wardrobe-btn):not(.hero-feed-btn) {
   position: relative;
+}
+
+.start-content.guide-open .cat-hero-card,
+.start-content.guide-open .hero-cat-stage {
+  overflow: visible;
+}
+
+#preview-active-cat.home-guide-highlight {
+  border-radius: 14px;
+  background: rgba(255, 253, 240, 0.35);
 }
 
 @keyframes guideSpotlightPulse {
