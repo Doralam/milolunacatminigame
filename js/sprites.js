@@ -62,6 +62,7 @@
 
     // v6 cosmetic accents
     'a': '#38BDF8', // Sky cyan
+    '2': '#0284C7', // Vibrant cobalt blue shade for blue hearts
     'g': '#34D399', // Mint emerald
     'l': '#F472B6', // Sakura pink
     'i': '#818CF8', // Indigo star
@@ -622,6 +623,49 @@
     '.....K.....'
   ];
 
+  // Blue Extra Heart (11 x 10 — for SR/SSR LV.3 bonus hearts)
+  const ICON_HEART_BLUE = [
+    '..KKK.KKK..',
+    '.KaaaKaaaK.',
+    'KawWaaaaaK.',
+    'Kawaaaaaa2K',
+    'Kaaaaaaaa2K',
+    '.Kaaaaaa2K.',
+    '..Kaaaa2K..',
+    '...Kaa2K...',
+    '....K2K....',
+    '.....K.....'
+  ];
+
+  // Blue Half Extra Heart (11 x 10 — left lit blue, right empty gray)
+  const ICON_HEART_BLUE_HALF = [
+    '..KKK.KKK..',
+    '.KaaaKGGGK.',
+    'KawWaKGGGGK',
+    'KawaaKGGGGK',
+    'Kaaa2KGGGGK',
+    '.Kaa2KGGGK.',
+    '..Ka2KGGK..',
+    '...K2KGK...',
+    '....KKK....',
+    '.....K.....'
+  ];
+
+  // Comic/Pixel Anger Mark (💢): 11 x 11
+  const ICON_ANGER = [
+    '..K.....K..',
+    '.KvK...KvK.',
+    '.KvK...KvK.',
+    'KKvKKKKKvKK',
+    'KvvW...WvvK',
+    '.KK.....KK.',
+    'KvvW...WvvK',
+    'KKvKKKKKvKK',
+    '.KvK...KvK.',
+    '.KvK...KvK.',
+    '..K.....K..'
+  ];
+
   // Dried fish (小魚乾): 16 x 10
   const ICON_FISH = [
     '........KKK.....',
@@ -1125,6 +1169,9 @@
     item_chili: ITEM_CHILI,
     icon_heart: ICON_HEART,
     icon_heart_half: ICON_HEART_HALF,
+    icon_heart_blue: ICON_HEART_BLUE,
+    icon_heart_blue_half: ICON_HEART_BLUE_HALF,
+    icon_anger: ICON_ANGER,
     icon_fish: ICON_FISH,
     icon_star: ICON_STAR,
     icon_sound_on: ICON_SOUND_ON,

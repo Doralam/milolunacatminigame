@@ -82,6 +82,9 @@
     el.btnGachaAgainMulti = document.getElementById('btn-gacha-again-multi');
     el.btnGachaOpenWardrobe = document.getElementById('btn-gacha-open-wardrobe');
     el.btnGachaReturn = document.getElementById('btn-gacha-return');
+    el.gachaCompleteStage = document.getElementById('gacha-complete-stage');
+    el.btnGachaCompleteWardrobe = document.getElementById('btn-gacha-complete-wardrobe');
+    el.btnGachaCompleteClose = document.getElementById('btn-gacha-complete-close');
 
     el.jpgModal = document.getElementById('jpg-preview-modal');
     el.btnCloseJpg = document.getElementById('btn-close-jpg');
@@ -250,10 +253,16 @@
 
     const nextCost = owned ? GameStorage.getUpgradeCost(item.category, item.id) : null;
     if (el.inspectorNext) {
+      const hasBlueGoal = item.rarity === 'SR' || item.rarity === 'SSR';
+      const blueAmt = item.rarity === 'SSR' ? '1' : '0.5';
       if (!owned) {
-        el.inspectorNext.textContent = '扭蛋獲得';
+        el.inspectorNext.textContent = hasBlueGoal ? `LV.3 💙+${blueAmt}` : '扭蛋獲得';
       } else if (lv >= GameStorage.MAX_COSMETIC_LEVEL) {
         el.inspectorNext.textContent = '★ 已滿級';
+      } else if (hasBlueGoal && lv === GameStorage.MAX_COSMETIC_LEVEL - 1) {
+        el.inspectorNext.textContent = `下級滿級：💙+${blueAmt}`;
+      } else if (hasBlueGoal) {
+        el.inspectorNext.textContent = `LV.3 加 💙+${blueAmt}`;
       } else {
         el.inspectorNext.textContent = `下級：${GameStorage.LEVEL_TIERS[lv + 1]}`;
       }
@@ -614,6 +623,7 @@
     if (el.gachaIdleStage) el.gachaIdleStage.classList.toggle('hidden', nextStage !== 'idle');
     if (el.gachaSpinStage) el.gachaSpinStage.classList.toggle('hidden', nextStage !== 'spin');
     if (el.gachaRevealStage) el.gachaRevealStage.classList.toggle('hidden', nextStage !== 'reveal');
+    if (el.gachaCompleteStage) el.gachaCompleteStage.classList.toggle('hidden', nextStage !== 'complete');
   }
 
   function finishGachaReveal() {
@@ -626,6 +636,13 @@
       return;
     }
     const results = lastGachaResult.results;
+    if (results.length === 0 && lastGachaResult.allMaxed) {
+      RetroAudio.playGachaReveal('SSR');
+      updateGachaHeader();
+      setGachaStage('complete');
+      notifyChange();
+      return;
+    }
     const bestRarity = getBestRarity(results);
     RetroAudio.playGachaReveal(bestRarity);
     updateGachaHeader();
@@ -812,8 +829,24 @@
         });
       }
     }
+    const allMaxed = Boolean(lastGachaResult.allMaxed || (GameStorage.isAllCosmeticsMaxed && GameStorage.isAllCosmeticsMaxed()));
+    if (el.btnGachaAgainSingle) el.btnGachaAgainSingle.classList.toggle('hidden', allMaxed);
+    if (el.btnGachaAgainMulti) el.btnGachaAgainMulti.classList.toggle('hidden', allMaxed);
     notifyChange();
-    if (lastGachaResult && lastGachaResult.unlockedMasterTitle) {
+    if (allMaxed) {
+      toast(
+        lastGachaResult.unusedRefund > 0
+          ? `🎉 全部 22 款外觀已儲齊升爆 LV.3！（退回 ${lastGachaResult.unusedRefund}🐟）`
+          : '🎉 全部 22 款外觀已儲齊升爆 LV.3！',
+        3400
+      );
+      if (gachaSpinTimer) clearTimeout(gachaSpinTimer);
+      gachaSpinTimer = setTimeout(() => {
+        if (gachaOpen && gachaStage === 'reveal') {
+          setGachaStage('complete');
+        }
+      }, 1600);
+    } else if (lastGachaResult && lastGachaResult.unlockedMasterTitle) {
       toast('👑 恭喜解鎖終極稱號「爆機王」！', 3200);
     }
   }
@@ -822,6 +855,12 @@
     RetroAudio.unlock();
     const res = GameStorage.pullGacha(count);
     if (!res.ok) {
+      if (res.reason === 'all_maxed') {
+        RetroAudio.playGachaReveal('SSR');
+        updateGachaHeader();
+        setGachaStage('complete');
+        return;
+      }
       RetroAudio.playClick();
       toast(`小魚乾唔夠！仲差 ${res.missing} 條！`, 2200);
       return;
@@ -830,7 +869,7 @@
     lastGachaPullCount = count;
     updateGachaHeader();
     RetroAudio.playGachaSpin();
-    const best = getBestRarity(res.results);
+    const best = res.results.length > 0 ? getBestRarity(res.results) : 'SSR';
     if (el.gachaSpinLabel) {
       el.gachaSpinLabel.textContent = best === 'SSR'
         ? '🌈 超級閃光出現！點擊跳過'
@@ -853,8 +892,14 @@
     gachaOpen = true;
     el.gachaModal.classList.remove('hidden');
     updateGachaHeader();
-    setGachaStage('idle');
-    drawGachaCapsule(el.gachaCapsuleCanvas, 'SR', 0, lastAnimTime);
+    if (GameStorage.isAllCosmeticsMaxed && GameStorage.isAllCosmeticsMaxed()) {
+      setGachaStage('complete');
+    } else {
+      if (el.btnGachaAgainSingle) el.btnGachaAgainSingle.classList.remove('hidden');
+      if (el.btnGachaAgainMulti) el.btnGachaAgainMulti.classList.remove('hidden');
+      setGachaStage('idle');
+      drawGachaCapsule(el.gachaCapsuleCanvas, 'SR', 0, lastAnimTime);
+    }
   }
 
   function closeGacha(silent) {
@@ -1396,6 +1441,21 @@
         RetroAudio.playClick();
         const first = lastGachaResult && lastGachaResult.results && lastGachaResult.results[0];
         openWardrobe(first ? first.item.category : 'headwear');
+      });
+    }
+    if (el.btnGachaCompleteWardrobe) {
+      el.btnGachaCompleteWardrobe.addEventListener('click', () => {
+        RetroAudio.unlock();
+        RetroAudio.playClick();
+        closeGacha(true);
+        openWardrobe('headwear');
+      });
+    }
+    if (el.btnGachaCompleteClose) {
+      el.btnGachaCompleteClose.addEventListener('click', () => {
+        RetroAudio.unlock();
+        RetroAudio.playClick();
+        closeGacha(false);
       });
     }
 

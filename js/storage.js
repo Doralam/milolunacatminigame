@@ -7,9 +7,10 @@
   'use strict';
 
   const STORAGE_KEY = 'luna_milo_snack_catch_v1';
-  const SAVE_EPOCH = 'v19_reset_20261225';
+  const SAVE_EPOCH = 'v23_reset_20261225';
 
-  // v21: -40% Fish Economy (round(old * 0.6)), Cat order: 布丁 < 毛毛 < 煤球 < 麻糬 < 雪球, Max LV.3!
+  // v23: Global reset, Mochi 35% -1.5 heart, SR/SSR LV.3 Blue Hearts, Feed Cat 10 fish, Smart Gacha!
+  const FEED_CAT_COST = 10;
   const GACHA_COST_SINGLE = 45;
   const GACHA_COST_MULTI = 191;
   const GACHA_MULTI_COUNT = 5;
@@ -57,7 +58,7 @@
       breed: '三色花貓',
       color: '#D97706',
       cost: 176,
-      passive: '極慢移速・35% 變近身陷阱為金罐即食・中陷阱 20% 扣 1.5 心',
+      passive: '極慢移速・35% 變近身陷阱為金罐即食・中陷阱 35% 扣 1.5 心',
       turboName: '彈力滾滾球！',
       turboShort: '⚡ 彈力滾球'
     },
@@ -121,7 +122,7 @@
     { id: 'bell',     category: 'outfit', name: '開運金鈴鐺',   rarity: 'R',   sprite: 'outfit_bell',     desc: '紅繩配響亮好運大鈴鐺', skill: null },
     {
       id: 'cape', category: 'outfit', name: '超人披風', rarity: 'SR', sprite: 'outfit_cape', desc: '珊瑚紅飛揚英雄披風',
-      skill: { kind: 'extraHp', extraHp: [1, 2, 2], speedBonusPct: [0, 0, 10] }
+      skill: { kind: 'speedBoost', speedBonusPct: [10, 16, 24] }
     },
     {
       id: 'hoodie', category: 'outfit', name: 'Y2K 潮流衛衣', rarity: 'SR', sprite: 'outfit_hoodie', desc: '霧藍紫星星街頭衛衣',
@@ -133,7 +134,7 @@
     },
     {
       id: 'angel', category: 'outfit', name: '聖潔天使禮服', rarity: 'SSR', sprite: 'outfit_angel', desc: '蓬鬆發光冰藍羽翼禮服',
-      skill: { kind: 'hpSpeed', extraHp: [2, 3, 4], speedBonusPct: [18, 24, 32] }
+      skill: { kind: 'speedBoost', speedBonusPct: [18, 24, 32] }
     },
     {
       id: 'galaxy', category: 'outfit', name: '銀河偶像戰衣', rarity: 'SSR', sprite: 'outfit_galaxy', desc: '閃耀星塵千禧舞台戰衣',
@@ -145,7 +146,7 @@
   const WINGS = [
     {
       id: 'seraph_wings', category: 'wings', name: '熾天使光翼', rarity: 'SSR', sprite: 'wing_seraph', desc: '純白金邊神聖光翼，自帶星光光環',
-      skill: { kind: 'shieldHp', extraHp: [1, 2, 3], shieldIntervalSec: [10.0, 8.5, 7.0] }
+      skill: { kind: 'shieldCd', shieldIntervalSec: [10.0, 8.5, 7.0] }
     },
     {
       id: 'demon_wings', category: 'wings', name: '暗夜幻彩魔翼', rarity: 'SSR', sprite: 'wing_demon', desc: '紫金暗夜魔翼，散發幻彩星芒',
@@ -776,20 +777,51 @@
     return clampLevel(state.accessoryLevels[id] || 1);
   }
 
+  function getCosmeticExtraHp(item, level) {
+    if (!item || (Number(level) || 0) < MAX_COSMETIC_LEVEL) return 0;
+    if (item.rarity === 'SSR') return 1.0;
+    if (item.rarity === 'SR') return 0.5;
+    return 0;
+  }
+
+  function getCosmeticLevelFromState(state, category, id) {
+    if (!state || !id) return 0;
+    if (category === 'outfit') {
+      if (!state.unlockedOutfits || !state.unlockedOutfits.includes(id)) return 0;
+      return clampLevel((state.outfitLevels && state.outfitLevels[id]) || 1);
+    }
+    if (category === 'wings') {
+      if (!state.unlockedWings || !state.unlockedWings.includes(id)) return 0;
+      return clampLevel((state.wingsLevels && state.wingsLevels[id]) || 1);
+    }
+    if (!state.unlockedAccessories || !state.unlockedAccessories.includes(id)) return 0;
+    return clampLevel((state.accessoryLevels && state.accessoryLevels[id]) || 1);
+  }
+
+  function isAllCosmeticsMaxed(stateOverride) {
+    const state = stateOverride || getState();
+    return ALL_COSMETICS.every((item) => getCosmeticLevelFromState(state, item.category, item.id) >= MAX_COSMETIC_LEVEL);
+  }
+
   function formatCosmeticSkill(item, level) {
-    if (!item || !item.skill) return '';
-    const idx = Math.max(0, Math.min(MAX_COSMETIC_LEVEL - 1, (Number(level) || 1) - 1));
-    const sk = item.skill;
+    if (!item) return '';
+    const lv = Number(level) || 1;
+    const blueHp = getCosmeticExtraHp(item, lv);
     const parts = [];
-    if (sk.extraHp && sk.extraHp[idx]) parts.push(`❤️ 生命 +${sk.extraHp[idx]}`);
-    if (sk.shieldIntervalSec && sk.shieldIntervalSec[idx]) parts.push(`🛡️ 每 ${sk.shieldIntervalSec[idx]} 秒補護盾`);
-    if (sk.speedBonusPct && sk.speedBonusPct[idx]) parts.push(`💨 移速 +${sk.speedBonusPct[idx]}%`);
-    if (sk.scoreBonusPct && sk.scoreBonusPct[idx]) parts.push(`✨ 得分 +${sk.scoreBonusPct[idx]}%`);
-    if (sk.turboChargeBonusPct && sk.turboChargeBonusPct[idx]) parts.push(`⚡ 儲氣 +${sk.turboChargeBonusPct[idx]}%`);
-    if (sk.comboTimeBonus && sk.comboTimeBonus[idx]) parts.push(`⏱ Combo +${sk.comboTimeBonus[idx]}s`);
-    if (sk.magnetBonusPct && sk.magnetBonusPct[idx]) parts.push(`🧲 範圍 +${sk.magnetBonusPct[idx]}%`);
-    if (sk.hazardDmgReducePct && sk.hazardDmgReducePct[idx]) parts.push(`🔰 減傷 ${sk.hazardDmgReducePct[idx]}%`);
-    if (sk.bonusEndFish && sk.bonusEndFish[idx]) parts.push(`🐟 結算 +${sk.bonusEndFish[idx]}`);
+    if (blueHp > 0) parts.push(`💙 藍心 +${blueHp}`);
+    if (item.skill) {
+      const idx = Math.max(0, Math.min(MAX_COSMETIC_LEVEL - 1, lv - 1));
+      const sk = item.skill;
+      if (sk.extraHp && sk.extraHp[idx]) parts.push(`💙 藍心 +${sk.extraHp[idx]}`);
+      if (sk.shieldIntervalSec && sk.shieldIntervalSec[idx]) parts.push(`🛡️ 每 ${sk.shieldIntervalSec[idx]} 秒補護盾`);
+      if (sk.speedBonusPct && sk.speedBonusPct[idx]) parts.push(`💨 移速 +${sk.speedBonusPct[idx]}%`);
+      if (sk.scoreBonusPct && sk.scoreBonusPct[idx]) parts.push(`✨ 得分 +${sk.scoreBonusPct[idx]}%`);
+      if (sk.turboChargeBonusPct && sk.turboChargeBonusPct[idx]) parts.push(`⚡ 儲氣 +${sk.turboChargeBonusPct[idx]}%`);
+      if (sk.comboTimeBonus && sk.comboTimeBonus[idx]) parts.push(`⏱ Combo +${sk.comboTimeBonus[idx]}s`);
+      if (sk.magnetBonusPct && sk.magnetBonusPct[idx]) parts.push(`🧲 範圍 +${sk.magnetBonusPct[idx]}%`);
+      if (sk.hazardDmgReducePct && sk.hazardDmgReducePct[idx]) parts.push(`🔰 減傷 ${sk.hazardDmgReducePct[idx]}%`);
+      if (sk.bonusEndFish && sk.bonusEndFish[idx]) parts.push(`🐟 結算 +${sk.bonusEndFish[idx]}`);
+    }
     return parts.join('・');
   }
 
@@ -845,20 +877,23 @@
     };
 
     const applyItem = (item, lv) => {
-      if (!item || !item.skill || lv <= 0) return;
-      const idx = Math.max(0, Math.min(MAX_COSMETIC_LEVEL - 1, lv - 1));
-      const sk = item.skill;
-      if (sk.extraHp) sum.extraHp += sk.extraHp[idx] || 0;
-      if (sk.speedBonusPct) sum.speedBonusPct += sk.speedBonusPct[idx] || 0;
-      if (sk.scoreBonusPct) sum.scoreBonusPct += sk.scoreBonusPct[idx] || 0;
-      if (sk.turboChargeBonusPct) sum.turboChargeBonusPct += sk.turboChargeBonusPct[idx] || 0;
-      if (sk.comboTimeBonus) sum.comboTimeBonus += sk.comboTimeBonus[idx] || 0;
-      if (sk.magnetBonusPct) sum.magnetBonusPct += sk.magnetBonusPct[idx] || 0;
-      if (sk.hazardDmgReducePct) sum.hazardDmgReducePct = Math.min(70, sum.hazardDmgReducePct + (sk.hazardDmgReducePct[idx] || 0));
-      if (sk.bonusEndFish) sum.bonusEndFish += sk.bonusEndFish[idx] || 0;
-      if (sk.shieldIntervalSec && sk.shieldIntervalSec[idx]) {
-        const cd = sk.shieldIntervalSec[idx];
-        sum.shieldIntervalSec = sum.shieldIntervalSec === 0 ? cd : Math.min(sum.shieldIntervalSec, cd);
+      if (!item || lv <= 0) return;
+      sum.extraHp = Math.round((sum.extraHp + getCosmeticExtraHp(item, lv)) * 2) / 2;
+      if (item.skill) {
+        const idx = Math.max(0, Math.min(MAX_COSMETIC_LEVEL - 1, lv - 1));
+        const sk = item.skill;
+        if (sk.extraHp) sum.extraHp = Math.round((sum.extraHp + (sk.extraHp[idx] || 0)) * 2) / 2;
+        if (sk.speedBonusPct) sum.speedBonusPct += sk.speedBonusPct[idx] || 0;
+        if (sk.scoreBonusPct) sum.scoreBonusPct += sk.scoreBonusPct[idx] || 0;
+        if (sk.turboChargeBonusPct) sum.turboChargeBonusPct += sk.turboChargeBonusPct[idx] || 0;
+        if (sk.comboTimeBonus) sum.comboTimeBonus += sk.comboTimeBonus[idx] || 0;
+        if (sk.magnetBonusPct) sum.magnetBonusPct += sk.magnetBonusPct[idx] || 0;
+        if (sk.hazardDmgReducePct) sum.hazardDmgReducePct = Math.min(70, sum.hazardDmgReducePct + (sk.hazardDmgReducePct[idx] || 0));
+        if (sk.bonusEndFish) sum.bonusEndFish += sk.bonusEndFish[idx] || 0;
+        if (sk.shieldIntervalSec && sk.shieldIntervalSec[idx]) {
+          const cd = sk.shieldIntervalSec[idx];
+          sum.shieldIntervalSec = sum.shieldIntervalSec === 0 ? cd : Math.min(sum.shieldIntervalSec, cd);
+        }
       }
       const label = formatCosmeticSkill(item, lv);
       if (label) sum.tags.push(label);
@@ -969,6 +1004,10 @@
     const cost = pullCount === GACHA_MULTI_COUNT ? GACHA_COST_MULTI : GACHA_COST_SINGLE;
     const state = load();
 
+    if (isAllCosmeticsMaxed(state)) {
+      return { ok: false, reason: 'all_maxed', totalFish: state.totalFish, allMaxed: true };
+    }
+
     if (state.totalFish < cost) {
       return { ok: false, reason: 'insufficient', missing: cost - state.totalFish, cost, totalFish: state.totalFish };
     }
@@ -976,18 +1015,45 @@
     state.totalFish -= cost;
     const results = [];
     let gotSRPlus = false;
+    let unusedRefund = 0;
 
     for (let i = 0; i < pullCount; i++) {
+      const unmaxedAll = ALL_COSMETICS.filter((c) => getCosmeticLevelFromState(state, c.category, c.id) < MAX_COSMETIC_LEVEL);
+      if (unmaxedAll.length === 0) {
+        const perPull = Math.round(cost / pullCount);
+        unusedRefund = perPull * (pullCount - i);
+        state.totalFish += unusedRefund;
+        break;
+      }
+
       const needSRGuarantee = pullCount === GACHA_MULTI_COUNT && i === pullCount - 1 && !gotSRPlus;
       const pityTriggered = state.gachaPitySSR >= SSR_PITY_LIMIT;
-      const rarity = rollRarity(needSRGuarantee, state.gachaPitySSR);
+      let rarity = rollRarity(needSRGuarantee, state.gachaPitySSR);
+      let pool = unmaxedAll.filter((c) => c.rarity === rarity);
+      if (pool.length === 0) {
+        if (pityTriggered || needSRGuarantee) {
+          for (const pref of ['SSR', 'SR', 'R']) {
+            const p = unmaxedAll.filter((c) => c.rarity === pref);
+            if (p.length > 0) { rarity = pref; pool = p; break; }
+          }
+        } else {
+          const availRarities = ['SSR', 'SR', 'R'].filter((rv) => unmaxedAll.some((c) => c.rarity === rv));
+          const totalRate = availRarities.reduce((acc, rv) => acc + RARITY_CONFIG[rv].rate, 0);
+          let pickR = Math.random() * totalRate;
+          rarity = availRarities[availRarities.length - 1];
+          for (const rv of availRarities) {
+            pickR -= RARITY_CONFIG[rv].rate;
+            if (pickR <= 0) { rarity = rv; break; }
+          }
+          pool = unmaxedAll.filter((c) => c.rarity === rarity);
+        }
+      }
       if (rarity === 'SR' || rarity === 'SSR') gotSRPlus = true;
 
       if (rarity === 'SSR') state.gachaPitySSR = 0;
       else state.gachaPitySSR += 1;
       state.totalPulls += 1;
 
-      const pool = ALL_COSMETICS.filter((c) => c.rarity === rarity);
       const item = pickWeightedCosmetic(pool, state);
       const cat = item.category;
       const ownedList = cat === 'outfit'
@@ -1015,16 +1081,19 @@
       }
     }
 
+    const allMaxedNow = isAllCosmeticsMaxed(state);
     const unlockedMasterTitle = checkAndGrantCompletionTitle(state);
     save(state);
 
     return {
       ok: true,
       cost,
+      unusedRefund,
       totalFish: state.totalFish,
       results,
       pitySSR: state.gachaPitySSR,
       pityRemaining: Math.max(0, SSR_PITY_LIMIT - state.gachaPitySSR),
+      allMaxed: allMaxedNow,
       unlockedMasterTitle
     };
   }
@@ -1275,11 +1344,33 @@
     return { ok: false, reason: 'unknown' };
   }
 
+  function feedCat(catId) {
+    const state = load();
+    if (state.totalFish < FEED_CAT_COST) {
+      return {
+        ok: false,
+        reason: 'insufficient',
+        missing: FEED_CAT_COST - state.totalFish,
+        cost: FEED_CAT_COST,
+        totalFish: state.totalFish
+      };
+    }
+    state.totalFish -= FEED_CAT_COST;
+    save(state);
+    return {
+      ok: true,
+      catId: catId || state.selectedCat,
+      cost: FEED_CAT_COST,
+      totalFish: state.totalFish
+    };
+  }
+
   load();
 
   global.GameStorage = {
     STORAGE_KEY,
     SAVE_EPOCH,
+    FEED_CAT_COST,
     CATS,
     TOYS,
     BREAKTHROUGH_TITLES,
@@ -1308,6 +1399,7 @@
     equipToy,
     consumeEquippedToy,
     addFish,
+    feedCat,
     getCompletionProgress,
     setSelectedTitle,
     getDisplayTitle,
@@ -1321,6 +1413,8 @@
     getWingsById,
     getCosmeticById,
     getCosmeticLevel,
+    getCosmeticExtraHp,
+    isAllCosmeticsMaxed,
     formatCosmeticSkill,
     getEquippedSkillSummary,
     getUpgradeCost,

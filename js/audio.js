@@ -1081,6 +1081,108 @@
     });
   }
 
+  // --- v23 Additive Home Interaction SFX ---
+  function scheduleCatPurr(ctx) {
+    const now = ctx.currentTime || 0;
+    const dest = sfxGain || masterGain || ctx.destination;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(380, now);
+    filter.Q.setValueAtTime(1.6, now);
+
+    const tremoloGain = ctx.createGain();
+    tremoloGain.gain.setValueAtTime(0.55, now);
+
+    const lfo = ctx.createOscillator();
+    lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(26, now);
+    const lfoDepth = ctx.createGain();
+    lfoDepth.gain.setValueAtTime(0.42, now);
+    lfo.connect(lfoDepth);
+    lfoDepth.connect(tremoloGain.gain);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, now);
+    // Breath 1 (0.00 - 0.65s)
+    env.gain.linearRampToValueAtTime(0.38, now + 0.14);
+    env.gain.exponentialRampToValueAtTime(0.28, now + 0.48);
+    env.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+    // Breath 2 (0.72 - 1.42s)
+    env.gain.setValueAtTime(0.001, now + 0.72);
+    env.gain.linearRampToValueAtTime(0.38, now + 0.88);
+    env.gain.exponentialRampToValueAtTime(0.26, now + 1.24);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 1.42);
+
+    const oscSpecs = [
+      { type: 'triangle', freq: 68, gain: 0.45 },
+      { type: 'sawtooth', freq: 136, gain: 0.30 },
+      { type: 'sine', freq: 204, gain: 0.25 }
+    ];
+    const oscs = oscSpecs.map((spec) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = spec.type;
+      o.frequency.setValueAtTime(spec.freq, now);
+      g.gain.setValueAtTime(spec.gain, now);
+      o.connect(g);
+      g.connect(filter);
+      return o;
+    });
+
+    filter.connect(tremoloGain);
+    tremoloGain.connect(env);
+    env.connect(dest);
+
+    lfo.start(now);
+    lfo.stop(now + 1.46);
+    oscs.forEach((o) => {
+      o.start(now);
+      o.stop(now + 1.46);
+    });
+  }
+
+  function playCatPurr() {
+    if (muted) return;
+    const ctx = ensureContext();
+    if (!ctx) return;
+    const triggerTrill = () => {
+      tone({ type: 'triangle', freq: 520, endFreq: 740, duration: 0.14, gain: 0.14, delay: 1.15 });
+    };
+    if (ctx.state !== 'running' && typeof ctx.resume === 'function') {
+      try {
+        ctx.resume().then(() => {
+          if (!muted && ctx.state === 'running') {
+            scheduleCatPurr(ctx);
+            triggerTrill();
+          }
+        }).catch(() => {});
+      } catch (_e) {}
+      return;
+    }
+    if (ctx.state === 'running') {
+      scheduleCatPurr(ctx);
+      triggerTrill();
+    }
+  }
+
+  function playCatAngry() {
+    duckBgm(0.65, 280);
+    tone({ type: 'sawtooth', freq: 680, endFreq: 310, duration: 0.22, gain: 0.28 });
+    tone({ type: 'square', freq: 520, endFreq: 240, duration: 0.18, gain: 0.16, delay: 0.04 });
+    noiseBurst({ duration: 0.16, gain: 0.20, delay: 0.06 });
+  }
+
+  function playFeedFish() {
+    [0, 0.09, 0.18].forEach((d, idx) => {
+      noiseBurst({ duration: 0.045, gain: 0.16, delay: d });
+      tone({ type: 'triangle', freq: 420 + idx * 55, endFreq: 290 + idx * 45, duration: 0.055, gain: 0.18, delay: d });
+    });
+    [587.33, 783.99, 1046.5].forEach((f, idx) => {
+      tone({ type: 'square', freq: f, duration: 0.095, gain: 0.18, delay: 0.26 + idx * 0.07 });
+    });
+  }
+
   function getDebugStatus() {
     const htmlEl = typeof document !== 'undefined' && document.getElementById
       ? document.getElementById(activeHtmlTrack === 'play' ? 'bgm-play-audio' : 'bgm-menu-audio')
@@ -1137,6 +1239,9 @@
     playCalmSnap,
     playGachaSpin,
     playGachaReveal,
-    playLevelUp
+    playLevelUp,
+    playCatPurr,
+    playCatAngry,
+    playFeedFish
   };
 })(typeof window !== 'undefined' ? window : globalThis);

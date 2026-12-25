@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Huninn&family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&family=VT323&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=22" />
+  <link rel="stylesheet" href="styles.css?v=23" />
 
   <script>
     // =====================================================================
@@ -29,8 +29,8 @@
 <body>
   <!-- Mobile-first full-height game shell -->
   <main id="app-shell" role="application" aria-label="罐罐大作戰">
-    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=22" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
-    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=22" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=23" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=23" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
 
     <!-- Persistent Top-Right Pause, Help & Sound Toggle Buttons -->
     <div class="top-right-controls">
@@ -137,12 +137,18 @@
               <span>更換外觀</span>
               <span id="start-collection-count" class="hero-wardrobe-count">0/22</span>
             </button>
-            <span id="featured-mood-badge" class="cat-mood-badge hero-mood-badge hidden">UP!</span>
+            <button id="btn-feed-cat" class="pixel-btn pixel-btn-gold hero-feed-btn" type="button" aria-label="餵貓咪食魚乾（10 條）">
+              <canvas data-sprite-icon="icon_fish" data-sprite-scale="1"></canvas>
+              <span>餵魚乾</span>
+              <span class="hero-feed-cost">-10</span>
+            </button>
+            <div id="home-cat-bubble" class="home-cat-bubble hidden" role="status" aria-live="polite"></div>
+            <span id="home-pet-hint" class="home-pet-hint" aria-hidden="true">✋ 摸吓主子</span>
             <div id="featured-rest-badge" class="cat-rest-overlay hidden" role="status" aria-label="貓咪休息中">
               <span class="cat-rest-stamp">休息中</span>
               <span class="cat-rest-sub">💤 請切換另一隻貓出戰</span>
             </div>
-            <canvas id="preview-active-cat" width="224" height="218"></canvas>
+            <canvas id="preview-active-cat" width="224" height="218" role="button" tabindex="0" aria-label="摸貓咪"></canvas>
           </div>
           <div class="hero-cat-info">
             <div class="featured-name-row hero-name-row">
@@ -585,8 +591,8 @@
                 <div class="inspector-name-row">
                   <span id="inspector-rarity" class="rarity-pill rarity-r">R</span>
                   <span id="inspector-name" class="inspector-name">粉紅蝴蝶結</span>
+                  <span id="inspector-stars" class="inspector-stars">LV.1 ★☆☆</span>
                 </div>
-                <div id="inspector-stars" class="inspector-stars">LV.1 ★☆☆</div>
                 <div id="inspector-desc" class="inspector-desc">經典可愛千禧蝴蝶結</div>
               </div>
             </div>
@@ -662,6 +668,17 @@
               </button>
               <button id="btn-gacha-return" class="pixel-btn pixel-btn-white" type="button">✕</button>
             </div>
+          </div>
+
+          <div id="gacha-complete-stage" class="gacha-stage gacha-complete-stage hidden">
+            <div class="gacha-complete-badge">👑 22/22 全滿級！</div>
+            <div class="gacha-complete-title">🎉 你已經儲齊晒所有外觀啦！</div>
+            <p class="gacha-complete-sub">全部頭飾、服裝同背翼都已經升爆 LV.3，快啲去衣櫃幫主子換靚衫！</p>
+            <button id="btn-gacha-complete-wardrobe" class="pixel-btn pixel-btn-pink gacha-complete-btn btn-with-sprite" type="button">
+              <canvas data-sprite-icon="icon_wardrobe" data-sprite-scale="1"></canvas>
+              <span>去衣櫃更換外觀</span>
+            </button>
+            <button id="btn-gacha-complete-close" class="pixel-btn pixel-btn-white" type="button" style="width:100%;">返回</button>
           </div>
         </div>
       </div>
@@ -748,11 +765,11 @@
     <div id="pixel-toast" class="hidden" role="status" aria-live="polite">已複製！</div>
   </main>
 
-  <script src="js/sprites.js?v=22"></script>
-  <script src="js/audio.js?v=22"></script>
-  <script src="js/storage.js?v=22"></script>
-  <script src="js/qrcode.js?v=22"></script>
-  <script src="js/cosmetics_ui.js?v=22"></script>
-  <script src="js/game.js?v=22"></script>
+  <script src="js/sprites.js?v=23"></script>
+  <script src="js/audio.js?v=23"></script>
+  <script src="js/storage.js?v=23"></script>
+  <script src="js/qrcode.js?v=23"></script>
+  <script src="js/cosmetics_ui.js?v=23"></script>
+  <script src="js/game.js?v=23"></script>
 </body>
 </html>
