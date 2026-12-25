@@ -25,6 +25,7 @@
   const INTRO_TRAP_DEMO_DURATION = 2.0;
   const INTRO_CAT_BLINK_DURATION = 1.15;
   const INTRO_PASSIVE_BLINK_WAIT = 2.4;
+  const INTRO_PASSIVE_SNACK_TARGET = 7; // v26: +2 snacks between Combo tutorial & Passive trigger (was 5)
   const MILO_FAT_STAGES = [
     { snacks: 5,  slowPct: 63, widthScale: 1.35, label: '1段微胖' },   // 0.57 * 0.65 ≈ 0.37
     { snacks: 11, slowPct: 68, widthScale: 1.68, label: '2段圓滾滾' }, // 0.49 * 0.65 ≈ 0.32
@@ -2762,7 +2763,7 @@
       syncBgmMode(getDesiredPlayBgm(), true);
       updateHud();
     } else if (stepIdx === 7) {
-      // Resume live play: drop a tight burst of untagged snacks so 布丁 eats fast, flashes twice, gets fat & slows!
+      // Resume live play: clear leftover Combo rain so player clearly eats 7 fresh snacks (+2 vs v25) before 布丁 fattens!
       turboActiveTimer = 0;
       miloSnacksEaten = 0;
       miloFatStage = 0;
@@ -2770,13 +2771,13 @@
       introPassiveTimer = 0;
       catBlinkTimer = 0;
       introSpawnTimer = 0.02;
+      spawnTimer = 0.25;
       showIntroStepPrompt(7);
-      for (let i = items.length - 1; i >= 0; i--) {
-        if (isHazardDef(items[i].def)) items.splice(i, 1);
-      }
-      for (let k = 0; k < 6; k++) {
-        const sx = clamp(catX + (k % 2 === 0 ? -10 : 10), 48, viewW - 48);
-        spawnItem(k % 2 === 0 ? 'chicken' : 'salmon', sx, k * 22, {
+      items = [];
+      for (let k = 0; k < INTRO_PASSIVE_SNACK_TARGET; k++) {
+        const sx = clamp(catX + (k % 2 === 0 ? -18 : 18), 48, viewW - 48);
+        spawnItem(k % 2 === 0 ? 'chicken' : 'salmon', sx, k * 56, {
+          forcedSpeed: 245,
           speedScale: 1.95,
           introTag: ''
         });
@@ -3940,9 +3941,37 @@
       catScaleX = 1.24;
       catScaleY = 0.80;
 
-      // 布丁 (Orange Cat) 3 very distinct fat/slowdown stages (5 / 11 / 18 snacks: -43% / -51% / -58%, width 1.35 / 1.68 / 2.05)
-      // Works continuously OUTSIDE & INSIDE Combo Time, and live during tutorial Step 8!
-      if ((state.selectedCat === 'milo' && !isIntroRound) || (isIntroRound && introStep === 7 && introPassivePhase === 'eat')) {
+      // 布丁 (Orange Cat) 3 very distinct fat/slowdown stages (5 / 11 / 18 snacks: -63% / -68% / -73%, width 1.35 / 1.68 / 2.05)
+      // Works continuously OUTSIDE & INSIDE Combo Time; during tutorial Step 8 waits for INTRO_PASSIVE_SNACK_TARGET (7) snacks!
+      if (isIntroRound && introStep === 7 && introPassivePhase === 'eat') {
+        miloSnacksEaten += 1;
+        if (miloSnacksEaten >= INTRO_PASSIVE_SNACK_TARGET) {
+          // v23/v26: Visibly fatten 布丁 to stage 2 after eating 7 snacks, blink 3 times, and pause 2.4s BEFORE popping Step 8 explain!
+          miloFatStage = 2;
+          const stInfo = MILO_FAT_STAGES[miloFatStage - 1];
+          catBlinkTimer = INTRO_CAT_BLINK_DURATION;
+          catScaleX = 1.65;
+          catScaleY = 0.68;
+          spawnPassiveCallout('吃貨變肥');
+          spawnPopup(catX, getFloorY() - 96, `🍊 變肥減速 -${stInfo.slowPct}%!`, '#C2410C', true, 2.2);
+          RetroAudio.playTrapBounce();
+          spawnShockwave(catX, getFloorY() - 28, '#FFD93D', 92);
+          spawnBurst(catX, getFloorY() - 28, ['#FFD93D', '#FF9F43', '#FFFFFF'], 12, false);
+          introPassivePhase = 'blink';
+          introPassiveTimer = INTRO_PASSIVE_BLINK_WAIT;
+          showIntroBanner({
+            stepLabel: '教學 8/8',
+            name: '🍊 布丁變肥咗！',
+            text: '睇下佢變橫＋行慢晒！',
+            sprite: 'milo_happy',
+            isExplain: false
+          });
+          for (let i = items.length - 1; i >= 0; i--) {
+            if (items[i] !== item) items.splice(i, 1);
+          }
+          return;
+        }
+      } else if (state.selectedCat === 'milo' && !isIntroRound) {
         miloSnacksEaten += 1;
         const newStage = getMiloFatStage(miloSnacksEaten);
         if (newStage > miloFatStage) {
@@ -3952,30 +3981,6 @@
           catScaleY = 0.72;
           spawnPassiveCallout('吃貨變肥');
           spawnPopup(catX, getFloorY() - 96, `🍊 變肥減速 -${stInfo.slowPct}%!`, '#C2410C', true, 2.2);
-
-          if (isIntroRound && introStep === 7 && introPassivePhase === 'eat') {
-            // v23: Visibly fatten 布丁 to stage 2, blink 3 times, and pause 2.4s BEFORE popping Step 8 explain!
-            miloFatStage = 2;
-            catBlinkTimer = INTRO_CAT_BLINK_DURATION;
-            catScaleX = 1.65;
-            catScaleY = 0.68;
-            RetroAudio.playTrapBounce();
-            spawnShockwave(catX, getFloorY() - 28, '#FFD93D', 92);
-            spawnBurst(catX, getFloorY() - 28, ['#FFD93D', '#FF9F43', '#FFFFFF'], 12, false);
-            introPassivePhase = 'blink';
-            introPassiveTimer = INTRO_PASSIVE_BLINK_WAIT;
-            showIntroBanner({
-              stepLabel: '教學 8/8',
-              name: '🍊 布丁變肥咗！',
-              text: '睇下佢變橫＋行慢晒！',
-              sprite: 'milo_happy',
-              isExplain: false
-            });
-            for (let i = items.length - 1; i >= 0; i--) {
-              if (items[i] !== item) items.splice(i, 1);
-            }
-            return;
-          }
         }
       }
 
@@ -5168,13 +5173,15 @@
       } else if (introStep === 7) {
         if (introPassivePhase === 'eat') {
           spawnTimer -= dt;
-          if (spawnTimer <= 0 && miloSnacksEaten < 5) {
+          const activeSnacks = items.filter((it) => !isHazardDef(it.def)).length;
+          if (spawnTimer <= 0 && (miloSnacksEaten + activeSnacks) < INTRO_PASSIVE_SNACK_TARGET) {
             const sx = clamp(catX + (Math.random() - 0.5) * 44, 48, viewW - 48);
             spawnItem(Math.random() < 0.6 ? 'chicken' : 'salmon', sx, 0, {
+              forcedSpeed: 245,
               speedScale: 1.95,
               introTag: ''
             });
-            spawnTimer = 0.11;
+            spawnTimer = 0.14;
           }
         } else if (introPassivePhase === 'blink') {
           introPassiveTimer = Math.max(0, introPassiveTimer - dt);
@@ -6770,6 +6777,7 @@
           introExplainDuration: INTRO_EXPLAIN_DURATION,
           introTrapDemoDuration: INTRO_TRAP_DEMO_DURATION,
           introPassiveBlinkWait: INTRO_PASSIVE_BLINK_WAIT,
+          introPassiveSnackTarget: INTRO_PASSIVE_SNACK_TARGET,
           heartItemScale: 4.8,
           munchkinTransformChance: CAT_STATS.munchkin.transformChance,
           munchkinHeavyHitChance: CAT_STATS.munchkin.extraHalfHeartChance,
