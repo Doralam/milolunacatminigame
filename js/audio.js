@@ -844,8 +844,8 @@
 
   function duckBgm(factor, durationMs) {
     if (muted) return;
-    const f = Math.max(0.15, Math.min(1, Number(factor) || 0.36));
-    const ms = Math.max(120, Math.min(1200, Number(durationMs) || 320));
+    const f = Math.max(0.12, Math.min(1, Number(factor) || 0.36));
+    const ms = Math.max(120, Math.min(2200, Number(durationMs) || 320));
     const htmlEl = typeof document !== 'undefined' && document.getElementById
       ? document.getElementById(activeHtmlTrack === 'play' ? 'bgm-play-audio' : 'bgm-menu-audio')
       : null;
@@ -1088,36 +1088,43 @@
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(380, now);
-    filter.Q.setValueAtTime(1.6, now);
+    filter.frequency.setValueAtTime(1150, now);
+    filter.Q.setValueAtTime(2.0, now);
+
+    const bodyBoost = ctx.createBiquadFilter();
+    bodyBoost.type = 'peaking';
+    bodyBoost.frequency.setValueAtTime(620, now);
+    bodyBoost.Q.setValueAtTime(1.4, now);
+    bodyBoost.gain.setValueAtTime(6, now);
 
     const tremoloGain = ctx.createGain();
-    tremoloGain.gain.setValueAtTime(0.55, now);
+    tremoloGain.gain.setValueAtTime(0.62, now);
 
     const lfo = ctx.createOscillator();
     lfo.type = 'sine';
-    lfo.frequency.setValueAtTime(26, now);
+    lfo.frequency.setValueAtTime(25, now);
     const lfoDepth = ctx.createGain();
-    lfoDepth.gain.setValueAtTime(0.42, now);
+    lfoDepth.gain.setValueAtTime(0.38, now);
     lfo.connect(lfoDepth);
     lfoDepth.connect(tremoloGain.gain);
 
     const env = ctx.createGain();
     env.gain.setValueAtTime(0.0001, now);
-    // Breath 1 (0.00 - 0.65s)
-    env.gain.linearRampToValueAtTime(0.38, now + 0.14);
-    env.gain.exponentialRampToValueAtTime(0.28, now + 0.48);
-    env.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
-    // Breath 2 (0.72 - 1.42s)
-    env.gain.setValueAtTime(0.001, now + 0.72);
-    env.gain.linearRampToValueAtTime(0.38, now + 0.88);
-    env.gain.exponentialRampToValueAtTime(0.26, now + 1.24);
-    env.gain.exponentialRampToValueAtTime(0.0001, now + 1.42);
+    // Breath 1 (0.00 - 0.68s)
+    env.gain.linearRampToValueAtTime(1.05, now + 0.13);
+    env.gain.exponentialRampToValueAtTime(0.85, now + 0.50);
+    env.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
+    // Breath 2 (0.74 - 1.50s)
+    env.gain.setValueAtTime(0.001, now + 0.74);
+    env.gain.linearRampToValueAtTime(1.10, now + 0.88);
+    env.gain.exponentialRampToValueAtTime(0.88, now + 1.30);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 1.50);
 
     const oscSpecs = [
-      { type: 'triangle', freq: 68, gain: 0.45 },
-      { type: 'sawtooth', freq: 136, gain: 0.30 },
-      { type: 'sine', freq: 204, gain: 0.25 }
+      { type: 'triangle', freq: 110, gain: 0.65 },
+      { type: 'sawtooth', freq: 220, gain: 0.55 },
+      { type: 'sawtooth', freq: 330, gain: 0.42 },
+      { type: 'triangle', freq: 440, gain: 0.28 }
     ];
     const oscs = oscSpecs.map((spec) => {
       const o = ctx.createOscillator();
@@ -1130,39 +1137,66 @@
       return o;
     });
 
-    filter.connect(tremoloGain);
+    filter.connect(bodyBoost);
+    bodyBoost.connect(tremoloGain);
     tremoloGain.connect(env);
     env.connect(dest);
 
     lfo.start(now);
-    lfo.stop(now + 1.46);
+    lfo.stop(now + 1.54);
     oscs.forEach((o) => {
       o.start(now);
-      o.stop(now + 1.46);
+      o.stop(now + 1.54);
     });
+
+    // Breathy rhythmic purr texture pulsed at the same 25Hz rhythm for phone speaker clarity
+    if (typeof ctx.createBuffer === 'function' && typeof ctx.createBufferSource === 'function') {
+      const sr = ctx.sampleRate || 44100;
+      const noiseDur = 1.52;
+      const len = Math.max(1, Math.floor(sr * noiseDur));
+      const buf = ctx.createBuffer(1, len, sr);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      const nSrc = ctx.createBufferSource();
+      nSrc.buffer = buf;
+      const nFilter = ctx.createBiquadFilter();
+      nFilter.type = 'bandpass';
+      nFilter.frequency.setValueAtTime(650, now);
+      nFilter.Q.setValueAtTime(2.2, now);
+      const nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(0.42, now);
+      nSrc.connect(nFilter);
+      nFilter.connect(nGain);
+      nGain.connect(tremoloGain);
+      nSrc.start(now);
+      nSrc.stop(now + noiseDur);
+    }
   }
 
   function playCatPurr() {
     if (muted) return;
     const ctx = ensureContext();
     if (!ctx) return;
-    const triggerTrill = () => {
-      tone({ type: 'triangle', freq: 520, endFreq: 740, duration: 0.14, gain: 0.14, delay: 1.15 });
+    const triggerPurr = (c) => {
+      duckBgm(0.16, 1750);
+      scheduleCatPurr(c);
+      tone({ type: 'triangle', freq: 540, endFreq: 780, duration: 0.16, gain: 0.36, delay: 1.18 });
+      tone({ type: 'sine',     freq: 810, endFreq: 1170, duration: 0.14, gain: 0.20, delay: 1.20 });
     };
     if (ctx.state !== 'running' && typeof ctx.resume === 'function') {
       try {
         ctx.resume().then(() => {
           if (!muted && ctx.state === 'running') {
-            scheduleCatPurr(ctx);
-            triggerTrill();
+            triggerPurr(ctx);
           }
         }).catch(() => {});
       } catch (_e) {}
       return;
     }
     if (ctx.state === 'running') {
-      scheduleCatPurr(ctx);
-      triggerTrill();
+      triggerPurr(ctx);
     }
   }
 

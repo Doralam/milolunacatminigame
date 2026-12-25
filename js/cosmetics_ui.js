@@ -1494,7 +1494,7 @@
         if (el.btnDownloadJpg) {
           try { el.btnDownloadJpg.click(); } catch (_err) {}
         }
-        toast('張圖準備好啦，都可以長按儲存分享！', 2200);
+        toast('已經下載咗戰績圖！', 2000);
       });
     }
   }
