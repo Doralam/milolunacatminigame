@@ -37,7 +37,10 @@ const KOFI_URL = "https://ko-fi.com/wishyouallthebest";
 python3 -m http.server 8000
 ```
 
+## v37 更新重點（連結預覽封面）
+1. **新增 `og-cover.jpg`（`1200 × 630` px，漸進式 JPEG，`145.4 KB`）與 Open Graph／Twitter Card 標籤**：分享連結至 WhatsApp、Threads、IG DM、iMessage、Telegram、Facebook 或 X 時可顯示雙語 Y2K 像素風大圖封面（遊戲程式碼與存檔紀錄未改動，`SAVE_EPOCH` 維持 `'v33_reset_20261225'`）。
+
 ## 部署至 GitHub Pages
 已於分支 `feat/snack-catch-game`（根目錄 `/`）啟用 GitHub Pages：
-- 繁體中文書面語版：`https://doralam.github.io/milolunacatminigame/?v=36`
-- English Version (`Gold Can Chaos!`): `https://doralam.github.io/milolunacatminigame/?v=36&lang=en`
+- 繁體中文書面語版：`https://doralam.github.io/milolunacatminigame/?v=37`
+- English Version (`Gold Can Chaos!`): `https://doralam.github.io/milolunacatminigame/?v=37&lang=en`
