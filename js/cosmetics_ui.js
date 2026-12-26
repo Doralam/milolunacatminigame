@@ -1058,7 +1058,7 @@
     ctx.textBaseline = 'middle';
     const isEn = global.GameI18n && global.GameI18n.isEn ? global.GameI18n.isEn() : false;
     ctx.font = isEn
-      ? '900 24px "Press Start 2P", "Zen Maru Gothic", sans-serif'
+      ? '900 30px "Huninn", "Zen Maru Gothic", "Noto Sans TC", sans-serif'
       : '900 32px "Huninn", "Zen Maru Gothic", "Noto Sans TC", sans-serif';
     ctx.fillStyle = '#1A1A1A';
     ctx.fillText(appTitle, W / 2 + 2, 66, W - 110);

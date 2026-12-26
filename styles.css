@@ -4775,3 +4775,56 @@ html[data-lang="en"] .featured-cat-passive {
 html[data-lang="en"] .intro-cue-pill {
   font-size: 10.5px;
 }
+
+/* v36 English Welcome Title & Cat Shop Tag Alignment */
+html[data-lang="en"] .welcome-title {
+  font-size: 14.5px;
+  text-align: center;
+  line-height: 1.15;
+}
+
+html[data-lang="en"] #cat-shop-modal .cat-shop-row {
+  gap: 6px;
+  padding: 7px 6px;
+}
+
+html[data-lang="en"] #cat-shop-modal .cat-shop-avatar {
+  width: 46px;
+  height: 46px;
+}
+
+html[data-lang="en"] #cat-shop-modal .cat-shop-avatar canvas {
+  width: 42px;
+  height: 42px;
+}
+
+html[data-lang="en"] #cat-shop-modal .cat-shop-trait-line {
+  gap: 5px;
+  font-size: 9px;
+  line-height: 1.26;
+}
+
+html[data-lang="en"] #cat-shop-modal .cat-trait-tag {
+  width: 54px;
+  min-width: 54px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 2px;
+  font-size: 8px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+html[data-lang="en"] #cat-shop-modal .cat-shop-row-action {
+  min-width: 60px;
+  max-width: 64px;
+  width: 62px;
+  min-height: 34px;
+  padding: 4px 3px;
+  font-size: 9.5px;
+  line-height: 1.15;
+  white-space: normal;
+  text-align: center;
+}
+

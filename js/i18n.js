@@ -1157,18 +1157,24 @@
     if (typeof document === 'undefined' || !document.querySelectorAll) return;
     const isEn = currentLang === 'en';
     const title = isEn ? 'Gold Can Chaos!' : '罐罐大作戰';
+    const baseEnSize = 22;
+    const maxEnWidth = 204;
+    const enStrokes = ['6.2', '5.2', '2.2', 'none'];
+    const zhStrokes = ['8.5', '7.5', '3', 'none'];
     document.querySelectorAll('.game-logo-svg').forEach((svg) => {
       svg.setAttribute('aria-label', title);
       const texts = svg.querySelectorAll('text');
+      const baseStrokes = isEn ? enStrokes : zhStrokes;
       texts.forEach((node, idx) => {
         node.textContent = title;
         const isShadow = idx === 0;
+        const sw = baseStrokes[idx] !== undefined ? baseStrokes[idx] : 'none';
         if (isEn) {
-          node.setAttribute('font-size', '19.5');
-          node.setAttribute('letter-spacing', '0.3');
-          node.setAttribute('x', isShadow ? '180' : '179');
-          node.setAttribute('y', isShadow ? '43' : '41');
-          node.setAttribute('font-family', "'Press Start 2P', 'Zen Maru Gothic', sans-serif");
+          node.setAttribute('font-size', String(baseEnSize));
+          node.setAttribute('letter-spacing', '0.2');
+          node.setAttribute('x', isShadow ? '179' : '178');
+          node.setAttribute('y', isShadow ? '44' : '42');
+          node.setAttribute('font-family', "'Huninn', 'Zen Maru Gothic', 'Arial Rounded MT Bold', 'Noto Sans TC', sans-serif");
         } else {
           node.setAttribute('font-size', '31');
           node.setAttribute('letter-spacing', '2');
@@ -1176,7 +1182,32 @@
           node.setAttribute('y', isShadow ? '47' : '45');
           node.setAttribute('font-family', "'Huninn', 'Zen Maru Gothic', 'PingFang TC', 'Noto Sans TC', sans-serif");
         }
+        if (sw === 'none') {
+          node.setAttribute('stroke', 'none');
+          if (node.removeAttribute) node.removeAttribute('stroke-width');
+        } else {
+          node.setAttribute('stroke-width', sw);
+        }
       });
+      if (isEn && texts.length > 0) {
+        const topNode = texts[texts.length - 1];
+        try {
+          if (topNode && typeof topNode.getComputedTextLength === 'function') {
+            const len = topNode.getComputedTextLength();
+            if (len > maxEnWidth && isFinite(len)) {
+              const fitted = Math.max(11, Math.floor((baseEnSize * (maxEnWidth / len)) * 10) / 10);
+              const ratio = fitted / baseEnSize;
+              texts.forEach((node, idx) => {
+                node.setAttribute('font-size', String(fitted));
+                const baseSw = baseStrokes[idx];
+                if (baseSw && baseSw !== 'none') {
+                  node.setAttribute('stroke-width', String(Math.round(parseFloat(baseSw) * ratio * 10) / 10));
+                }
+              });
+            }
+          }
+        } catch (_e) {}
+      }
     });
   }
 
@@ -1293,6 +1324,11 @@
       document.addEventListener('DOMContentLoaded', applyDom);
     } else {
       applyDom();
+    }
+    if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
+      document.fonts.ready.then(() => {
+        updateLogoSvgs();
+      });
     }
   }
 })(typeof window !== 'undefined' ? window : globalThis);

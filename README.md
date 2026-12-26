@@ -1,16 +1,13 @@
-# 罐罐大作戰 / Gold Can Chaos! v35
+# 罐罐大作戰 / Gold Can Chaos! v36
 
 一款專為手機瀏覽器（IG / Threads 內置瀏覽器、iOS Safari、Android Chrome）打造的復古 Y2K 像素風無盡生存接零食小遊戲（HTML5 Canvas + Vanilla JS + CSS），無需後端資料庫或登入系統。
 
-## v35 更新重點
-1. **全面改為繁體中文書面語**：所有介面、教學、商店、扭蛋、衣櫃、提示氣泡、結算戰績與分享文字皆已統一為繁體中文書面語（*不重置玩家現有紀錄*，`SAVE_EPOCH` 維持 `'v33_reset_20261225'`）。
-2. **新增中英雙版（`zh` / `en`）**：
-   - 新增 [`js/i18n.js`](js/i18n.js) 雙語模組，支援網址參數（`?lang=en` / `?lang=zh`）與 `localStorage['can_catch_lang']` 偏好記憶。
-   - 右上角新增 **`EN` / `中`** 語言切換按鈕，可於教學、主頁、商店、衣櫃、扭蛋、暫停與結算畫面即時無縫切換，無須重新整理。
-   - 英文版遊戲名稱：**`Gold Can Chaos!`**（SVG Logo 動態切換）；5 隻貓咪英文名：**`Pudding`**（布丁）、**`Fluffy`**（毛毛）、**`Mochi`**（麻糬）、**`Coal`**（煤球）、**`Snowball`**（雪球）。
-   - 英文版分享文字與戰績圖片 QR Code 會自動帶入 `?lang=en`。
+## v36 更新重點
+1. **修正英文版 SVG 遊戲標題超出外框**：改用圓潤比例字體（`Huninn` / `Zen Maru Gothic` / `Arial Rounded MT Bold`）並縮放描邊寬度，加入 `getComputedTextLength()` 動態縮放上限（`204` SVG 單位）與 `document.fonts.ready` 自動重算；同步調整 Welcome 視窗與戰績 JPG 英文標題字體。
+2. **英文版貓咪商店標籤對齊與按鈕縮窄**：`Perk` 與 `Trade-off` 標籤固定同寬（`54px`）左右對齊，並將英文版 `#cat-shop-modal` 操作按鈕縮窄至 `62px` 留出文字空間（*不重置玩家現有紀錄*，`SAVE_EPOCH` 維持 `'v33_reset_20261225'`）。
 
 ## 保留既有功能
+- v35 全面改為繁體中文書面語，並新增中英雙版（`zh` / `en`）、[`js/i18n.js`](js/i18n.js) 雙語模組與右上角 **`EN` / `中`** 即時切換按鈕（`Gold Can Chaos!`／`Pudding`、`Fluffy`、`Mochi`、`Coal`、`Snowball`）。
 - v34 接入 Google Analytics 4（`G-JQWP0HGP47`），追蹤 13 項不含個人資料的遊戲事件（`tutorial_start`、`tutorial_complete`、`game_start`、`game_over`、`kofi_click`、`share_jpg_open`、`share_jpg_native`、`share_text_click`、`feed_cat`、`pet_cat`、`buy_cat`、`buy_toy`、`gacha_pull`）。
 - v33 一次性全球玩家紀錄重置（`SAVE_EPOCH = 'v33_reset_20261225'`）。
 - v32 QR JPG 介面移除長按提示並更新後備分享提示；咕嚕音效壓低背景音樂至 `16%`（`1750ms`），升級 4 層暖中頻泛音（`110–440Hz`）＋ `620Hz` 強化＋呼吸氣音＋收尾顫音。
@@ -42,5 +39,5 @@ python3 -m http.server 8000
 
 ## 部署至 GitHub Pages
 已於分支 `feat/snack-catch-game`（根目錄 `/`）啟用 GitHub Pages：
-- 繁體中文書面語版：`https://doralam.github.io/milolunacatminigame/?v=35`
-- English Version (`Gold Can Chaos!`): `https://doralam.github.io/milolunacatminigame/?v=35&lang=en`
+- 繁體中文書面語版：`https://doralam.github.io/milolunacatminigame/?v=36`
+- English Version (`Gold Can Chaos!`): `https://doralam.github.io/milolunacatminigame/?v=36&lang=en`
