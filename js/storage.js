@@ -30,7 +30,7 @@
     '皇家彩帶＋星芒盛裝'
   ];
 
-  // 5 Unlockable Cats (pure Chinese names, ascending price: 布丁 → 毛毛 → 麻糬 → 煤球 → 雪球!)
+  // 5 Unlockable Cats (ascending price: 布丁 → 毛毛 → 麻糬 → 煤球 → 雪球)
   const CATS = [
     {
       id: 'milo',
@@ -38,9 +38,9 @@
       breed: '橘貓',
       color: '#E66B2C',
       cost: 0,
-      passive: '開局敏捷・Combo +0.5×（愈食愈圓分 3 段變慢）',
+      passive: '開局敏捷・Combo +0.5×（越吃越圓分 3 段變慢）',
       shopPerk: '開局敏捷・Combo +0.5×・COMBO 暴走 ×2.5',
-      shopTradeoff: '愈食愈圓會分 3 段變慢（發動 COMBO 即回速）',
+      shopTradeoff: '越吃越圓會分 3 段變慢（發動 COMBO 即刻回速）',
       turboName: '閃電暴走 ×2.5！',
       turboShort: '⚡ 閃電暴走'
     },
@@ -50,9 +50,9 @@
       breed: '長毛灰色英短',
       color: '#8B95A5',
       cost: 146,
-      passive: '接食 +35%・50% 免疫大小陷阱（免疫後要多 1 金罐）',
+      passive: '接食 +35%・50% 免疫大小陷阱（免疫後需多 1 金罐）',
       shopPerk: '接食 +35%・50% 免疫大小陷阱・負面減半',
-      shopTradeoff: '每次免疫後，儲 COMBO 要多 1 金罐（上限 6）',
+      shopTradeoff: '每次免疫後，儲滿 COMBO 需多 1 金罐（上限 6）',
       turboName: '貓王咆哮清場！',
       turboShort: '⚡ 貓王咆哮'
     },
@@ -62,9 +62,9 @@
       breed: '三色花貓',
       color: '#D97706',
       cost: 176,
-      passive: '近身陷阱 35% 變金罐即食（短腳較慢・中陷阱 35% 扣 1.5 心）',
-      shopPerk: '近身陷阱 35% 變金罐即食，極速儲 COMBO',
-      shopTradeoff: '短腳步速較悠閒，直接中陷阱 35% 多扣半粒心',
+      passive: '近身陷阱 35% 變金罐即吃（短腳較慢・中陷阱 35% 扣 1.5 心）',
+      shopPerk: '近身陷阱 35% 變金罐即吃，極速儲存 COMBO',
+      shopTradeoff: '短腳步速較悠閒，直接中陷阱 35% 多扣半顆心',
       turboName: '彈力滾滾球！',
       turboShort: '⚡ 彈力滾球'
     },
@@ -75,8 +75,8 @@
       color: '#334155',
       cost: 215,
       passive: '2 金罐自動 COMBO・3 分身＋22% 閃避（分身中陷阱即斷）',
-      shopPerk: '2 金罐即自動 COMBO・3 分身接食＋22% 閃避',
-      shopTradeoff: '分身範圍闊，任一分身掂到陷阱會提早完 COMBO',
+      shopPerk: '2 金罐自動 COMBO・3 分身接食＋22% 閃避',
+      shopTradeoff: '分身範圍較闊，任一分身觸碰陷阱會提早結束 COMBO',
       turboName: '暗影分身！',
       turboShort: '⚡ 暗影分身'
     },
@@ -86,9 +86,9 @@
       breed: '灰白虎斑美短',
       color: '#FF5BB2',
       cost: 351,
-      passive: '全場最快・COMBO ×1.25 吸零食（會喘氣・大陷阱要 PUSH）',
+      passive: '全場最快・COMBO ×1.25 吸零食（會氣喘・大陷阱需 PUSH）',
       shopPerk: '全場最快・COMBO 得分 ×1.25＋黑洞全場吸零食',
-      shopTradeoff: '連衝會喘氣唞一唞；COMBO 吸埋較快大陷阱要 PUSH',
+      shopTradeoff: '連續衝刺會氣喘休息；COMBO 吸來較快大陷阱需 PUSH',
       turboName: '黑洞大吸力 ×1.25！',
       turboShort: '⚡ 黑洞吸力 ×1.25'
     }
@@ -98,15 +98,15 @@
   const ACCESSORIES = [
     { id: 'bow',        category: 'headwear', name: '粉紅蝴蝶結',   rarity: 'R',   sprite: 'acc_bow',        desc: '經典可愛千禧蝴蝶結', skill: null },
     { id: 'leaf',       category: 'headwear', name: '貓草小嫩芽',   rarity: 'R',   sprite: 'acc_leaf',       desc: '活力滿滿頭頂貓草芽', skill: null },
-    { id: 'beret',      category: 'headwear', name: '畫家貝雷帽',   rarity: 'R',   sprite: 'acc_beret',      desc: '文青紅白忌廉貝雷帽', skill: null },
+    { id: 'beret',      category: 'headwear', name: '畫家貝雷帽',   rarity: 'R',   sprite: 'acc_beret',      desc: '文青紅白奶油貝雷帽', skill: null },
     { id: 'flower',     category: 'headwear', name: '小雛菊花飾',   rarity: 'R',   sprite: 'acc_flower',     desc: '春日清新白色小雛菊', skill: null },
     { id: 'headphones', category: 'headwear', name: 'Y2K 潮流耳機', rarity: 'R',   sprite: 'acc_headphones', desc: '電光藍粉復古耳機',   skill: null },
     {
-      id: 'crown', category: 'headwear', name: '小皇冠', rarity: 'SR', sprite: 'acc_crown', desc: '鑲滿寶石嘅主子皇冠',
+      id: 'crown', category: 'headwear', name: '小皇冠', rarity: 'SR', sprite: 'acc_crown', desc: '鑲滿寶石的主子皇冠',
       skill: { kind: 'scoreBoost', scoreBonusPct: [12, 18, 25] }
     },
     {
-      id: 'shades', category: 'headwear', name: 'Y2K 像素墨鏡', rarity: 'SR', sprite: 'acc_shades', desc: '超型閃綠反光黑超',
+      id: 'shades', category: 'headwear', name: 'Y2K 像素墨鏡', rarity: 'SR', sprite: 'acc_shades', desc: '超帥氣閃綠反光墨鏡',
       skill: { kind: 'speedBoost', speedBonusPct: [12, 18, 24] }
     },
     {
@@ -114,7 +114,7 @@
       skill: { kind: 'turboCharge', turboChargeBonusPct: [20, 30, 42] }
     },
     {
-      id: 'halo', category: 'headwear', name: '聖潔天使光環', rarity: 'SSR', sprite: 'acc_halo', desc: '散發柔和聖光嘅雙翼環',
+      id: 'halo', category: 'headwear', name: '聖潔天使光環', rarity: 'SSR', sprite: 'acc_halo', desc: '散發柔和聖光的雙翼環',
       skill: { kind: 'shieldCd', shieldIntervalSec: [9.0, 7.5, 6.0] }
     },
     {
@@ -126,9 +126,9 @@
   // 10 Outfit Items (5 R / 3 SR / 2 SSR — SR & SSR have gameplay skills!)
   const OUTFITS = [
     { id: 'sailor',   category: 'outfit', name: '粉紅水手服',   rarity: 'R',   sprite: 'outfit_sailor',   desc: '經典粉白水手領制服',   skill: null },
-    { id: 'scarf',    category: 'outfit', name: '暖笠笠頸巾',   rarity: 'R',   sprite: 'outfit_scarf',    desc: '紅白間條冬日針織頸巾', skill: null },
-    { id: 'apron',    category: 'outfit', name: '薄荷咖啡圍裙', rarity: 'R',   sprite: 'outfit_apron',    desc: '心心點綴咖啡店圍裙',   skill: null },
-    { id: 'overalls', category: 'outfit', name: '牛仔吊帶褲',   rarity: 'R',   sprite: 'outfit_overalls', desc: '金鈕扣醒目工人吊帶褲', skill: null },
+    { id: 'scarf',    category: 'outfit', name: '保暖圍巾',     rarity: 'R',   sprite: 'outfit_scarf',    desc: '紅白條紋冬日針織圍巾', skill: null },
+    { id: 'apron',    category: 'outfit', name: '薄荷咖啡圍裙', rarity: 'R',   sprite: 'outfit_apron',    desc: '愛心點綴咖啡廳圍裙',   skill: null },
+    { id: 'overalls', category: 'outfit', name: '牛仔吊帶褲',   rarity: 'R',   sprite: 'outfit_overalls', desc: '金鈕扣醒目工裝吊帶褲', skill: null },
     { id: 'bell',     category: 'outfit', name: '開運金鈴鐺',   rarity: 'R',   sprite: 'outfit_bell',     desc: '紅繩配響亮好運大鈴鐺', skill: null },
     {
       id: 'cape', category: 'outfit', name: '超人披風', rarity: 'SR', sprite: 'outfit_cape', desc: '珊瑚紅飛揚英雄披風',
@@ -143,11 +143,11 @@
       skill: { kind: 'comboGuard', comboTimeBonus: [1.0, 1.5, 2.2], hazardDmgReducePct: [30, 30, 30] }
     },
     {
-      id: 'angel', category: 'outfit', name: '聖潔天使禮服', rarity: 'SSR', sprite: 'outfit_angel', desc: '鬆軟發光冰藍羽毛禮服',
+      id: 'angel', category: 'outfit', name: '聖潔天使禮服', rarity: 'SSR', sprite: 'outfit_angel', desc: '蓬鬆發光冰藍羽毛禮服',
       skill: { kind: 'speedBoost', speedBonusPct: [18, 24, 32] }
     },
     {
-      id: 'galaxy', category: 'outfit', name: '銀河偶像戰衣', rarity: 'SSR', sprite: 'outfit_galaxy', desc: '閃令令星塵千禧舞台戰衣',
+      id: 'galaxy', category: 'outfit', name: '銀河偶像戰衣', rarity: 'SSR', sprite: 'outfit_galaxy', desc: '閃亮亮星塵千禧舞台戰衣',
       skill: { kind: 'magnetTurbo', magnetBonusPct: [25, 35, 45], turboChargeBonusPct: [35, 50, 65], scoreBonusPct: [15, 15, 15] }
     }
   ];
@@ -155,7 +155,7 @@
   // 2 SSR-Only Back Wings Items (背翼)
   const WINGS = [
     {
-      id: 'seraph_wings', category: 'wings', name: '熾天使光翼', rarity: 'SSR', sprite: 'wing_seraph', desc: '純白金邊神聖光翼，仲自帶星光光環',
+      id: 'seraph_wings', category: 'wings', name: '熾天使光翼', rarity: 'SSR', sprite: 'wing_seraph', desc: '純白金邊神聖光翼，並附帶星光光環',
       skill: { kind: 'shieldCd', shieldIntervalSec: [10.0, 8.5, 7.0] }
     },
     {
@@ -168,8 +168,8 @@
 
   const BADGE_META = {
     chickenStreak10: { id: 'chickenStreak10', label: '連中 10 塊雞肉乾', target: 10 },
-    score400: { id: 'score400', label: '單局攞到 400 分', target: 400 },
-    gamesPlayed5: { id: 'gamesPlayed5', label: '累積玩夠 5 局', target: 5 }
+    score400: { id: 'score400', label: '單局達到 400 分', target: 400 },
+    gamesPlayed5: { id: 'gamesPlayed5', label: '累積遊玩 5 局', target: 5 }
   };
 
   // Cat Toys Shop (Active Skill Items — max 1 use per round, consumables cannot stack!)
@@ -183,7 +183,7 @@
       sprite: 'toy_catnip',
       badge: '1次消耗',
       skillName: '直線淨化',
-      desc: '清走貓咪正上方最近嘅陷阱（每局 1 次）'
+      desc: '清除貓咪正上方最近的陷阱（每局 1 次）'
     },
     {
       id: 'silvervine',
@@ -194,7 +194,7 @@
       sprite: 'toy_silvervine',
       badge: '3次消耗',
       skillName: '召喚金罐頭',
-      desc: '即刻跌 3 個金罐頭（每局 1 次）'
+      desc: '立即掉落 3 個金罐頭（每局 1 次）'
     },
     {
       id: 'teaser',
@@ -209,19 +209,19 @@
     }
   ];
 
-  // Breakthrough Achievement Titles (突破稱號 — 11 total incl. 爆機王)
+  // Breakthrough Achievement Titles (11 total incl. 爆機王)
   const BREAKTHROUGH_TITLES = [
-    { id: 'combo_50',     name: '連擊新星',       desc: '單局儲到 50 Combo',                  category: 'combo' },
+    { id: 'combo_50',     name: '連擊新星',       desc: '單局達成 50 Combo',                  category: 'combo' },
     { id: 'combo_200',    name: '連擊狂魔 200+',   desc: '單局突破 200 Combo',               category: 'combo' },
     { id: 'combo_400',    name: '神級連擊王 400+', desc: '單局突破 400 Combo',               category: 'combo' },
-    { id: 'trap_10',      name: '陷阱吸塵機',     desc: '累積中陷阱 10 次',                 category: 'trap' },
-    { id: 'trap_30',      name: '專業踩雷大王',   desc: '累積中陷阱 30 次',                 category: 'trap' },
-    { id: 'trap_60',      name: '洋蔥終極品鑑師', desc: '累積中陷阱 60 次',                 category: 'trap' },
-    { id: 'trap_round_3', name: '一局食晒三連雷', desc: '單局中 3 次陷阱出局',              category: 'trap' },
-    { id: 'survive_60',   name: '一分鐘倖存貓',   desc: '單局撐到 60 秒',                   category: 'survive' },
-    { id: 'survive_120',  name: '不死九命神貓',   desc: '單局撐到 120 秒',                  category: 'survive' },
-    { id: 'score_1500',   name: '黃金罐頭大富翁', desc: '單局攞到 1500 分',                 category: 'score' },
-    { id: 'all_maxed',    name: '爆機王',         desc: '買齊全部貓咪、玩具同外觀，仲全部升爆 LV.3', category: 'master' }
+    { id: 'trap_10',      name: '陷阱吸塵機',     desc: '累積踩中陷阱 10 次',               category: 'trap' },
+    { id: 'trap_30',      name: '專業踩雷大王',   desc: '累積踩中陷阱 30 次',               category: 'trap' },
+    { id: 'trap_60',      name: '洋蔥終極品鑑師', desc: '累積踩中陷阱 60 次',               category: 'trap' },
+    { id: 'trap_round_3', name: '一局吃滿三連雷', desc: '單局踩中 3 次陷阱出局',            category: 'trap' },
+    { id: 'survive_60',   name: '一分鐘倖存貓',   desc: '單局堅持滿 60 秒',                 category: 'survive' },
+    { id: 'survive_120',  name: '不死九命神貓',   desc: '單局堅持滿 120 秒',                category: 'survive' },
+    { id: 'score_1500',   name: '黃金罐頭大富翁', desc: '單局獲得 1500 分',                 category: 'score' },
+    { id: 'all_maxed',    name: '爆機王',         desc: '收齊全部貓咪、玩具與外觀，並全部升至 LV.3', category: 'master' }
   ];
 
   function createEmptyLoadouts() {
@@ -630,6 +630,9 @@
   }
 
   function getRankTitle(score) {
+    if (global.GameI18n && global.GameI18n.getRankTitle) {
+      return global.GameI18n.getRankTitle(score);
+    }
     const s = Math.max(0, Math.floor(Number(score) || 0));
     if (s <= 150) return '見習鏟屎官';
     if (s <= 350) return '合格罐頭官';
@@ -700,6 +703,7 @@
     }
 
     const newlyUnlockedBadges = [];
+    const newlyUnlockedBadgeIds = [];
     const updateBadge = (key, candidateValue) => {
       const b = state.badges[key];
       const target = BADGE_META[key].target;
@@ -708,7 +712,10 @@
       if (b.progress >= target) {
         b.unlocked = true;
         b.progress = target;
-        if (!wasUnlocked) newlyUnlockedBadges.push(BADGE_META[key].label);
+        if (!wasUnlocked) {
+          newlyUnlockedBadges.push(BADGE_META[key].label);
+          newlyUnlockedBadgeIds.push(key);
+        }
       }
     };
 
@@ -751,6 +758,7 @@
       totalFish: state.totalFish,
       restingCatId: state.restingCatId,
       newlyUnlockedBadges,
+      newlyUnlockedBadgeIds,
       newlyUnlockedTitles,
       unlockedTitles: state.unlockedTitles.slice(),
       lifetimeTrapsHit: state.lifetimeTrapsHit,
@@ -824,19 +832,20 @@
     const lv = Number(level) || 1;
     const blueHp = getCosmeticExtraHp(item, lv);
     const parts = [];
-    if (blueHp > 0) parts.push(`💙 藍心 +${blueHp}`);
+    const tt = (k, v, fb) => (global.GameI18n && global.GameI18n.t ? global.GameI18n.t(k, v) : fb);
+    if (blueHp > 0) parts.push(tt('skill_blue_hp', { n: blueHp }, `💙 藍心 +${blueHp}`));
     if (item.skill) {
       const idx = Math.max(0, Math.min(MAX_COSMETIC_LEVEL - 1, lv - 1));
       const sk = item.skill;
-      if (sk.extraHp && sk.extraHp[idx]) parts.push(`💙 藍心 +${sk.extraHp[idx]}`);
-      if (sk.shieldIntervalSec && sk.shieldIntervalSec[idx]) parts.push(`🛡️ 每 ${sk.shieldIntervalSec[idx]} 秒補護盾`);
-      if (sk.speedBonusPct && sk.speedBonusPct[idx]) parts.push(`💨 移速 +${sk.speedBonusPct[idx]}%`);
-      if (sk.scoreBonusPct && sk.scoreBonusPct[idx]) parts.push(`✨ 得分 +${sk.scoreBonusPct[idx]}%`);
-      if (sk.turboChargeBonusPct && sk.turboChargeBonusPct[idx]) parts.push(`⚡ 儲氣 +${sk.turboChargeBonusPct[idx]}%`);
-      if (sk.comboTimeBonus && sk.comboTimeBonus[idx]) parts.push(`⏱ Combo +${sk.comboTimeBonus[idx]}s`);
-      if (sk.magnetBonusPct && sk.magnetBonusPct[idx]) parts.push(`🧲 範圍 +${sk.magnetBonusPct[idx]}%`);
-      if (sk.hazardDmgReducePct && sk.hazardDmgReducePct[idx]) parts.push(`🔰 減傷 ${sk.hazardDmgReducePct[idx]}%`);
-      if (sk.bonusEndFish && sk.bonusEndFish[idx]) parts.push(`🐟 結算 +${sk.bonusEndFish[idx]}`);
+      if (sk.extraHp && sk.extraHp[idx]) parts.push(tt('skill_blue_hp', { n: sk.extraHp[idx] }, `💙 藍心 +${sk.extraHp[idx]}`));
+      if (sk.shieldIntervalSec && sk.shieldIntervalSec[idx]) parts.push(tt('skill_shield', { s: sk.shieldIntervalSec[idx] }, `🛡️ 每 ${sk.shieldIntervalSec[idx]} 秒補護盾`));
+      if (sk.speedBonusPct && sk.speedBonusPct[idx]) parts.push(tt('skill_speed', { n: sk.speedBonusPct[idx] }, `💨 移速 +${sk.speedBonusPct[idx]}%`));
+      if (sk.scoreBonusPct && sk.scoreBonusPct[idx]) parts.push(tt('skill_score', { n: sk.scoreBonusPct[idx] }, `✨ 得分 +${sk.scoreBonusPct[idx]}%`));
+      if (sk.turboChargeBonusPct && sk.turboChargeBonusPct[idx]) parts.push(tt('skill_turbo', { n: sk.turboChargeBonusPct[idx] }, `⚡ 充能 +${sk.turboChargeBonusPct[idx]}%`));
+      if (sk.comboTimeBonus && sk.comboTimeBonus[idx]) parts.push(tt('skill_combo_time', { s: sk.comboTimeBonus[idx] }, `⏱ Combo +${sk.comboTimeBonus[idx]}s`));
+      if (sk.magnetBonusPct && sk.magnetBonusPct[idx]) parts.push(tt('skill_magnet', { n: sk.magnetBonusPct[idx] }, `🧲 範圍 +${sk.magnetBonusPct[idx]}%`));
+      if (sk.hazardDmgReducePct && sk.hazardDmgReducePct[idx]) parts.push(tt('skill_dmg_reduce', { n: sk.hazardDmgReducePct[idx] }, `🔰 減傷 ${sk.hazardDmgReducePct[idx]}%`));
+      if (sk.bonusEndFish && sk.bonusEndFish[idx]) parts.push(tt('skill_end_fish', { n: sk.bonusEndFish[idx] }, `🐟 結算 +${sk.bonusEndFish[idx]}`));
     }
     return parts.join('・');
   }

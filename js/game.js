@@ -15,6 +15,78 @@
     } catch (_e) {}
   }
 
+  function tr(key, vars, fallback) {
+    return (global.GameI18n && global.GameI18n.t) ? global.GameI18n.t(key, vars) : (fallback || key);
+  }
+  function isEnLang() {
+    return Boolean(global.GameI18n && global.GameI18n.isEn && global.GameI18n.isEn());
+  }
+  function catLoc(catId, field, fallback) {
+    if (global.GameI18n && global.GameI18n.getCatText) {
+      const v = global.GameI18n.getCatText(catId, field);
+      if (v) return v;
+    }
+    const c = GameStorage.getCatById ? GameStorage.getCatById(catId) : null;
+    return (c && field && c[field]) || fallback || '';
+  }
+  function toyLoc(toyId, field, fallback) {
+    if (global.GameI18n && global.GameI18n.getToyText) {
+      const v = global.GameI18n.getToyText(toyId, field);
+      if (v) return v;
+    }
+    const ty = GameStorage.getToyById ? GameStorage.getToyById(toyId) : null;
+    return (ty && field && ty[field]) || fallback || '';
+  }
+  function titleLoc(titleObj, field) {
+    if (titleObj && global.GameI18n && global.GameI18n.getTitleText) {
+      const v = global.GameI18n.getTitleText(titleObj.id, field);
+      if (v) return v;
+    }
+    return (titleObj && field && titleObj[field]) || '';
+  }
+  function badgeLabelLoc(badgeId, fallback) {
+    if (global.GameI18n && global.GameI18n.getBadgeLabel) {
+      const v = global.GameI18n.getBadgeLabel(badgeId);
+      if (v) return v;
+    }
+    return fallback || '';
+  }
+  function moodLocText(m) {
+    if (!m) return '';
+    if (global.GameI18n && global.GameI18n.getMoodText) {
+      const v = global.GameI18n.getMoodText(m.id);
+      if (v) return v;
+    }
+    return m.text || '';
+  }
+  function fatLabelLoc(stageIdx) {
+    if (global.GameI18n && global.GameI18n.getFatLabel) return global.GameI18n.getFatLabel(stageIdx);
+    return (MILO_FAT_STAGES[stageIdx] && MILO_FAT_STAGES[stageIdx].label) || '';
+  }
+  function introStepLoc(idx) {
+    const base = INTRO_STEPS[idx];
+    if (!base) return null;
+    if (global.GameI18n && global.GameI18n.getIntroStep) {
+      const ov = global.GameI18n.getIntroStep(idx);
+      if (ov) return { ...base, ...ov };
+    }
+    return base;
+  }
+  function homeGuideStepLoc(idx) {
+    const base = HOME_GUIDE_STEPS[idx];
+    if (!base) return null;
+    if (global.GameI18n && global.GameI18n.getHomeGuideStep) {
+      const ov = global.GameI18n.getHomeGuideStep(idx);
+      if (ov) return { ...base, ...ov };
+    }
+    return base;
+  }
+  function getComboMilestoneText(count) {
+    if (count === 200) return isEnLang() ? '200 COMBO MANIAC!!' : '200 連擊狂魔!!';
+    if (count === 400) return isEnLang() ? '400 COMBO GOD!!' : '400 神級連擊王!!';
+    return COMBO_MILESTONES[count] || '';
+  }
+
   const BASE_HP = 3;
   const BASE_FEVER_THRESHOLD = 10;
   const BASE_RUSH_DURATION = 2.5;
@@ -41,9 +113,9 @@
   const INTRO_PARADE_APPROACH_SEC = 0.55;   // crisp post-demo landing window
   const INTRO_PARADE_START_LEAD_SEC = 2.15; // parade starts dropping 2.15s before 教學開始 exits
   const MILO_FAT_STAGES = [
-    { snacks: 5,  slowPct: 63, widthScale: 1.35, label: '1段微肥' },   // 0.57 * 0.65 ≈ 0.37
+    { snacks: 5,  slowPct: 63, widthScale: 1.35, label: '1段微胖' },   // 0.57 * 0.65 ≈ 0.37
     { snacks: 11, slowPct: 68, widthScale: 1.68, label: '2段圓滾滾' }, // 0.49 * 0.65 ≈ 0.32
-    { snacks: 18, slowPct: 73, widthScale: 2.05, label: '3段巨肥' }    // 0.42 * 0.65 ≈ 0.27
+    { snacks: 18, slowPct: 73, widthScale: 2.05, label: '3段巨胖' }    // 0.42 * 0.65 ≈ 0.27
   ];
   const COMBO_MILESTONES = {
     5: '5 COMBO!!',
@@ -67,11 +139,11 @@
       name: '🍗 零食計分',
       sprite: 'item_chicken',
       sprite2: 'item_salmon',
-      prompt: '接住掉落嘅零食！',
+      prompt: '接住掉落的零食！',
       explain: '雞肉乾 +10｜三文魚 +20',
       explainLines: [
         { text: '雞肉乾 +10｜三文魚 +20' },
-        { text: '跌越快越高分！', tone: 'gold' }
+        { text: '掉越快分數越高！', tone: 'gold' }
       ],
       tag: '👆 接住!'
     },
@@ -94,9 +166,9 @@
       id: 'chocolate',
       targetType: 'chocolate',
       stepLabel: '教學 3/8',
-      name: '🍫 反向朱古力',
+      name: '🍫 反向巧克力',
       sprite: 'item_chocolate',
-      prompt: '接住 🍫 朱古力！',
+      prompt: '接住 🍫 巧克力！',
       demoHint: '左右反向 2 秒',
       explain: '左右反向 2 秒｜愛心 -1',
       explainLines: [
@@ -126,11 +198,11 @@
       stepLabel: '教學 5/8',
       name: '🥫 金罐頭',
       sprite: 'item_golden',
-      prompt: '接住左右郁嘅 🥫 金罐頭！',
-      explain: '儲滿 3 個金罐頭 ➔ 儲夠 Turbo！',
+      prompt: '接住左右移動的 🥫 金罐頭！',
+      explain: '集滿 3 個金罐頭 ➔ 充滿 Turbo！',
       explainLines: [
-        { text: '儲滿 3 個金罐頭 ➔ 儲夠 Turbo！', tone: 'gold' },
-        { text: '能量飛入右邊 ⚡ 能量條' }
+        { text: '集滿 3 個金罐頭 ➔ 充滿 Turbo！', tone: 'gold' },
+        { text: '能量飛入右側 ⚡ 能量條' }
       ],
       tag: '👆 接住!'
     },
@@ -142,9 +214,9 @@
       sprite: 'item_bad_can',
       prompt: '接住 ☠️ 壞罐頭！',
       demoHint: '倒扣 1 罐 Turbo 能量｜愛心 -1',
-      explain: '倒扣 1 個金罐頭嘅 Turbo｜愛心 -1',
+      explain: '倒扣 1 個金罐頭的 Turbo｜愛心 -1',
       explainLines: [
-        { text: '倒扣 1 罐儲咗嘅 ⚡ Turbo 能量', tone: 'danger' },
+        { text: '倒扣 1 罐已儲存的 ⚡ Turbo 能量', tone: 'danger' },
         { heartDelta: '-1' }
       ],
       tag: '👆 接住!'
@@ -155,11 +227,11 @@
       stepLabel: '教學 7/8',
       name: '⚡ COMBO TIME',
       sprite: 'item_golden',
-      prompt: '已補滿 Turbo！撳正中間 ⚡ 發動 COMBO！',
+      prompt: '已補滿 Turbo！點擊正中央 ⚡ 發動 COMBO！',
       explain: '零食大雨＋分數暴增',
       explainLines: [
         { text: '零食大雨＋分數暴增' },
-        { text: '撞 3 倍大陷阱即斷！', tone: 'danger' }
+        { text: '撞上 3 倍大陷阱立即結束！', tone: 'danger' }
       ],
       tag: ''
     },
@@ -169,11 +241,11 @@
       stepLabel: '教學 8/8',
       name: '✨ 貓咪被動技能',
       sprite: 'milo_happy',
-      prompt: '接住掉落嘅零食！',
-      explain: '每隻貓有專屬被動｜愛心歸 0 即 Game Over！',
+      prompt: '接住掉落的零食！',
+      explain: '每隻貓都有專屬被動｜愛心歸零即 Game Over！',
       explainLines: [
-        { text: '每隻貓有專屬被動' },
-        { heartDelta: '歸 0 即 Game Over！' }
+        { text: '每隻貓都有專屬被動' },
+        { heartDelta: '歸零即 Game Over！' }
       ],
       tag: ''
     }
@@ -184,45 +256,45 @@
       targetId: 'btn-open-cat-shop',
       pos: 'above',
       sprite: 'milo_happy',
-      title: '🐱 更多貓咪品種（收買貓咪）',
-      desc: '用小魚乾收買 5 隻唔同品種嘅貓咪（布丁、毛毛、麻糬、煤球、雪球），每隻都有專屬被動同 COMBO 絕招！'
+      title: '🐱 更多貓咪品種（購買貓咪）',
+      desc: '用小魚乾收買 5 隻不同品種的貓咪（布丁、毛毛、麻糬、煤球、雪球），每隻都有專屬被動與 COMBO 絕招！'
     },
     {
       targetId: 'btn-open-toy-shop',
       pos: 'above',
       sprite: 'toy_teaser',
       title: '🧶 貓玩具',
-      desc: '買貓草、木天蓼或者永久逗貓棒，裝備好就可以喺遊戲左邊撳掣發動主動技能！'
+      desc: '購買貓草、木天蓼或永久逗貓棒，裝備後即可在遊戲左側點擊按鈕發動主動技能！'
     },
     {
       targetId: 'btn-open-gacha',
       pos: 'above',
       sprite: 'icon_gacha',
       title: '🎰 扭蛋機',
-      desc: '用小魚乾抽 R / SR / SSR 頭飾、服裝同背翼，抽到重複會自動升級，滿 15 抽必中 SSR！'
+      desc: '用小魚乾抽取 R / SR / SSR 頭飾、服裝與背翼，重複獲得會自動升級，滿 15 抽必中 SSR！'
     },
     {
       targetId: 'btn-open-wardrobe',
       pos: 'below',
       sprite: 'icon_wardrobe',
       title: '更換外觀',
-      desc: '自由配搭頭飾、服裝同背翼，升到 LV.3 解鎖超華麗造型，SR / SSR 仲附帶實戰技能！'
+      desc: '自由搭配頭飾、服裝與背翼，升至 LV.3 解鎖超華麗造型，SR / SSR 並附帶實戰技能！'
     },
     {
       targetId: 'btn-feed-cat',
       pos: 'below',
       sprite: 'icon_fish',
       spriteScale: 2,
-      title: '🐟 餵貓咪食魚乾',
-      desc: '扣 10 條魚乾餵主子食魚乾！主子食完會開心飛愛心，仲會 100% 肯俾你摸（心情唔好必備安撫招）！'
+      title: '🐟 餵貓咪吃魚乾',
+      desc: '消耗 10 條魚乾餵主子吃魚乾！主子吃完會開心冒出愛心，並 100% 願意讓你撫摸（心情不好時的安撫好方法）！'
     },
     {
       targetId: 'preview-active-cat',
       pos: 'below',
       sprite: 'icon_heart',
       spriteScale: 3,
-      title: '✋ 摸貓咪互動',
-      desc: '直接撳主子就可以摸佢！心情好會開心「咕嚕咕嚕」；如果主子心情唔好會嬲嬲拒絕，記得先餵魚乾安撫佢再摸！'
+      title: '✋ 撫摸貓咪互動',
+      desc: '直接點擊主子即可撫摸！心情好會開心「咕嚕咕嚕」；若心情不好會生氣拒絕，記得先餵魚乾安撫再摸！'
     }
   ];
 
@@ -354,9 +426,9 @@
     { id: 'maine_rush',     text: '毛毛：Turbo +1.2s',        targetCat: 'maine',    turboDurationBonus: 1.2 },
     { id: 'all_fever',      text: '全員：Fever 門檻 ×8',      targetCat: 'both',     feverThreshold: 8 },
     { id: 'speed_bonus',    text: '全員：快零食額外 +50% 分', targetCat: 'both',     fastBonusExtra: 0.5 },
-    { id: 'turbo_boost',    text: '全員：金罐充氣 +25%',      targetCat: 'both',     turboGainBonusPct: 25 },
+    { id: 'turbo_boost',    text: '全員：金罐充能 +25%',      targetCat: 'both',     turboGainBonusPct: 25 },
     { id: 'combo_party',    text: '全員：Combo +1.2s',        targetCat: 'both',     comboTimeExtra: 1.2 },
-    { id: 'lucky_fish',     text: '全員：結算 +3 魚乾',       targetCat: 'both',     endFishBonus: 3 }
+    { id: 'lucky_fish',     text: '全員：結算 +3 小魚乾',     targetCat: 'both',     endFishBonus: 3 }
   ];
 
   const ITEM_DEFS = {
@@ -409,6 +481,7 @@
 
     el.btnPause = document.getElementById('btn-pause');
     el.btnHelp = document.getElementById('btn-help');
+    el.btnLangToggle = document.getElementById('btn-lang-toggle');
     el.btnMute = document.getElementById('btn-mute');
     el.muteIconCanvas = document.getElementById('mute-icon-canvas');
     el.audioTapHint = document.getElementById('audio-tap-hint');
@@ -647,6 +720,7 @@
   let homeInteract = { type: 'none', timer: 0, maxTimer: 0, catId: null };
   let homeParticles = [];
   let welcomePostIntroMode = false;
+  let lastPostIntroInfo = null;
 
   // v9 Performance Caches & Counters
   let lastBgmModeSent = '';
@@ -801,6 +875,7 @@
     maxCombo: 0,
     survivalSec: 0,
     highlightTitle: '',
+    highlightTitleId: '',
     earnedFish: 1,
     isNewRecord: false
   };
@@ -1102,7 +1177,7 @@
   }
 
   function getDisplayName() {
-    return GameStorage.getState().playerName || '玩家';
+    return GameStorage.getState().playerName || tr('default_player_name');
   }
 
   function renderCatShop() {
@@ -1111,26 +1186,34 @@
     const unlocked = Array.isArray(state.unlockedCats) && state.unlockedCats.length
       ? state.unlockedCats
       : ['milo'];
-    const ownedNames = GameStorage.CATS.filter((c) => unlocked.includes(c.id)).map((c) => c.name);
+    const sep = isEnLang() ? ', ' : '・';
+    const ownedNames = GameStorage.CATS
+      .filter((c) => unlocked.includes(c.id))
+      .map((c) => catLoc(c.id, 'name', c.name));
     const restingId = (unlocked.length > 1 && state.restingCatId && unlocked.includes(state.restingCatId))
       ? state.restingCatId
       : null;
     const restingCatObj = restingId && GameStorage.getCatById ? GameStorage.getCatById(restingId) : null;
+    const restingCatName = restingCatObj ? catLoc(restingCatObj.id, 'name', restingCatObj.name) : '';
 
     if (el.catShopOwnedCount) el.catShopOwnedCount.textContent = `${unlocked.length}/${GameStorage.CATS.length}`;
     if (el.catShopFishCount) el.catShopFishCount.textContent = String(state.totalFish);
     if (el.catShopOwnedStrip) {
       if (catShopRelayPlay && restingCatObj) {
-        el.catShopOwnedStrip.textContent = `💤 ${restingCatObj.name} 休息中！請揀另一隻貓接力上場！`;
+        el.catShopOwnedStrip.textContent = tr('cat_shop_rest_notice', { rest: restingCatName });
       } else {
         el.catShopOwnedStrip.textContent = restingCatObj
-          ? `✓ 已收買 ${unlocked.length}/${GameStorage.CATS.length}：${ownedNames.join('・')}（${restingCatObj.name} 休息中）`
-          : `✓ 已收買 ${unlocked.length}/${GameStorage.CATS.length}：${ownedNames.join('・')}`;
+          ? tr('cat_shop_owned_strip_rest', { owned: unlocked.length, total: GameStorage.CATS.length, names: ownedNames.join(sep), rest: restingCatName })
+          : tr('cat_shop_owned_strip', { owned: unlocked.length, total: GameStorage.CATS.length, names: ownedNames.join(sep) });
       }
     }
 
     el.catShopList.innerHTML = '';
     GameStorage.CATS.forEach((cat) => {
+      const catName = catLoc(cat.id, 'name', cat.name);
+      const catBreed = catLoc(cat.id, 'breed', cat.breed);
+      const catPerk = catLoc(cat.id, 'shopPerk', cat.shopPerk || cat.passive);
+      const catTradeoff = catLoc(cat.id, 'shopTradeoff', cat.shopTradeoff || '');
       const own = unlocked.includes(cat.id);
       const eq = state.selectedCat === cat.id;
       const isResting = GameStorage.isCatResting ? GameStorage.isCatResting(cat.id, state) : false;
@@ -1154,10 +1237,10 @@
       titleRow.className = 'cat-shop-row-title';
       const nm = document.createElement('span');
       nm.className = 'cat-shop-row-name';
-      nm.textContent = cat.name;
+      nm.textContent = catName;
       const br = document.createElement('span');
       br.className = 'cat-shop-row-breed';
-      br.textContent = cat.breed;
+      br.textContent = catBreed;
       titleRow.appendChild(nm);
       titleRow.appendChild(br);
       if (isResting) {
@@ -1166,7 +1249,7 @@
         rs.style.position = 'static';
         rs.style.background = '#334155';
         rs.style.color = '#FEF08A';
-        rs.textContent = '休息中';
+        rs.textContent = tr('resting_stamp');
         titleRow.appendChild(rs);
       } else if (mood.targetCat === cat.id || mood.targetCat === 'both') {
         const md = document.createElement('span');
@@ -1182,23 +1265,23 @@
       perkLine.className = 'cat-shop-trait-line';
       const perkTag = document.createElement('span');
       perkTag.className = 'cat-trait-tag perk';
-      perkTag.textContent = '特點';
+      perkTag.textContent = tr('perk_tag');
       const perkText = document.createElement('span');
       perkText.className = 'cat-trait-text';
-      perkText.textContent = cat.shopPerk || cat.passive;
+      perkText.textContent = catPerk;
       perkLine.appendChild(perkTag);
       perkLine.appendChild(perkText);
       traits.appendChild(perkLine);
 
-      if (cat.shopTradeoff) {
+      if (catTradeoff) {
         const tradeLine = document.createElement('div');
         tradeLine.className = 'cat-shop-trait-line';
         const tradeTag = document.createElement('span');
         tradeTag.className = 'cat-trait-tag tradeoff';
-        tradeTag.textContent = '代價';
+        tradeTag.textContent = tr('tradeoff_tag');
         const tradeText = document.createElement('span');
         tradeText.className = 'cat-trait-text';
-        tradeText.textContent = cat.shopTradeoff;
+        tradeText.textContent = catTradeoff;
         tradeLine.appendChild(tradeTag);
         tradeLine.appendChild(tradeText);
         traits.appendChild(tradeLine);
@@ -1213,11 +1296,11 @@
       btn.dataset.shopCatBtn = cat.id;
       if (isResting) {
         btn.className = 'pixel-btn pixel-btn-white cat-shop-row-action';
-        btn.textContent = '💤 休息中';
+        btn.textContent = tr('btn_resting');
         btn.disabled = true;
       } else if (own && catShopRelayPlay) {
         btn.className = 'pixel-btn pixel-btn-pink cat-shop-row-action';
-        btn.textContent = '▶ 接力上場';
+        btn.textContent = tr('btn_relay_play');
         btn.addEventListener('click', () => {
           RetroAudio.unlock('normal');
           RetroAudio.playClick();
@@ -1231,17 +1314,17 @@
         });
       } else if (eq) {
         btn.className = 'pixel-btn pixel-btn-pink cat-shop-row-action';
-        btn.textContent = '✓ 使用中';
+        btn.textContent = tr('btn_in_use');
         btn.disabled = true;
       } else if (own) {
         btn.className = 'pixel-btn pixel-btn-white cat-shop-row-action';
-        btn.textContent = '換佢上場';
+        btn.textContent = tr('btn_switch_cat');
         btn.addEventListener('click', () => {
           RetroAudio.unlock();
           RetroAudio.playClick();
           GameStorage.setSelectedCat(cat.id);
           viewingCatId = cat.id;
-          showToast(`已換咗 ${cat.name} 上場！`, 1600);
+          showToast(tr('toast_switched_cat', { cat: catName }), 1600);
           renderCatShop();
           syncStartScreenUI();
           updatePreviewCanvases();
@@ -1259,8 +1342,8 @@
             viewingCatId = cat.id;
             showToast(
               res.unlockedMasterTitle
-                ? '👑 恭喜解鎖終極稱號「爆機王」！'
-                : `🎉 已收買 ${res.cat.name}！`,
+                ? tr('toast_master_title')
+                : tr('toast_bought_cat', { cat: catName }),
               res.unlockedMasterTitle ? 3200 : 2200
             );
             if (catShopRelayPlay) {
@@ -1276,7 +1359,7 @@
             }
           } else if (res.reason === 'insufficient') {
             RetroAudio.playClick();
-            showToast(`仲差 ${res.missing}🐟 收買 ${res.cat.name}`, 2200);
+            showToast(tr('toast_missing_fish_cat', { missing: res.missing, cat: catName }), 2200);
           }
         });
       }
@@ -1307,14 +1390,20 @@
       const eq = toysState.equippedToy ? GameStorage.getToyById(toysState.equippedToy) : null;
       if (eq) {
         const uses = GameStorage.getToyUses(eq.id, state);
-        el.toyShopEquippedStrip.textContent = `裝備：${eq.name}（${uses === Infinity ? '∞' : `${uses} 次`}）`;
+        el.toyShopEquippedStrip.textContent = tr('toy_equipped', {
+          name: toyLoc(eq.id, 'name', eq.name),
+          uses: uses === Infinity ? '∞' : tr('toy_uses_unit', { n: uses })
+        });
       } else {
-        el.toyShopEquippedStrip.textContent = '裝備：冇';
+        el.toyShopEquippedStrip.textContent = tr('toy_equipped_none');
       }
     }
 
     el.toyShopList.innerHTML = '';
     GameStorage.TOYS.forEach((toy) => {
+      const toyName = toyLoc(toy.id, 'name', toy.name);
+      const toyBadge = toyLoc(toy.id, 'badge', toy.badge);
+      const toyDesc = toyLoc(toy.id, 'desc', toy.desc);
       const uses = GameStorage.getToyUses(toy.id, state);
       const isPermOwned = toy.type === 'permanent' && uses === Infinity;
       const isStocked = toy.type === 'consumable' && uses > 0;
@@ -1337,23 +1426,23 @@
       title.className = 'cat-shop-row-title';
       const nm = document.createElement('span');
       nm.className = 'cat-shop-row-name';
-      nm.textContent = toy.name;
+      nm.textContent = toyName;
       const badge = document.createElement('span');
       badge.className = `toy-badge-pill${toy.type === 'permanent' ? ' permanent' : ''}`;
-      badge.textContent = toy.badge;
+      badge.textContent = toyBadge;
       title.appendChild(nm);
       title.appendChild(badge);
       if (uses > 0) {
         const uTag = document.createElement('span');
         uTag.className = 'cat-shop-row-breed';
-        uTag.textContent = uses === Infinity ? '∞' : `剩 ${uses} 次`;
+        uTag.textContent = uses === Infinity ? '∞' : tr('toy_uses_left', { n: uses });
         title.appendChild(uTag);
       }
       info.appendChild(title);
 
       const desc = document.createElement('div');
       desc.className = 'cat-shop-row-passive';
-      desc.textContent = toy.desc;
+      desc.textContent = toyDesc;
       info.appendChild(desc);
       row.appendChild(info);
 
@@ -1365,12 +1454,12 @@
         buyBtn.type = 'button';
         if (isStocked) {
           buyBtn.className = 'pixel-btn pixel-btn-white cat-shop-row-action';
-          buyBtn.textContent = '已有';
+          buyBtn.textContent = tr('toy_owned');
           buyBtn.disabled = true;
         } else {
           const canAfford = state.totalFish >= toy.cost;
           buyBtn.className = `pixel-btn ${canAfford ? 'pixel-btn-gold' : 'pixel-btn-white'} cat-shop-row-action`;
-          buyBtn.textContent = `買 ${toy.cost}🐟`;
+          buyBtn.textContent = tr('toy_buy_btn', { cost: toy.cost });
           buyBtn.disabled = !canAfford;
           buyBtn.addEventListener('click', () => {
             RetroAudio.unlock();
@@ -1380,18 +1469,18 @@
               RetroAudio.playUnlock();
               showToast(
                 res.unlockedMasterTitle
-                  ? '👑 恭喜解鎖終極稱號「爆機王」！'
-                  : `買咗 ${toy.name} 啦！`,
+                  ? tr('toast_master_title')
+                  : tr('toast_toy_bought', { name: toyName }),
                 res.unlockedMasterTitle ? 3200 : 2000
               );
               renderToyShop();
               syncStartScreenUI();
             } else if (res.reason === 'already_stocked') {
               RetroAudio.playClick();
-              showToast('用完先可再買！', 1800);
+              showToast(tr('toast_toy_stocked'), 1800);
             } else if (res.reason === 'insufficient') {
               RetroAudio.playClick();
-              showToast(`小魚乾唔夠！仲差 ${res.missing} 條`, 1800);
+              showToast(tr('toast_fish_short', { missing: res.missing }), 1800);
             }
           });
         }
@@ -1402,7 +1491,7 @@
         const eqBtn = document.createElement('button');
         eqBtn.type = 'button';
         eqBtn.className = `pixel-btn ${isEquipped ? 'pixel-btn-pink' : 'pixel-btn-mint'} cat-shop-row-action`;
-        eqBtn.textContent = isEquipped ? '✓ 裝備中' : '裝備';
+        eqBtn.textContent = isEquipped ? tr('toy_equipped_btn') : tr('toy_equip_btn');
         eqBtn.addEventListener('click', () => {
           RetroAudio.unlock();
           RetroAudio.playClick();
@@ -1443,12 +1532,18 @@
     if (el.titlesMasterProgress && GameStorage.getCompletionProgress) {
       const p = GameStorage.getCompletionProgress(state);
       el.titlesMasterProgress.textContent = p.isAllMaxed
-        ? '👑 爆機王已達成！全部貓咪、玩具同外觀 LV.3 都解鎖齊晒！'
-        : `👑 爆機王進度：貓咪 ${p.catsOwned}/${p.catsTotal}・外觀滿級 ${p.cosmeticsMaxed}/${p.cosmeticsTotal}・玩具 ${p.toysBought}/${p.toysTotal}`;
+        ? tr('master_done')
+        : tr('master_progress', {
+          c: p.catsOwned, ct: p.catsTotal,
+          m: p.cosmeticsMaxed, mt: p.cosmeticsTotal,
+          t: p.toysBought, tt: p.toysTotal
+        });
     }
 
     el.titlesList.innerHTML = '';
     GameStorage.BREAKTHROUGH_TITLES.forEach((t) => {
+      const tName = titleLoc(t, 'name');
+      const tDesc = titleLoc(t, 'desc');
       const unlocked = owned.has(t.id);
       const isPinned = Boolean(activeTitle && activeTitle.id === t.id);
       const isMaster = t.id === 'all_maxed';
@@ -1457,11 +1552,11 @@
       const nm = document.createElement('div');
       nm.className = 'title-card-name';
       nm.textContent = unlocked
-        ? `${isMaster ? '👑' : '🏅'} ${t.name}${isPinned ? ' ✓' : ''}`
-        : `🔒 ${t.name}`;
+        ? `${isMaster ? '👑' : '🏅'} ${tName}${isPinned ? ' ✓' : ''}`
+        : `🔒 ${tName}`;
       const ds = document.createElement('div');
       ds.className = 'title-card-desc';
-      ds.textContent = unlocked && !isPinned ? `${t.desc}（撳一下設做主頁稱號）` : t.desc;
+      ds.textContent = unlocked && !isPinned ? tr('title_pin_hint', { desc: tDesc }) : tDesc;
       card.appendChild(nm);
       card.appendChild(ds);
       if (unlocked) {
@@ -1472,7 +1567,7 @@
           if (GameStorage.setSelectedTitle) GameStorage.setSelectedTitle(t.id);
           renderTitlesModal();
           syncStartScreenUI();
-          showToast(`已設做主頁稱號「${t.name}」`, 1600);
+          showToast(tr('toast_title_pinned', { name: tName }), 1600);
         });
       }
       el.titlesList.appendChild(card);
@@ -1533,7 +1628,7 @@
     if (el.startPlayerName) el.startPlayerName.textContent = getDisplayName();
     if (el.startHighScore) el.startHighScore.textContent = String(state.highScore);
     if (el.startTotalFish) el.startTotalFish.textContent = String(state.totalFish);
-    if (el.moodText) el.moodText.textContent = mood.text;
+    if (el.moodText) el.moodText.textContent = moodLocText(mood);
 
     if (el.startTitlesCount && GameStorage.BREAKTHROUGH_TITLES) {
       const cnt = Array.isArray(state.unlockedTitles) ? state.unlockedTitles.length : 0;
@@ -1542,27 +1637,28 @@
     if (el.startActiveTitle) {
       const activeTitle = GameStorage.getDisplayTitle ? GameStorage.getDisplayTitle(state) : null;
       el.startActiveTitle.textContent = activeTitle
-        ? `${activeTitle.id === 'all_maxed' ? '👑 ' : ''}${activeTitle.name}`
-        : '稱號圖鑑';
+        ? `${activeTitle.id === 'all_maxed' ? '👑 ' : ''}${titleLoc(activeTitle, 'name')}`
+        : tr('titles_catalog');
     }
 
     const viewedCatMeta = GameStorage.getCatById ? GameStorage.getCatById(activeCatId) : { id: 'milo', name: '布丁', breed: '橘貓', cost: 0, passive: '', turboShort: '⚡ 閃電暴走' };
+    const viewedCatName = catLoc(viewedCatMeta.id, 'name', viewedCatMeta.name);
     const isViewedMoodUp = mood.targetCat === viewedCatMeta.id || mood.targetCat === 'both';
     const isViewedResting = GameStorage.isCatResting ? GameStorage.isCatResting(activeCatId, state) : false;
 
     if (el.featuredRestBadge) el.featuredRestBadge.classList.toggle('hidden', !isViewedResting);
     if (el.heroCatStage) el.heroCatStage.classList.toggle('is-resting', isViewedResting);
     syncHomePetHint(activeCatId, state);
-    if (el.featuredCatName) el.featuredCatName.textContent = viewedCatMeta.name;
-    if (el.featuredCatBreed) el.featuredCatBreed.textContent = viewedCatMeta.breed;
-    if (el.featuredCatPassive) el.featuredCatPassive.textContent = viewedCatMeta.passive;
+    if (el.featuredCatName) el.featuredCatName.textContent = viewedCatName;
+    if (el.featuredCatBreed) el.featuredCatBreed.textContent = catLoc(viewedCatMeta.id, 'breed', viewedCatMeta.breed);
+    if (el.featuredCatPassive) el.featuredCatPassive.textContent = catLoc(viewedCatMeta.id, 'passive', viewedCatMeta.passive);
     if (el.featuredCatTurbo) {
       el.featuredCatTurbo.className = `cat-turbo-tag ${viewedCatMeta.id}`;
-      el.featuredCatTurbo.textContent = viewedCatMeta.turboShort || '⚡ TURBO';
+      el.featuredCatTurbo.textContent = catLoc(viewedCatMeta.id, 'turboShort', viewedCatMeta.turboShort || '⚡ TURBO');
     }
 
     if (el.startOwnedCatsText && GameStorage.CATS) {
-      el.startOwnedCatsText.textContent = `${unlocked.length}/${GameStorage.CATS.length} ${viewedCatMeta.name}`;
+      el.startOwnedCatsText.textContent = `${unlocked.length}/${GameStorage.CATS.length} ${viewedCatName}`;
     }
 
     if (el.startEquippedToyText && GameStorage.getToyById) {
@@ -1570,12 +1666,12 @@
       const toy = eqId ? GameStorage.getToyById(eqId) : null;
       if (toy) {
         const uses = GameStorage.getToyUses(toy.id, state);
-        el.startEquippedToyText.textContent = `${toy.name} ${uses === Infinity ? '∞' : `×${uses}`}`;
+        el.startEquippedToyText.textContent = `${toyLoc(toy.id, 'name', toy.name)} ${uses === Infinity ? '∞' : `×${uses}`}`;
         if (el.homeToyIcon && global.PixelSprites) {
           PixelSprites.renderToCanvas(el.homeToyIcon, toy.sprite, 2);
         }
       } else {
-        el.startEquippedToyText.textContent = '買玩具';
+        el.startEquippedToyText.textContent = tr('buy_toy_sub');
         if (el.homeToyIcon && global.PixelSprites) {
           PixelSprites.renderToCanvas(el.homeToyIcon, 'toy_teaser', 2);
         }
@@ -1638,7 +1734,7 @@
     const catId = activeCatId || (CAT_STATS[state.selectedCat] ? state.selectedCat : 'milo');
     const isResting = GameStorage.isCatResting ? GameStorage.isCatResting(catId, state) : false;
     const isGrumpy = Boolean(GameStorage.isCatGrumpy && GameStorage.isCatGrumpy(catId, state));
-    el.homePetHint.textContent = isGrumpy ? '💢 餵魚乾先肯俾摸' : '✋ 摸吓主子';
+    el.homePetHint.textContent = isGrumpy ? tr('pet_hint_grumpy') : tr('pet_hint_normal');
     if (el.homePetHint.classList) {
       el.homePetHint.classList.toggle('grumpy', isGrumpy);
       el.homePetHint.classList.toggle('hidden', isResting || (homeInteract.timer > 0 && homeInteract.catId === catId));
@@ -1651,7 +1747,7 @@
     const res = GameStorage.feedCat ? GameStorage.feedCat(activeCatId) : { ok: false, reason: 'unavailable' };
     if (!res.ok) {
       RetroAudio.playClick();
-      showToast('小魚乾唔夠 10 條！', 1800);
+      showToast(tr('toast_feed_short'), 1800);
       return res;
     }
     const wasGrumpy = Boolean(res.clearedGrumpy);
@@ -1661,7 +1757,7 @@
     homeInteract = { type: 'feed', timer: 2.2, maxTimer: 2.2, catId: activeCatId };
     spawnHomeParticles('feed', 14);
     showHomeCatBubble(
-      wasGrumpy ? '🐟 好好味！心情好返晒，隨便摸 ♥' : '🐟 好好味！而家隨便摸 ♥',
+      wasGrumpy ? tr('bubble_feed_calm') : tr('bubble_feed_happy'),
       'bubble-feed'
     );
     syncStartScreenUI();
@@ -1672,7 +1768,7 @@
   function triggerHomePetCat(forceOutcome) {
     const state = GameStorage.getState();
     const activeCatId = CAT_STATS[state.selectedCat] ? state.selectedCat : 'milo';
-    const catMeta = GameStorage.getCatById ? GameStorage.getCatById(activeCatId) : { name: '布丁' };
+    const catName = catLoc(activeCatId, 'name', '布丁');
     const isGrumpy = Boolean(GameStorage.isCatGrumpy && GameStorage.isCatGrumpy(activeCatId, state));
     const isFed = Boolean(homeFedCatMap[activeCatId]);
     let willing = false;
@@ -1692,7 +1788,7 @@
       if (RetroAudio.playCatPurr) RetroAudio.playCatPurr();
       homeInteract = { type: 'purr', timer: 2.3, maxTimer: 2.3, catId: activeCatId };
       spawnHomeParticles('purr', 10);
-      showHomeCatBubble(isFed ? '💕 咕嚕咕嚕～好舒服 ♪' : '♪ 咕嚕咕嚕～ ♫', 'bubble-purr');
+      showHomeCatBubble(isFed ? tr('bubble_purr_fed') : tr('bubble_purr'), 'bubble-purr');
       syncStartScreenUI();
       updatePreviewCanvases();
       return { ok: true, outcome: 'purr', fed: isFed, grumpyLocked: false };
@@ -1703,8 +1799,8 @@
     if (RetroAudio.playCatAngry) RetroAudio.playCatAngry();
     homeInteract = { type: 'angry', timer: 2.0, maxTimer: 2.0, catId: activeCatId };
     const msg = isGrumpy
-      ? `💢 ${catMeta.name}仲嬲緊！要餵魚乾先肯俾摸`
-      : `💢 ${catMeta.name}心情唔好！餵魚乾先肯俾摸`;
+      ? tr('bubble_angry_still', { cat: catName })
+      : tr('bubble_angry', { cat: catName });
     showHomeCatBubble(msg, 'bubble-angry');
     syncStartScreenUI();
     updatePreviewCanvases();
@@ -1834,10 +1930,14 @@
     if (!el.welcomeModal) return;
     const state = GameStorage.getState();
     welcomePostIntroMode = Boolean(postIntroInfo);
+    lastPostIntroInfo = postIntroInfo || null;
     if (el.welcomeIntroBanner) {
       if (postIntroInfo) {
         el.welcomeIntroBanner.classList.remove('hidden');
-        el.welcomeIntroBanner.textContent = `🎉 教學完成！${postIntroInfo.score} 分 ｜ +${postIntroInfo.earnedFish}🐟`;
+        el.welcomeIntroBanner.textContent = tr('welcome_intro_banner', {
+          score: postIntroInfo.score,
+          fish: postIntroInfo.earnedFish
+        });
       } else {
         el.welcomeIntroBanner.classList.add('hidden');
       }
@@ -1852,8 +1952,8 @@
     }
     if (el.btnWelcomeSubmit) {
       el.btnWelcomeSubmit.textContent = postIntroInfo
-        ? '🏠 入主頁'
-        : (state.playerName ? '✓ 儲存' : '▶ 確認');
+        ? tr('enter_home_btn')
+        : (state.playerName ? tr('save_btn') : tr('confirm_btn'));
     }
     el.welcomeModal.classList.remove('hidden');
     setTimeout(() => {
@@ -1865,6 +1965,7 @@
 
   function closeWelcomeModal() {
     welcomePostIntroMode = false;
+    lastPostIntroInfo = null;
     if (el.welcomeModal) el.welcomeModal.classList.add('hidden');
     if (el.inputPlayerName) {
       try { el.inputPlayerName.blur(); } catch (_e) {}
@@ -1925,7 +2026,7 @@
   }
 
   function renderHomeGuide() {
-    const step = HOME_GUIDE_STEPS[homeGuideStep];
+    const step = homeGuideStepLoc(homeGuideStep);
     if (!step || !el.homeGuideOverlay) return;
     clearHomeGuideHighlight();
     const target = document.getElementById(step.targetId);
@@ -1936,7 +2037,7 @@
     if (el.startContent && el.startContent.classList) {
       el.startContent.classList.add('guide-open');
     }
-    if (el.homeGuideStepPill) el.homeGuideStepPill.textContent = `介面說明 ${homeGuideStep + 1}/${HOME_GUIDE_STEPS.length}`;
+    if (el.homeGuideStepPill) el.homeGuideStepPill.textContent = tr('guide_step_pill', { i: homeGuideStep + 1, n: HOME_GUIDE_STEPS.length });
     if (el.homeGuideTitle) el.homeGuideTitle.textContent = step.title;
     if (el.homeGuideDesc) el.homeGuideDesc.textContent = step.desc;
     if (el.homeGuideIcon && global.PixelSprites) {
@@ -1946,7 +2047,7 @@
       el.btnHomeGuidePrev.classList.toggle('hidden', homeGuideStep === 0);
     }
     if (el.btnHomeGuideNext) {
-      el.btnHomeGuideNext.textContent = homeGuideStep >= HOME_GUIDE_STEPS.length - 1 ? '完成 ✓' : '下一步 ▶';
+      el.btnHomeGuideNext.textContent = homeGuideStep >= HOME_GUIDE_STEPS.length - 1 ? tr('guide_done') : tr('guide_next');
     }
     el.homeGuideOverlay.classList.remove('hidden');
     positionHomeGuideCard();
@@ -2010,7 +2111,12 @@
         if (mode === 'start' && !GameStorage.getState().hasSeenHomeGuide) {
           openHomeGuide(0);
         } else {
-          showToast(wasPostIntro ? `歡迎 ${getDisplayName()}！快啲抽扭蛋或者開局玩啦！` : `你好 ${getDisplayName()}！`, 1800);
+          showToast(
+            wasPostIntro
+              ? tr('toast_welcome_post', { name: getDisplayName() })
+              : tr('toast_welcome_hi', { name: getDisplayName() }),
+            1800
+          );
         }
       });
     }
@@ -2242,6 +2348,17 @@
       });
     }
 
+    if (el.btnLangToggle) {
+      el.btnLangToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        RetroAudio.unlock();
+        RetroAudio.playClick();
+        if (global.GameI18n && global.GameI18n.toggleLang) {
+          global.GameI18n.toggleLang();
+        }
+      });
+    }
+
     if (el.btnMute) {
       el.btnMute.addEventListener('click', () => {
         const targetMode = mode === 'playing' && !isPaused ? getDesiredPlayBgm() : 'menu';
@@ -2249,7 +2366,7 @@
           RetroAudio.unlock(targetMode, { forceRecover: true });
           if (RetroAudio.playSoundCheck) RetroAudio.playSoundCheck();
           syncAudioPromptUI();
-          showToast('🔊 開咗音樂啦！', 1600);
+          showToast(tr('toast_audio_on'), 1600);
           return;
         }
         const next = !RetroAudio.isMuted();
@@ -2260,7 +2377,7 @@
           RetroAudio.unlock(targetMode, { forceRecover: true });
           if (RetroAudio.playSoundCheck) RetroAudio.playSoundCheck();
           syncAudioPromptUI();
-          showToast('🔊 開咗音樂啦！', 1600);
+          showToast(tr('toast_audio_on'), 1600);
         }
       });
     }
@@ -2274,7 +2391,7 @@
         RetroAudio.unlock(targetMode, { forceRecover: true });
         if (RetroAudio.playSoundCheck) RetroAudio.playSoundCheck();
         renderMuteIcon();
-        showToast('🔊 開咗音樂啦！', 1600);
+        showToast(tr('toast_audio_on'), 1600);
       });
     }
 
@@ -2349,13 +2466,27 @@
       el.btnShare.addEventListener('click', async () => {
         RetroAudio.unlock();
         RetroAudio.playClick();
-        const url = (global.location && global.location.href && !global.location.href.startsWith('about:') && !global.location.href.startsWith('file:'))
+        let url = (global.location && global.location.href && !global.location.href.startsWith('about:') && !global.location.href.startsWith('file:'))
           ? global.location.href
           : '';
-        const text = `「${lastRoundSummary.playerName}」用 ${lastRoundSummary.catName} 喺《罐罐大作戰》生存咗 ${lastRoundSummary.survivalSec || 0} 秒，攞到 ${lastRoundSummary.score} 分【${lastRoundSummary.rankTitle}】！夠膽就嚟破我紀錄：${url}`;
+        if (url && isEnLang()) {
+          try {
+            const u = new URL(url);
+            u.searchParams.set('lang', 'en');
+            url = u.toString();
+          } catch (_e) {}
+        }
+        const text = tr('share_text_copy', {
+          player: lastRoundSummary.playerName || getDisplayName(),
+          cat: catLoc(lastRoundSummary.catId, 'name', lastRoundSummary.catName),
+          sec: lastRoundSummary.survivalSec || 0,
+          score: lastRoundSummary.score,
+          rank: GameStorage.getRankTitle(lastRoundSummary.score),
+          url
+        });
         const copied = await copyToClipboard(text);
         trackEvent('share_text_click', { score: (lastRoundSummary && lastRoundSummary.score) || 0, copied: copied ? 1 : 0 });
-        showToast(copied ? '複製咗啦！快啲搵朋友挑機！' : '複製唔到，試下手動分享啦', 2000);
+        showToast(copied ? tr('toast_copied') : tr('toast_copy_fail'), 2000);
       });
     }
   }
@@ -2783,7 +2914,7 @@
     // #0 chicken (0.00s) + #0 salmon (0.14s) -> #1 onion (+0.70s) -> #2 chocolate (+2.0s stun + 0.55s = 3.25s)
     // -> #3 hairball (+2.0s rev + 0.55s = 5.80s) -> #4 golden (+2.0s slow + 0.55s = 8.35s) -> #5 bad_can (+0.80s = 9.15s)
     const parade = [
-      { type: 'chicken',   x: clamp(catX - 20, 48, viewW - 48), offsetSec: 0.00, tag: '👆 接住!', step: 0, offsetX: -18 },
+      { type: 'chicken',   x: clamp(catX - 20, 48, viewW - 48), offsetSec: 0.00, tag: (introStepLoc(0) && introStepLoc(0).tag) || '👆', step: 0, offsetX: -18 },
       { type: 'salmon',    x: clamp(catX + 20, 48, viewW - 48), offsetSec: 0.14, tag: '',         step: 0, offsetX: 18 },
       { type: 'onion',     x: getLaneX(1, 5),                   offsetSec: 0.70, tag: '🧅',       step: 1, offsetX: 0 },
       { type: 'chocolate', x: getLaneX(3, 5),                   offsetSec: 3.25, tag: '🍫',       step: 2, offsetX: 0 },
@@ -2819,7 +2950,7 @@
     if (el.introTrapSubicons) {
       el.introTrapSubicons.classList.add('hidden');
     }
-    if (el.introStepPill) el.introStepPill.textContent = cfg.stepLabel || '教學';
+    if (el.introStepPill) el.introStepPill.textContent = cfg.stepLabel || tr('intro_step_default');
     if (el.introTrapName) el.introTrapName.textContent = cfg.name || '';
     if (el.introTrapEffect) {
       if (isExp && Array.isArray(cfg.explainLines) && cfg.explainLines.length > 0 && typeof document !== 'undefined' && document.createElement) {
@@ -2859,7 +2990,9 @@
       el.btnIntroNext.classList.toggle('hidden', !isExp);
       if (isExp) {
         const secs = Math.ceil(Math.max(0, introExplainTimer || INTRO_EXPLAIN_DURATION));
-        el.btnIntroNext.textContent = introStep >= 8 ? `▶ 繼續遊戲 (${secs}s)` : `▶ 繼續 (${secs}s)`;
+        el.btnIntroNext.textContent = introStep >= 8
+          ? tr('intro_continue_game', { s: secs })
+          : tr('intro_continue', { s: secs });
       }
     }
     el.introTrapCard.classList.toggle('explain', isExp);
@@ -2868,7 +3001,7 @@
   }
 
   function showIntroStepPrompt(stepIdx) {
-    const step = INTRO_STEPS[stepIdx];
+    const step = introStepLoc(stepIdx);
     if (!step) return;
     const spr = step.sprite || (ITEM_DEFS[step.targetType] ? ITEM_DEFS[step.targetType].sprite : 'item_golden');
     showIntroBanner({
@@ -2943,8 +3076,8 @@
       syncToyButtonIcon();
       postIntroHoldTimer = INTRO_COMPLETE_SWEEP_SEC + INTRO_GO_SWEEP_SEC - 0.45;
       queuePhaseSweepBanners([
-        { text: '教學完成', sub: '+23🐟 教學過關！', theme: 'clear', duration: INTRO_COMPLETE_SWEEP_SEC },
-        { text: '正式開始', sub: '3 粒心生存挑戰！', theme: 'go',    duration: INTRO_GO_SWEEP_SEC }
+        { text: tr('sweep_intro_done'), sub: tr('sweep_intro_done_sub'), theme: 'clear', duration: INTRO_COMPLETE_SWEEP_SEC },
+        { text: tr('sweep_live_start'), sub: tr('sweep_live_start_sub'), theme: 'go',    duration: INTRO_GO_SWEEP_SEC }
       ]);
       syncBgmMode(getDesiredPlayBgm(), true);
       updateHud();
@@ -2983,7 +3116,7 @@
         }
       }
       if (stepIdx >= 1 && stepIdx <= 5) {
-        const nextStepObj = INTRO_STEPS[stepIdx];
+        const nextStepObj = introStepLoc(stepIdx);
         if (nextStepObj) {
           const queued = items.find((it) => it.introQueueStep === stepIdx);
           if (queued) {
@@ -3011,40 +3144,40 @@
     introExplainTimer = 0;
     if (introPendingTrapBuff) {
       const buffType = introPendingTrapBuff;
-      const stepObj = introPendingTrapStepObj || INTRO_STEPS[introStep - 1];
+      const stepObj = introPendingTrapStepObj || introStepLoc(introStep - 1);
       introPendingTrapBuff = null;
       introPendingTrapStepObj = null;
       stunTimer = 0;
       dizzyTimer = 0;
       reverseTimer = 0;
       slowTimer = 0;
-      let demoName = '陷阱體驗中';
-      let demoText = '體驗 2 秒效果！';
-      let popupText = '效果 2 秒!';
+      let demoName = tr('demo_title_default');
+      let demoText = tr('demo_text_default');
+      let popupText = tr('demo_popup_default');
       if (buffType === 'onion') {
         stunTimer = INTRO_TRAP_DEMO_DURATION;
         dizzyTimer = INTRO_TRAP_DEMO_DURATION;
         catPose = 'dizzy';
-        demoName = '洋蔥暈眩中';
-        demoText = '體驗 2 秒郁唔到！';
-        popupText = '暈眩 2 秒 X_X!';
+        demoName = tr('demo_onion_title');
+        demoText = tr('demo_onion_text');
+        popupText = tr('demo_onion_popup');
       } else if (buffType === 'chocolate') {
         reverseTimer = INTRO_TRAP_DEMO_DURATION;
-        demoName = '朱古力反向中';
-        demoText = '體驗 2 秒左右調轉！';
-        popupText = '反向 2 秒 ?!';
+        demoName = tr('demo_choco_title');
+        demoText = tr('demo_choco_text');
+        popupText = tr('demo_choco_popup');
       } else if (buffType === 'hairball') {
         slowTimer = INTRO_TRAP_DEMO_DURATION;
-        demoName = '毛球減速中';
-        demoText = '體驗 2 秒移動變慢！';
-        popupText = '減速 2 秒!';
+        demoName = tr('demo_hair_title');
+        demoText = tr('demo_hair_text');
+        popupText = tr('demo_hair_popup');
       } else if (buffType === 'bad_can') {
         const drainRes = drainOneGoldenCanTurbo(GameStorage.getState(), catX, getFloorY() - 36);
-        demoName = '壞罐扣能量中';
+        demoName = tr('demo_badcan_title');
         demoText = drainRes.drained > 0
-          ? '睇右邊！Turbo 倒扣咗 1 罐！'
-          : '壞罐會倒扣 1 罐 Turbo 能量！';
-        popupText = '☠️ Turbo -1 罐!';
+          ? tr('demo_badcan_text_drained')
+          : tr('demo_badcan_text_info');
+        popupText = tr('demo_badcan_popup');
       }
       for (let i = items.length - 1; i >= 0; i--) {
         if (isHazardDef(items[i].def) && !(typeof items[i].introQueueStep === 'number' && items[i].introQueueStep >= introStep)) {
@@ -3056,7 +3189,7 @@
       introTrapDemoStepIdx = introStep;
       spawnPopup(catX, Math.max(84, getFloorY() - 128), popupText, '#E11D48', true, 2.1);
       showIntroBanner({
-        stepLabel: (stepObj && stepObj.stepLabel) || '陷阱體驗',
+        stepLabel: (stepObj && stepObj.stepLabel) || tr('demo_step_fallback'),
         name: demoName,
         text: demoText,
         sprite: (stepObj && stepObj.sprite) || 'trap_onion',
@@ -3271,7 +3404,7 @@
       introPrompt0Shown = false;
       introParadePaceMult = 1.0;
       queuePhaseSweepBanners([
-        { text: '教學開始', sub: 'TUTORIAL START', theme: 'start', duration: INTRO_START_SWEEP_SEC }
+        { text: tr('sweep_intro_start'), sub: tr('sweep_intro_start_sub'), theme: 'start', duration: INTRO_START_SWEEP_SEC }
       ]);
     } else {
       spawnItem('chicken');
@@ -3316,7 +3449,7 @@
         { id: 1, offsetX: 0,   alive: true, life: 6.0, maxLife: 6.0 },
         { id: 2, offsetX: 86,  alive: true, life: 6.0, maxLife: 6.0 }
       ];
-      spawnPassiveCallout('暗影分身 ×3');
+      spawnPassiveCallout(tr('passive_shadow_clones'));
     } else {
       shadowClones = [];
     }
@@ -3347,7 +3480,7 @@
 
     RetroAudio.playTurboActivate();
     vibrate([30, 20, 50]);
-    if (!isIntroRound) showFlashBanner('🌈 COMBO TIME！避開 3 倍大陷阱！', 'pink', 2600);
+    if (!isIntroRound) showFlashBanner(tr('banner_combo_time'), 'pink', 2600);
     spawnShockwave(catX, getFloorY() - 28, fxColor, 118);
     spawnBurst(catX, getFloorY() - 32, ['#FFD93D', fxColor, '#FFFFFF', '#FF5BB2'], 14, true);
 
@@ -3356,11 +3489,11 @@
       introComboGiantTimer = 0.35;
       introComboGiantSpawned = false;
       comboFloodTimer = 0.04;
-      const st7 = INTRO_STEPS[6];
+      const st7 = introStepLoc(6);
       showIntroBanner({
         stepLabel: st7.stepLabel,
         name: st7.name,
-        text: '零食大雨！留意 3 倍大陷阱！',
+        text: tr('intro_combo_active_text'),
         sprite: 'item_onion',
         isExplain: false
       });
@@ -3398,7 +3531,7 @@
     shakeTimer = 0.20;
     shakeIntensity = 7;
     spawnShockwave(catX, getFloorY() - 34, '#FF5BB2', 110);
-    spawnPopup(catX, getFloorY() - 88, pushedAny ? '💥 PUSH 彈飛大陷阱!' : 'PUSH!', '#FF5BB2', true, 2.2);
+    spawnPopup(catX, getFloorY() - 88, pushedAny ? tr('popup_pushed_giant') : 'PUSH!', '#FF5BB2', true, 2.2);
     return true;
   }
 
@@ -3409,17 +3542,17 @@
     if (!eqId) return false;
     const uses = GameStorage.getToyUses ? GameStorage.getToyUses(eqId, state) : 0;
     if (uses <= 0) {
-      showToast('玩具用完，返首頁補貨', 1800);
+      showToast(tr('toast_toy_empty'), 1800);
       return false;
     }
 
     if (eqId === 'teaser') {
       if (toyCooldown > 0) {
-        showToast(`冷卻中 ${Math.ceil(toyCooldown)}s`, 1400);
+        showToast(tr('toast_toy_cd', { s: Math.ceil(toyCooldown) }), 1400);
         return false;
       }
       if (turboActiveTimer > 0) {
-        showToast('COMBO TIME 進行中', 1400);
+        showToast(tr('toast_toy_combo_active'), 1400);
         return false;
       }
       const res = GameStorage.consumeEquippedToy();
@@ -3427,14 +3560,14 @@
       toyCooldown = TEASER_COOLDOWN_SEC;
       turboCharge = 100;
       triggerTurbo();
-      spawnPopup(catX, getFloorY() - 96, '🪶 逗貓棒 COMBO!', '#FF5BB2', true, 2.2);
+      spawnPopup(catX, getFloorY() - 96, tr('popup_teaser_combo'), '#FF5BB2', true, 2.2);
       updateHud();
       return true;
     }
 
     if (toyCooldown > 0) return false;
     if (toyUsedThisRound) {
-      showToast('每局限用 1 次', 1800);
+      showToast(tr('toast_toy_limit'), 1800);
       return false;
     }
 
@@ -3453,7 +3586,7 @@
         }
       }
       if (bestIdx < 0) {
-        showToast('正上方冇陷阱', 1600);
+        showToast(tr('toast_toy_no_trap'), 1600);
         return false;
       }
       const res = GameStorage.consumeEquippedToy();
@@ -3465,7 +3598,7 @@
       RetroAudio.playTrapBounce();
       spawnShockwave(target.x, target.y, '#34D399', 88);
       spawnBurst(target.x, target.y, ['#B8F566', '#34D399', '#FFFFFF'], 12, false);
-      spawnPopup(catX, getFloorY() - 94, '🌿 貓草淨化!', '#16A34A', true, 2.2);
+      spawnPopup(catX, getFloorY() - 94, tr('popup_catnip_purge'), '#16A34A', true, 2.2);
       syncStartScreenUI();
       updateHud();
       return true;
@@ -3483,7 +3616,7 @@
       RetroAudio.playGoldenRush();
       spawnShockwave(catX, getFloorY() - 28, '#FFD93D', 112);
       spawnBurst(catX, getFloorY() - 32, ['#FFD93D', '#FF5BB2', '#FFFFFF'], 14, true);
-      spawnPopup(catX, getFloorY() - 96, '🪵 金罐頭 ×3!', '#D97706', true, 2.2);
+      spawnPopup(catX, getFloorY() - 96, tr('popup_silvervine_drop'), '#D97706', true, 2.2);
       syncStartScreenUI();
       updateHud();
       return true;
@@ -3802,13 +3935,13 @@
   }
 
   function spawnPassiveCallout(skillName) {
-    const cleanSkill = String(skillName || '專屬技能').trim();
+    const cleanSkill = String(skillName || tr('passive_default_skill')).trim();
     passiveBannerSkill = cleanSkill;
     passiveBannerTimer = 2.2;
     if (el.passiveCalloutSkill) {
       el.passiveCalloutSkill.textContent = cleanSkill;
       if (el.passiveCalloutSkill.classList) {
-        el.passiveCalloutSkill.classList.toggle('long-skill', cleanSkill.length >= 6);
+        el.passiveCalloutSkill.classList.toggle('long-skill', isEnLang() ? cleanSkill.length >= 11 : cleanSkill.length >= 6);
       }
     }
     if (el.passiveCalloutBanner) {
@@ -3825,7 +3958,7 @@
     passiveCallouts.push({
       skillName: cleanSkill,
       title: cleanSkill,
-      sub: '被動觸發',
+      sub: tr('passive_sub'),
       detail: cleanSkill,
       life: 2.2,
       maxLife: 2.2
@@ -3974,7 +4107,7 @@
     if (turboCharge >= 100 && !turboReadyNotified && !suppressToast) {
       turboReadyNotified = true;
       RetroAudio.playTurboReady();
-      showToast('⚡ 滿氣啦！快啲撳正中間 TURBO 掣！', 2200);
+      showToast(tr('toast_turbo_ready'), 2200);
     }
   }
 
@@ -4011,7 +4144,7 @@
       spawnPopup(
         hitX,
         hitY - 34,
-        prevCombo >= 3 ? `COMBO ×${prevCombo} 斷!` : '靜返晒…',
+        prevCombo >= 3 ? tr('popup_combo_break', { n: prevCombo }) : tr('popup_calm'),
         '#475569',
         false
       );
@@ -4025,18 +4158,18 @@
         PixelSprites.renderToCanvas(el.heartDmgIcon, useHalf ? 'icon_heart_half' : 'icon_heart', 2);
       }
       if (el.heartDmgDelta) {
-        el.heartDmgDelta.textContent = `-${formatHp(dmg)}${isMochiCrit ? ' 暴擊' : ''}`;
+        el.heartDmgDelta.textContent = `-${formatHp(dmg)}${isMochiCrit ? tr('dmg_crit_suffix') : ''}`;
       }
       if (el.heartDmgSub) {
         let subText = '';
         if (remainingHp <= 0) {
-          subText = '歸零';
+          subText = tr('dmg_sub_zero');
         } else if (absorbedByExtra && isMochiCrit) {
-          subText = '藍心頂傷';
+          subText = tr('dmg_sub_blue');
         } else if (remainingHp <= 1) {
-          subText = `剩 ${formatHp(remainingHp)}`;
+          subText = tr('dmg_sub_left', { n: formatHp(remainingHp) });
         } else if (isMochiCrit) {
-          subText = '麻糬脆皮';
+          subText = tr('dmg_sub_mochi');
         }
         el.heartDmgSub.textContent = subText;
         el.heartDmgSub.classList.toggle('hidden', !subText);
@@ -4074,7 +4207,7 @@
       const remDmg = Math.max(0, Math.round((dmg - absorbed) * 2) / 2);
       if (remDmg <= 0) {
         renderHudHearts();
-        spawnPopup(hitX, hitY - 40, `💙 藍心幫手頂咗 -${formatHp(absorbed)}！`, '#0284C7', true, 2.0);
+        spawnPopup(hitX, hitY - 40, tr('popup_blue_absorbed', { n: formatHp(absorbed) }), '#0284C7', true, 2.0);
         return false;
       }
       const prevHp = hp;
@@ -4135,7 +4268,7 @@
       screenFlashColor = '#FF5BB2';
       spawnShockwave(item.x, item.y, '#FF5BB2', 78);
       spawnBurst(item.x, item.y, ['#FF5BB2', '#FFD93D', '#FFFFFF'], 12, true);
-      spawnPopup(item.x, item.y - 20, '❤️ 回血 +1！', '#E11D48', true, 2.2);
+      spawnPopup(item.x, item.y - 20, tr('popup_heal'), '#E11D48', true, 2.2);
       return;
     }
 
@@ -4163,17 +4296,18 @@
           catBlinkTimer = INTRO_CAT_BLINK_DURATION;
           catScaleX = 1.65;
           catScaleY = 0.68;
-          spawnPassiveCallout('為食變肥');
-          spawnPopup(catX, getFloorY() - 96, `🍊 變肥減速 -${stInfo.slowPct}%!`, '#C2410C', true, 2.2);
+          spawnPassiveCallout(tr('passive_milo_fat'));
+          spawnPopup(catX, getFloorY() - 96, tr('popup_fat_slow', { pct: stInfo.slowPct }), '#C2410C', true, 2.2);
           RetroAudio.playTrapBounce();
           spawnShockwave(catX, getFloorY() - 28, '#FFD93D', 92);
           spawnBurst(catX, getFloorY() - 28, ['#FFD93D', '#FF9F43', '#FFFFFF'], 12, false);
           introPassivePhase = 'blink';
           introPassiveTimer = INTRO_PASSIVE_BLINK_WAIT;
+          const st8 = introStepLoc(7);
           showIntroBanner({
-            stepLabel: '教學 8/8',
-            name: '🍊 布丁變肥咗！',
-            text: '睇下佢變橫＋行慢晒！',
+            stepLabel: (st8 && st8.stepLabel) || tr('intro_step_default'),
+            name: tr('intro_milo_fat_title'),
+            text: tr('intro_milo_fat_text'),
             sprite: 'milo_happy',
             isExplain: false
           });
@@ -4190,8 +4324,8 @@
           const stInfo = MILO_FAT_STAGES[newStage - 1];
           catScaleX = 1.48;
           catScaleY = 0.72;
-          spawnPassiveCallout('為食變肥');
-          spawnPopup(catX, getFloorY() - 96, `🍊 變肥減速 -${stInfo.slowPct}%!`, '#C2410C', true, 2.2);
+          spawnPassiveCallout(tr('passive_milo_fat'));
+          spawnPopup(catX, getFloorY() - 96, tr('popup_fat_slow', { pct: stInfo.slowPct }), '#C2410C', true, 2.2);
         }
       }
 
@@ -4209,7 +4343,7 @@
       // Tutorial Step 1: Catching a snack opens centered icon lesson 1 (dual icons!)
       if (isIntroRound && introStep === 0 && (type === 'chicken' || type === 'salmon')) {
         RetroAudio.playCatch(combo);
-        const st1 = INTRO_STEPS[0];
+        const st1 = introStepLoc(0);
         introStep = 1;
         introStepElapsed = 0;
         introExplainTimer = INTRO_EXPLAIN_DURATION;
@@ -4256,8 +4390,8 @@
           item.x,
           item.y - 18,
           willAutoCombo
-            ? '⚡ 2罐自動 COMBO!'
-            : (turboCharge >= 100 ? '⚡ TURBO 滿氣!' : (isKuro ? `+${gained}${fastSuffix} ⚡1/2` : `+${gained}${fastSuffix}${maineStepLabel}`)),
+            ? tr('popup_kuro_auto')
+            : (turboCharge >= 100 ? tr('popup_turbo_full') : (isKuro ? `+${gained}${fastSuffix} ⚡1/2` : `+${gained}${fastSuffix}${maineStepLabel}`)),
           '#D97706',
           true,
           2.2,
@@ -4267,12 +4401,12 @@
         spawnBurst(item.x, item.y, ['#FFD93D', '#FF5BB2', '#FFFFFF'], 12, true);
 
         if (willAutoCombo) {
-          spawnPassiveCallout('雙罐自動 COMBO');
+          spawnPassiveCallout(tr('passive_kuro_auto'));
           triggerTurbo();
         }
 
         if (isIntroRound && introStep === 4) {
-          const st5 = INTRO_STEPS[4];
+          const st5 = introStepLoc(4);
           introStep = 5;
           introStepElapsed = 0;
           introExplainTimer = INTRO_EXPLAIN_DURATION;
@@ -4311,9 +4445,10 @@
         );
       }
 
-      if (COMBO_MILESTONES[combo] && (turboActiveTimer > 0 || combo >= 50)) {
+      const milestoneText = getComboMilestoneText(combo);
+      if (milestoneText && (turboActiveTimer > 0 || combo >= 50)) {
         RetroAudio.playComboMilestone();
-        comboSlamText = COMBO_MILESTONES[combo];
+        comboSlamText = milestoneText;
         comboSlamColor = combo >= 20 ? '#B8F566' : '#FF5BB2';
         comboSlamTimer = 1.05;
         if (turboActiveTimer > 0) spawnSnackCurtain(5);
@@ -4333,7 +4468,7 @@
     // Individual Trap Tutorial Lessons (Steps 2/8 onion, 3/8 chocolate, 4/8 hairball, 6/8 bad_can — instant popup first, then live 2s buff demo!)
     if (isIntroRound && (introStep === 1 || introStep === 2 || introStep === 3 || introStep === 5) && isHazardDef(item.def)) {
       if (introExplainTimer > 0) return;
-      const expectedStepObj = INTRO_STEPS[introStep];
+      const expectedStepObj = introStepLoc(introStep);
       if (type === expectedStepObj.targetType) {
         RetroAudio.playTrapHit(type);
         let drained = 0;
@@ -4341,12 +4476,12 @@
           // v23: Drain runs live in advanceIntroExplain() right after reading explain modal
         }
         const hitLabel = type === 'onion'
-          ? '洋蔥！'
+          ? tr('hit_onion')
           : (type === 'chocolate'
-            ? '朱古力！'
+            ? tr('hit_choco')
             : (type === 'hairball'
-              ? '毛球！'
-              : '壞罐！'));
+              ? tr('hit_hairball')
+              : tr('hit_badcan')));
         spawnPopup(item.x, Math.min(item.y - 14, getFloorY() - 128), hitLabel, '#E11D48', true, 1.8);
         shakeTimer = 0.22;
         shakeIntensity = 7;
@@ -4392,7 +4527,7 @@
       screenFlashAlpha = 0.40;
       screenFlashColor = '#FFD93D';
       vibrate([35, 20, 35]);
-      spawnPopup(item.x, Math.min(item.y - 20, getFloorY() - 128), '⚡ COMBO TIME 完咗!', '#D97706', true, 2.2);
+      spawnPopup(item.x, Math.min(item.y - 20, getFloorY() - 128), tr('popup_combo_ended'), '#D97706', true, 2.2);
       spawnShockwave(item.x, item.y, '#FFD93D', 96);
       spawnBurst(item.x, item.y, ['#FFD93D', '#FF5BB2', '#FFFFFF'], 12, false);
 
@@ -4400,7 +4535,7 @@
       introStep = 7;
       introStepElapsed = 0;
       introExplainTimer = INTRO_EXPLAIN_DURATION;
-      const st7 = INTRO_STEPS[6];
+      const st7 = introStepLoc(6);
       showIntroBanner({
         stepLabel: st7.stepLabel,
         name: st7.name,
@@ -4422,7 +4557,7 @@
     if (toyShieldTimer > 0) {
       RetroAudio.playShieldBlock();
       vibrate([20, 15, 25]);
-      spawnPopup(item.x, item.y - 14, '🪵 無敵頂住！', '#D97706', true, 2.2);
+      spawnPopup(item.x, item.y - 14, tr('popup_toy_invuln'), '#D97706', true, 2.2);
       spawnShockwave(catX, getFloorY() - 28, '#FFD93D', 86);
       spawnBurst(item.x, item.y, ['#FFD93D', '#38BDF8', '#FFFFFF'], 12, false);
       return;
@@ -4434,7 +4569,7 @@
       shieldCooldown = activeSkills.shieldIntervalSec || 9.0;
       RetroAudio.playShieldBlock();
       vibrate([20, 15, 25]);
-      spawnPopup(item.x, item.y - 14, '🛡️ 護盾頂住！', '#0284C7', true, 2.2);
+      spawnPopup(item.x, item.y - 14, tr('popup_shield_block'), '#0284C7', true, 2.2);
       spawnShockwave(catX, getFloorY() - 28, '#38BDF8', 84);
       spawnBurst(item.x, item.y, ['#38BDF8', '#FFD93D', '#FFFFFF'], 12, false);
       return;
@@ -4455,11 +4590,11 @@
       }
       RetroAudio.playShieldBlock();
       vibrate(18);
-      spawnPassiveCallout('厚毛護體');
+      spawnPassiveCallout(tr('passive_maine_immune'));
       spawnPopup(
         item.x,
         item.y - 14,
-        nextReq >= 6 ? '🛡️ 厚毛免疫! (到頂 6 罐)' : `🛡️ 厚毛免疫! 要${nextReq}罐`,
+        nextReq >= 6 ? tr('popup_maine_immune_max') : tr('popup_maine_immune_next', { n: nextReq }),
         '#64748B',
         true,
         2.2
@@ -4514,7 +4649,7 @@
         spawnPopup(
           item.x,
           item.y - 22,
-          badDrain > 0 ? `💥 -${penalty} (+25%懲罰・⚡-1罐)` : `💥 -${penalty} (+25%懲罰!)`,
+          badDrain > 0 ? tr('popup_luna_trap_drain', { p: penalty }) : tr('popup_luna_trap', { p: penalty }),
           '#E11D48',
           true,
           2.3
@@ -4533,7 +4668,7 @@
       screenFlashAlpha = 0.38;
       screenFlashColor = '#FFD93D';
       vibrate([30, 20, 30]);
-      spawnPopup(item.x, item.y - 20, '⚡ COMBO TIME 完咗!', '#D97706', true, 2.2);
+      spawnPopup(item.x, item.y - 20, tr('popup_combo_ended'), '#D97706', true, 2.2);
       spawnShockwave(item.x, item.y, '#FFD93D', 90);
       spawnBurst(item.x, item.y, ['#FFD93D', '#FFFFFF', '#FF9F43'], 10, false);
       syncBgmMode(getDesiredPlayBgm());
@@ -4544,8 +4679,8 @@
     if ((catStats.dodgeChance || 0) > 0 && Math.random() < catStats.dodgeChance) {
       RetroAudio.playTrapBounce();
       vibrate(15);
-      spawnPassiveCallout('暗影閃避');
-      spawnPopup(item.x, item.y - 12, '暗影閃避!', '#334155', true, 2.1);
+      spawnPassiveCallout(tr('passive_shadow_dodge'));
+      spawnPopup(item.x, item.y - 12, tr('popup_shadow_dodge'), '#334155', true, 2.1);
       spawnShockwave(item.x, item.y, '#9EA6FF', 52);
       spawnBurst(item.x, item.y, ['#2A2D3E', '#9EA6FF', '#FFFFFF'], 8, false);
       return;
@@ -4570,7 +4705,7 @@
       spawnPopup(
         item.x,
         item.y - 14,
-        drained > 0 ? `☠️ 壞罐 -${penalty} ⚡-1罐` : `☠️ 壞罐 -${penalty}`,
+        drained > 0 ? tr('popup_badcan_drain', { p: penalty }) : tr('popup_badcan_hit', { p: penalty }),
         '#4D7C0F',
         true,
         2.2
@@ -4594,7 +4729,7 @@
       catScaleX = 0.84;
       catScaleY = 1.20;
       vibrate([30, 25, 30, 25]);
-      spawnPopup(item.x, item.y - 12, `?! 反向! -${penalty}`, '#7C3AED', true, 2.2);
+      spawnPopup(item.x, item.y - 12, tr('popup_reverse_hit', { p: penalty }), '#7C3AED', true, 2.2);
       spawnShockwave(item.x, item.y, '#7C3AED', 80);
       spawnBurst(item.x, item.y, ['#7C3AED', '#FF5BB2', '#1A1A1A'], 12, false);
       if (!isIntroRound) applyHeartDamage(item.x, item.y);
@@ -4632,7 +4767,7 @@
       shakeTimer = 0.22;
       shakeIntensity = 7;
       vibrate(40);
-      spawnPopup(item.x, item.y - 10, `-${penalty} 減速!`, '#6D28D9', false, 2.2);
+      spawnPopup(item.x, item.y - 10, tr('popup_slow_hit', { p: penalty }), '#6D28D9', false, 2.2);
       spawnBurst(item.x, item.y, ['#9B8FA8', '#C4B5FD', '#FFFFFF'], 9, false);
       if (!isIntroRound) applyHeartDamage(item.x, item.y);
     }
@@ -4762,7 +4897,9 @@
           el.btnToySkill.setAttribute('aria-disabled', isReady ? 'false' : 'true');
           if (el.toySkillUses) el.toySkillUses.textContent = usedRound ? '✓' : (uses === Infinity ? '∞' : `×${uses}`);
           if (el.toySkillLabel) {
-            el.toySkillLabel.textContent = usedRound ? '用咗' : (onCd ? `${Math.ceil(toyCooldown)}s` : (isEmpty ? '用晒' : toy.name));
+            el.toySkillLabel.textContent = usedRound
+              ? tr('toy_label_used')
+              : (onCd ? `${Math.ceil(toyCooldown)}s` : (isEmpty ? tr('toy_label_empty') : toyLoc(toy.id, 'name', toy.name)));
           }
         }
       }
@@ -4831,7 +4968,7 @@
         el.btnLunaPush.classList.toggle('hidden', !showLunaPush);
       }
       if (showLunaPush && el.lunaPushTimer) {
-        const lText = `${lunaPushRemaining.toFixed(1)}s 彈走!`;
+        const lText = tr('luna_push_timer', { s: lunaPushRemaining.toFixed(1) });
         if (hudCache.lunaPushText !== lText) {
           hudCache.lunaPushText = lText;
           el.lunaPushTimer.textContent = lText;
@@ -4853,8 +4990,8 @@
           cls: 'status-chip-shield',
           bg: '#FEF08A',
           color: '#713F12',
-          text: `🪵 木天蓼無敵×1.5 ${fmtHalf(toyShieldTimer)}s`,
-          flyerText: '🪵 木天蓼狂喜!'
+          text: tr('chip_toy_shield', { s: fmtHalf(toyShieldTimer) }),
+          flyerText: tr('flyer_toy_shield')
         });
       }
       if (toySlowTrapsTimer > 0) {
@@ -4863,8 +5000,8 @@
           cls: 'status-chip-rush',
           bg: '#B8F566',
           color: '#14532D',
-          text: `🌿 陷阱減速 ${fmtHalf(toySlowTrapsTimer)}s`,
-          flyerText: '🌿 貓草淨化!'
+          text: tr('chip_toy_slow', { s: fmtHalf(toySlowTrapsTimer) }),
+          flyerText: tr('flyer_toy_slow')
         });
       }
       if (shieldActive) {
@@ -4873,8 +5010,8 @@
           cls: 'status-chip-shield',
           bg: '#BAE6FD',
           color: '#0C4A6E',
-          text: '🛡️ 護盾就緒',
-          flyerText: '🛡️ 護盾就緒!'
+          text: tr('chip_shield_ready'),
+          flyerText: tr('flyer_shield_ready')
         });
       }
       if (reverseTimer > 0) {
@@ -4883,8 +5020,8 @@
           cls: 'status-chip-reverse',
           bg: '#7C3AED',
           color: '#FFFFFF',
-          text: `混亂反向 ${fmtHalf(reverseTimer)}s`,
-          flyerText: '?! 混亂反向!'
+          text: tr('chip_reverse', { s: fmtHalf(reverseTimer) }),
+          flyerText: tr('flyer_reverse')
         });
       }
       if (stunTimer > 0) {
@@ -4893,8 +5030,8 @@
           cls: '',
           bg: '#FF2E63',
           color: '#FFFFFF',
-          text: `暈眩 ${fmtHalf(stunTimer)}s`,
-          flyerText: 'X_X 暈眩中!'
+          text: tr('chip_stun', { s: fmtHalf(stunTimer) }),
+          flyerText: tr('flyer_stun')
         });
       }
       if (pantTimer > 0) {
@@ -4903,8 +5040,8 @@
           cls: 'status-chip-pant',
           bg: '#FED7AA',
           color: '#9A3412',
-          text: `喘氣 ${fmtHalf(pantTimer)}s`,
-          flyerText: '😮‍💨 喘氣減速!'
+          text: tr('chip_pant', { s: fmtHalf(pantTimer) }),
+          flyerText: tr('flyer_pant')
         });
       }
       if (turboActiveTimer > 0) {
@@ -4914,7 +5051,7 @@
           bg: '#FFD93D',
           color: '#1A1A1A',
           text: `🌈 COMBO ${fmtHalf(turboActiveTimer)}s`,
-          flyerText: `${catStats.turboName}`
+          flyerText: catLoc(state.selectedCat, 'turboName', catStats.turboName)
         });
       }
       const aliveCloneCount = shadowClones.filter((c) => c.alive).length;
@@ -4924,8 +5061,8 @@
           cls: 'status-chip-turbo',
           bg: '#312E81',
           color: '#E0E7FF',
-          text: `👤 分身 ×${aliveCloneCount}`,
-          flyerText: '👤 暗影分身 ×3!'
+          text: tr('chip_clones', { n: aliveCloneCount }),
+          flyerText: tr('flyer_clones')
         });
       }
       if (calmSnapTimer > 0) {
@@ -4934,8 +5071,8 @@
           cls: '',
           bg: '#CBD5E1',
           color: '#1E293B',
-          text: '💧 回復平靜',
-          flyerText: '💧 回復平靜…'
+          text: tr('chip_calm'),
+          flyerText: tr('flyer_calm')
         });
       }
       if (slowTimer > 0) {
@@ -4944,19 +5081,20 @@
           cls: 'status-chip-slow',
           bg: '#C4B5FD',
           color: '#1A1A1A',
-          text: `毛球減速 ${fmtHalf(slowTimer)}s`,
-          flyerText: '毛球減速!'
+          text: tr('chip_slow', { s: fmtHalf(slowTimer) }),
+          flyerText: tr('flyer_slow')
         });
       }
       if (state.selectedCat === 'milo' && miloFatStage >= 1) {
         const stInfo = MILO_FAT_STAGES[miloFatStage - 1];
+        const fatLbl = fatLabelLoc(miloFatStage - 1);
         chipDefs.push({
           key: `fat${miloFatStage}`,
           cls: 'status-chip-fat',
           bg: '#FFEDD5',
           color: '#9A3412',
-          text: `🍊 ${stInfo.label} -${stInfo.slowPct}%`,
-          flyerText: `布丁${stInfo.label} -${stInfo.slowPct}%!`
+          text: `🍊 ${fatLbl} -${stInfo.slowPct}%`,
+          flyerText: tr('flyer_fat', { label: fatLbl, pct: stInfo.slowPct })
         });
       }
       if (state.selectedCat === 'maine' && maineImmuneCount > 0) {
@@ -4966,8 +5104,8 @@
           cls: '',
           bg: '#E2E8F0',
           color: '#334155',
-          text: `🛡️ 免疫×${maineImmuneCount} (要${reqCans}罐)`,
-          flyerText: `厚毛免疫！要 ${reqCans} 罐!`
+          text: tr('chip_maine_immune', { n: maineImmuneCount, req: reqCans }),
+          flyerText: tr('flyer_maine_immune', { req: reqCans })
         });
       }
       const spdBoost = !isIntroRound ? getTimeSpeedBoost(survivalSec) : 1.0;
@@ -4977,8 +5115,8 @@
           cls: '',
           bg: '#FFE4E6',
           color: '#BE123C',
-          text: `🔥 加速 ×${spdBoost}`,
-          flyerText: `🔥 跌落速度 ×${spdBoost}!`
+          text: tr('chip_speed_boost', { m: spdBoost }),
+          flyerText: tr('flyer_speed_boost', { m: spdBoost })
         });
       }
 
@@ -5076,7 +5214,9 @@
       const secs = Math.ceil(Math.max(0, introExplainTimer));
       if (el.introCountdownPill) el.introCountdownPill.textContent = `${secs}s`;
       if (el.btnIntroNext) {
-        el.btnIntroNext.textContent = introStep >= 8 ? `▶ 繼續遊戲 (${secs}s)` : `▶ 繼續 (${secs}s)`;
+        el.btnIntroNext.textContent = introStep >= 8
+          ? tr('intro_continue_game', { s: secs })
+          : tr('intro_continue', { s: secs });
       }
       if (passiveBannerTimer > 0) {
         if (el.passiveCalloutBanner) el.passiveCalloutBanner.classList.add('above-explain');
@@ -5135,23 +5275,23 @@
       }
       if (survivalSec >= 15 && !phase15Announced) {
         phase15Announced = true;
-        showFlashBanner('⚡ 難度提升！', '', 2200);
+        showFlashBanner(tr('banner_diff_up'), '', 2200);
       }
       if (survivalSec >= 35 && !phase35Announced) {
         phase35Announced = true;
-        showFlashBanner('🔥 高速警戒！', 'pink', 2300);
+        showFlashBanner(tr('banner_high_speed'), 'pink', 2300);
       }
       if (survivalSec >= 45 && !phase45Announced) {
         phase45Announced = true;
-        showFlashBanner('🔥 45秒加速！跌落速度 +50%！', 'pink', 2600);
+        showFlashBanner(tr('banner_45s'), 'pink', 2600);
       }
       if (survivalSec >= 60 && !phase60Announced) {
         phase60Announced = true;
-        showFlashBanner('👑 一分鐘倖存貓達成！', 'pink', 2600);
+        showFlashBanner(tr('banner_60s'), 'pink', 2600);
       }
       if (survivalSec >= 75 && !phase75Announced) {
         phase75Announced = true;
-        showFlashBanner('⚡ 75秒再加速！跌落速度再 +50%！', 'pink', 2600);
+        showFlashBanner(tr('banner_75s'), 'pink', 2600);
       }
     }
 
@@ -5217,7 +5357,7 @@
         shieldActive = true;
         shieldCooldown = 0;
         RetroAudio.playShieldBlock();
-        spawnPopup(catX, getFloorY() - 78, '🛡️ 護盾就緒!', '#0284C7', false, 2.2);
+        spawnPopup(catX, getFloorY() - 78, tr('popup_shield_ready'), '#0284C7', false, 2.2);
       }
     }
 
@@ -5277,7 +5417,7 @@
       }
       if (catStamina <= 0) {
         pantTimer = 1.6;
-        spawnPopup(catX, getFloorY() - 76, '😮‍💨 喘氣!', '#EA580C', false, 2.1);
+        spawnPopup(catX, getFloorY() - 76, tr('popup_pant'), '#EA580C', false, 2.1);
       }
     }
 
@@ -5339,7 +5479,7 @@
           beginIntroStepPrompt(introStep);
         }
       } else if (introStep <= 5) {
-        const stepObj = INTRO_STEPS[introStep];
+        const stepObj = introStepLoc(introStep);
         introStepElapsed += dt;
         introSpawnTimer -= dt;
         const activeCount = items.filter((it) => (
@@ -5385,7 +5525,7 @@
               spawnItem('onion', catX, 0, {
                 isGiant: true,
                 forcedSpeed: 340,
-                introTag: '⚠️ 3倍大陷阱!'
+                introTag: tr('intro_giant_tag')
               });
               introComboGiantSpawned = true;
               introComboGiantTimer = 0.25;
@@ -5419,7 +5559,7 @@
             introStep = 8;
             introDone = true;
             introExplainTimer = INTRO_EXPLAIN_DURATION;
-            const st8 = INTRO_STEPS[7];
+            const st8 = introStepLoc(7);
             showIntroBanner({
               stepLabel: st8.stepLabel,
               name: st8.name,
@@ -5635,8 +5775,9 @@
           if (it.vx) it.vx *= Math.max(0, 1 - dt * 5.0);
           drawX = it.x + Math.sin(it.wobblePhase) * it.wobbleAmp;
         } else if (matchesStep && introTrapDemoTimer <= 0 && it.y > 0) {
-          if (it.introQueueStep === introStep && INTRO_STEPS[introStep].tag) {
-            it.introTag = INTRO_STEPS[introStep].tag;
+          const stTagObj = introStepLoc(introStep);
+          if (it.introQueueStep === introStep && stTagObj && stTagObj.tag) {
+            it.introTag = stTagObj.tag;
           }
           const targetX = introStep === 0
             ? clamp(catRect.cx + (it.introOffsetX || 0), 32, viewW - 32)
@@ -5659,7 +5800,7 @@
       if (inComboTime && state.selectedCat === 'luna' && it.y >= -20) {
         if (!lunaSuctionNotified && it.y > 0) {
           lunaSuctionNotified = true;
-          spawnPassiveCallout('黑洞吸力');
+          spawnPassiveCallout(tr('passive_luna_suction'));
         }
         if (!isHazard && it.type !== 'heart' && it.y > 0) {
           const dxPull = catRect.cx - it.x;
@@ -5707,8 +5848,8 @@
             RetroAudio.playTrapBounce();
             spawnShockwave(drawX, it.y, '#FFD93D', 54);
             spawnBurst(drawX, it.y, ['#FFD93D', '#FF5BB2', '#FFFFFF'], 10, true);
-            spawnPassiveCallout('陷阱變金罐');
-            spawnPopup(drawX, it.y - 28, '✨ 變金罐直接食埋!', '#D97706', true, 2.2);
+            spawnPassiveCallout(tr('passive_mochi_gold'));
+            spawnPopup(drawX, it.y - 28, tr('popup_mochi_gold'), '#D97706', true, 2.2);
             handleCatch(it);
             const ci = items.indexOf(it);
             if (ci >= 0) items.splice(ci, 1);
@@ -6036,7 +6177,7 @@
         ctx.font = '900 11px "Noto Sans TC", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('⚠ 3×大陷阱', wx, wy + 1, 80);
+        ctx.fillText(tr('canvas_giant_warn'), wx, wy + 1, 80);
       } else if (w.kind === 'heart') {
         ctx.fillStyle = '#FF5BB2';
         ctx.fillRect(wx - 32, wy - 13, 64, 26);
@@ -6531,7 +6672,7 @@
       ctx.font = '900 11px "Noto Sans TC", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('?! 反向!', Math.round(catRect.cx), by + 11);
+      ctx.fillText(tr('canvas_reverse'), Math.round(catRect.cx), by + 11);
     } else if (pantTimer > 0) {
       const bx = Math.round(catRect.cx - 34);
       const by = Math.round(catRect.drawY - 34);
@@ -6552,7 +6693,7 @@
       ctx.font = '900 11px "Noto Sans TC", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('😮‍💨 喘氣!', Math.round(catRect.cx), by + 11);
+      ctx.fillText(tr('canvas_pant'), Math.round(catRect.cx), by + 11);
     }
 
     // 7. Particles
@@ -6802,17 +6943,28 @@
       isNormalRound: true
     });
     const newlyTitles = Array.isArray(summary.newlyUnlockedTitles) ? summary.newlyUnlockedTitles : [];
-    const highlightTitle = newlyTitles.length > 0 ? newlyTitles[0].name : '';
+    const highlightTitleObj = newlyTitles.length > 0 ? newlyTitles[0] : null;
+    const highlightTitle = highlightTitleObj ? titleLoc(highlightTitleObj, 'name') : '';
 
     lastRoundSummary = {
       playerName,
       catId: state.selectedCat,
-      catName: catStats.name,
+      catName: catLoc(state.selectedCat, 'name', catStats.name),
       score,
       rankTitle,
       maxCombo,
       survivalSec: finalSurvivalSec,
       highlightTitle,
+      highlightTitleId: highlightTitleObj ? highlightTitleObj.id : '',
+      newlyTitleIds: newlyTitles.map((t) => t.id),
+      newlyTitleFallbacks: newlyTitles.reduce((acc, t) => { acc[t.id] = t.name; return acc; }, {}),
+      hpBonusScore,
+      previousHighScore: summary.previousHighScore,
+      bonusFish: summary.bonusFish,
+      totalFish: summary.totalFish,
+      newlyUnlockedBadges: Array.isArray(summary.newlyUnlockedBadges) ? summary.newlyUnlockedBadges : [],
+      newlyUnlockedBadgeIds: Array.isArray(summary.newlyUnlockedBadgeIds) ? summary.newlyUnlockedBadgeIds : [],
+      closestBadgeHook: summary.closestBadgeHook || null,
       earnedFish: summary.earnedFish,
       isNewRecord: summary.isNewRecord
     };
@@ -6827,9 +6979,7 @@
       is_new_record: summary.isNewRecord ? 1 : 0
     });
 
-    if (el.gameoverTitleText) {
-      el.gameoverTitleText.textContent = `${catStats.name} Game Over`;
-    }
+    renderGameOverModalCopy();
 
     // Prepare a guaranteed-different Mood for the next game or Home visit
     rollNextMood();
@@ -6837,74 +6987,177 @@
 
     RetroAudio.playGameOver(summary.isNewRecord);
 
-    if (el.resultPlayerLine) {
-      el.resultPlayerLine.textContent = hpBonusScore > 0
-        ? `👤 ${playerName} 嘅戰績（生命+${hpBonusScore}分）`
-        : `👤 ${playerName} 嘅戰績`;
-    }
-
     renderResultCat(summary.isNewRecord || score >= 151);
-
-    if (el.resultScore) el.resultScore.textContent = String(score);
-    if (el.resultSurvivePill) el.resultSurvivePill.textContent = `⏱ ${finalSurvivalSec}s`;
-    if (el.resultRank) el.resultRank.textContent = rankTitle;
-    if (el.resultTitleUnlock) {
-      if (newlyTitles.length > 0) {
-        el.resultTitleUnlock.classList.remove('hidden');
-        el.resultTitleUnlock.textContent = `🏆 新稱號解鎖：${newlyTitles.map((t) => `「${t.name}」`).join(' ')}`;
-      } else {
-        el.resultTitleUnlock.classList.add('hidden');
-      }
-    }
-    if (el.resultFishEarned) {
-      el.resultFishEarned.textContent = summary.bonusFish > 0
-        ? `+${summary.earnedFish}（連加成 +${summary.bonusFish}）`
-        : `+${summary.earnedFish}`;
-    }
-    if (el.resultFishTotal) el.resultFishTotal.textContent = `總數 ${summary.totalFish}`;
-
-    if (el.nearmissBox) {
-      if (summary.isNewRecord && summary.previousHighScore > 0) {
-        el.nearmissBox.textContent = '🎉 破個人紀錄！';
-        el.nearmissBox.classList.add('new-record');
-      } else if (summary.isNewRecord) {
-        el.nearmissBox.textContent = '🎉 第一次創紀錄！';
-        el.nearmissBox.classList.add('new-record');
-      } else if (score === summary.previousHighScore) {
-        el.nearmissBox.textContent = '打和紀錄！差 1 分就破紀錄！';
-        el.nearmissBox.classList.remove('new-record');
-      } else {
-        el.nearmissBox.textContent = `差 ${summary.previousHighScore - score} 分就破紀錄！`;
-        el.nearmissBox.classList.remove('new-record');
-      }
-    }
-
-    if (el.badgeHookBox) {
-      const hook = summary.closestBadgeHook;
-      if (el.badgeNewTag) {
-        if (summary.newlyUnlockedBadges.length > 0) {
-          el.badgeNewTag.textContent = `★ 解鎖咗：${summary.newlyUnlockedBadges[0]}`;
-          el.badgeNewTag.classList.remove('hidden');
-        } else {
-          el.badgeNewTag.classList.add('hidden');
-        }
-      }
-      if (hook) {
-        if (el.badgeHookLabel) el.badgeHookLabel.textContent = `徽章：${hook.label}`;
-        if (el.badgeHookCount) el.badgeHookCount.textContent = `${hook.current}/${hook.target}`;
-        if (el.badgeHookFill) el.badgeHookFill.style.width = `${hook.percent}%`;
-      } else {
-        if (el.badgeHookLabel) el.badgeHookLabel.textContent = '🏆 全部徽章解鎖晒啦！';
-        if (el.badgeHookCount) el.badgeHookCount.textContent = 'MAX';
-        if (el.badgeHookFill) el.badgeHookFill.style.width = '100%';
-      }
-    }
 
     if (el.btnKofi) {
       el.btnKofi.setAttribute('href', getKofiUrl());
     }
 
     el.gameoverModal.classList.remove('hidden');
+  }
+
+  function renderGameOverModalCopy() {
+    if (!lastRoundSummary) return;
+    const catName = catLoc(lastRoundSummary.catId, 'name', lastRoundSummary.catName);
+    const rankTitle = GameStorage.getRankTitle(lastRoundSummary.score);
+    const dispPlayer = lastRoundSummary.playerName || getDisplayName();
+    lastRoundSummary.catName = catName;
+    lastRoundSummary.rankTitle = rankTitle;
+    if (lastRoundSummary.highlightTitleId) {
+      const tFallback = (lastRoundSummary.newlyTitleFallbacks && lastRoundSummary.newlyTitleFallbacks[lastRoundSummary.highlightTitleId]) || lastRoundSummary.highlightTitle;
+      lastRoundSummary.highlightTitle = titleLoc({ id: lastRoundSummary.highlightTitleId, name: tFallback }, 'name');
+    }
+
+    if (el.gameoverTitleText) {
+      el.gameoverTitleText.textContent = tr('gameover_title', { cat: catName }, `${catName} Game Over`);
+    }
+    if (el.resultPlayerLine) {
+      el.resultPlayerLine.textContent = (lastRoundSummary.hpBonusScore || 0) > 0
+        ? tr('result_player_bonus', { name: dispPlayer, hp: lastRoundSummary.hpBonusScore })
+        : tr('result_player', { name: dispPlayer });
+    }
+    if (el.resultScore) el.resultScore.textContent = String(lastRoundSummary.score);
+    if (el.resultSurvivePill) el.resultSurvivePill.textContent = `⏱ ${lastRoundSummary.survivalSec || 0}s`;
+    if (el.resultRank) el.resultRank.textContent = rankTitle;
+    if (el.resultTitleUnlock) {
+      const titleIds = Array.isArray(lastRoundSummary.newlyTitleIds) ? lastRoundSummary.newlyTitleIds : [];
+      if (titleIds.length > 0) {
+        const names = titleIds.map((id) => {
+          const fb = (lastRoundSummary.newlyTitleFallbacks && lastRoundSummary.newlyTitleFallbacks[id]) || id;
+          const nm = titleLoc({ id, name: fb }, 'name');
+          return isEnLang() ? `"${nm}"` : `「${nm}」`;
+        }).join(' ');
+        el.resultTitleUnlock.classList.remove('hidden');
+        el.resultTitleUnlock.textContent = tr('result_title_unlock', { titles: names });
+      } else {
+        el.resultTitleUnlock.classList.add('hidden');
+      }
+    }
+    if (el.resultFishEarned) {
+      el.resultFishEarned.textContent = (lastRoundSummary.bonusFish || 0) > 0
+        ? tr('result_fish_with_bonus', { earned: lastRoundSummary.earnedFish, bonus: lastRoundSummary.bonusFish })
+        : `+${lastRoundSummary.earnedFish}`;
+    }
+    const latestTotalFish = GameStorage.getState ? GameStorage.getState().totalFish : (lastRoundSummary.totalFish || 0);
+    if (el.resultFishTotal) el.resultFishTotal.textContent = tr('fish_total', { n: latestTotalFish });
+
+    if (el.nearmissBox) {
+      const prevHigh = Number(lastRoundSummary.previousHighScore) || 0;
+      const sc = Number(lastRoundSummary.score) || 0;
+      if (lastRoundSummary.isNewRecord && prevHigh > 0) {
+        el.nearmissBox.textContent = tr('result_new_record');
+        el.nearmissBox.classList.add('new-record');
+      } else if (lastRoundSummary.isNewRecord) {
+        el.nearmissBox.textContent = tr('result_first_record');
+        el.nearmissBox.classList.add('new-record');
+      } else if (sc === prevHigh) {
+        el.nearmissBox.textContent = tr('result_tie_record');
+        el.nearmissBox.classList.remove('new-record');
+      } else {
+        el.nearmissBox.textContent = tr('result_near_miss', { diff: prevHigh - sc });
+        el.nearmissBox.classList.remove('new-record');
+      }
+    }
+
+    if (el.badgeHookBox) {
+      const hook = lastRoundSummary.closestBadgeHook;
+      if (el.badgeNewTag) {
+        const badgeIds = Array.isArray(lastRoundSummary.newlyUnlockedBadgeIds) ? lastRoundSummary.newlyUnlockedBadgeIds : [];
+        const badgeNames = Array.isArray(lastRoundSummary.newlyUnlockedBadges) ? lastRoundSummary.newlyUnlockedBadges : [];
+        if (badgeIds.length > 0 || badgeNames.length > 0) {
+          const bLabel = badgeIds.length > 0 ? badgeLabelLoc(badgeIds[0], badgeNames[0]) : badgeNames[0];
+          el.badgeNewTag.textContent = tr('result_badge_unlocked', { label: bLabel });
+          el.badgeNewTag.classList.remove('hidden');
+        } else {
+          el.badgeNewTag.classList.add('hidden');
+        }
+      }
+      if (hook) {
+        const hLabel = badgeLabelLoc(hook.id, hook.label);
+        if (el.badgeHookLabel) el.badgeHookLabel.textContent = tr('result_badge_label', { label: hLabel });
+        if (el.badgeHookCount) el.badgeHookCount.textContent = `${hook.current}/${hook.target}`;
+        if (el.badgeHookFill) el.badgeHookFill.style.width = `${hook.percent}%`;
+      } else {
+        if (el.badgeHookLabel) el.badgeHookLabel.textContent = tr('result_all_badges');
+        if (el.badgeHookCount) el.badgeHookCount.textContent = 'MAX';
+        if (el.badgeHookFill) el.badgeHookFill.style.width = '100%';
+      }
+    }
+  }
+
+  function refreshLanguageUI() {
+    syncStartScreenUI();
+    updatePreviewCanvases();
+    syncToyButtonIcon();
+    updateHud();
+    renderHudHearts();
+    if (el.catShopModal && !el.catShopModal.classList.contains('hidden')) renderCatShop();
+    if (el.toyShopModal && !el.toyShopModal.classList.contains('hidden')) renderToyShop();
+    if (el.titlesModal && !el.titlesModal.classList.contains('hidden')) renderTitlesModal();
+    if (homeGuideOpen) renderHomeGuide();
+    if (el.welcomeModal && !el.welcomeModal.classList.contains('hidden')) {
+      if (el.welcomeIntroBanner && welcomePostIntroMode && lastPostIntroInfo) {
+        el.welcomeIntroBanner.textContent = tr('welcome_intro_banner', {
+          score: lastPostIntroInfo.score,
+          fish: lastPostIntroInfo.earnedFish
+        });
+      }
+      if (el.btnWelcomeSubmit) {
+        const st = GameStorage.getState();
+        el.btnWelcomeSubmit.textContent = welcomePostIntroMode
+          ? tr('enter_home_btn')
+          : (st.playerName ? tr('save_btn') : tr('confirm_btn'));
+      }
+    }
+    if (el.pauseModal && !el.pauseModal.classList.contains('hidden') && el.pauseStatsLine) {
+      el.pauseStatsLine.textContent = `SCORE ${score} ｜ ⏱ ${Math.floor(survivalSec)}s ｜ ❤️ ${hp}/${maxBaseHp}`;
+    }
+    if (el.gameoverModal && !el.gameoverModal.classList.contains('hidden')) {
+      renderGameOverModalCopy();
+    }
+    if (isIntroRound && el.introTrapCard && !el.introTrapCard.classList.contains('hidden')) {
+      if (introExplainTimer > 0) {
+        const expIdx = Math.max(0, Math.min(INTRO_STEPS.length - 1, introStep - 1));
+        const stObj = introStepLoc(expIdx);
+        if (stObj) {
+          showIntroBanner({
+            stepLabel: stObj.stepLabel,
+            name: stObj.name,
+            explainLines: stObj.explainLines,
+            text: stObj.explain,
+            sprite: stObj.sprite,
+            sprite2: stObj.sprite2 || (expIdx === 6 ? 'item_onion' : null),
+            isExplain: true
+          });
+        }
+      } else if (introTrapDemoTimer <= 0 && introStep >= 0 && introStep < INTRO_STEPS.length) {
+        if (introStep === 6 && introComboPhase === 'active_giant') {
+          const st7 = introStepLoc(6);
+          showIntroBanner({
+            stepLabel: st7.stepLabel,
+            name: st7.name,
+            text: tr('intro_combo_active_text'),
+            sprite: 'item_onion',
+            isExplain: false
+          });
+        } else {
+          showIntroStepPrompt(introStep);
+        }
+      }
+    }
+    if (isIntroRound && Array.isArray(items)) {
+      items.forEach((it) => {
+        if (it.introQueueStep === introStep) {
+          const stCur = introStepLoc(introStep);
+          if (stCur && stCur.tag) it.introTag = stCur.tag;
+        } else if (it.isGiant && it.introTag) {
+          it.introTag = tr('intro_giant_tag');
+        }
+      });
+    }
+    if (global.CosmeticsUI && global.CosmeticsUI.refreshLanguage) {
+      global.CosmeticsUI.refreshLanguage();
+    }
   }
 
   function frame(now) {
@@ -6976,6 +7229,7 @@
 
   function boot() {
     cacheDom();
+    if (global.GameI18n && global.GameI18n.applyDom) global.GameI18n.applyDom();
     initBackdropEntities();
     const state = GameStorage.load();
     viewingCatId = state.selectedCat || 'milo';
@@ -6992,11 +7246,14 @@
           syncStartScreenUI();
           updatePreviewCanvases();
           if (mode === 'gameover') {
-            if (el.resultFishTotal) el.resultFishTotal.textContent = `總數 ${st.totalFish}`;
+            if (el.resultFishTotal) el.resultFishTotal.textContent = tr('fish_total', { n: st.totalFish });
             renderResultCat(lastRoundSummary.isNewRecord || lastRoundSummary.score >= 151);
           }
         }
       });
+    }
+    if (global.GameI18n && global.GameI18n.onChange) {
+      global.GameI18n.onChange(refreshLanguageUI);
     }
     bindWelcomeAndHelpEvents();
     bindStartEvents();
@@ -7038,6 +7295,8 @@
 
     // Lightweight non-UI debug hook for automated QA
     global.__GAME_DEBUG__ = {
+      lang: () => (global.GameI18n ? global.GameI18n.getLang() : 'zh'),
+      setLang: (l) => (global.GameI18n ? global.GameI18n.setLang(l) : 'zh'),
       getState: () => {
         const st = GameStorage.getState();
         return {
@@ -7074,13 +7333,16 @@
           introPendingTrapBuff,
           maineMaxRequiredCans: 6,
           lunaTurboScoreMult: CAT_STATS.luna.turboScoreMult,
-          introSteps: INTRO_STEPS.map((s) => ({
-            id: s.id,
-            targetType: s.targetType,
-            stepLabel: s.stepLabel,
-            prompt: s.prompt,
-            tag: s.tag
-          })),
+          introSteps: INTRO_STEPS.map((s, idx) => {
+            const loc = introStepLoc(idx) || s;
+            return {
+              id: s.id,
+              targetType: s.targetType,
+              stepLabel: loc.stepLabel,
+              prompt: loc.prompt,
+              tag: loc.tag
+            };
+          }),
           catBlinkTimer,
           teaserCooldownSec: TEASER_COOLDOWN_SEC,
           hp,
@@ -7127,7 +7389,7 @@
           maineRequiredCans: getMaineRequiredCans(),
           homeGuideOpen,
           homeGuideStep,
-          homeGuideSteps: HOME_GUIDE_STEPS.map((s) => ({ targetId: s.targetId, pos: s.pos, title: s.title })),
+          homeGuideSteps: HOME_GUIDE_STEPS.map((s, idx) => ({ targetId: s.targetId, pos: s.pos, title: (homeGuideStepLoc(idx) || s).title })),
           timeSpeedBoost: getTimeSpeedBoost(survivalSec),
           hasSeenLunaPushPrompt: Boolean(st.hasSeenLunaPushPrompt),
           currentSeason,

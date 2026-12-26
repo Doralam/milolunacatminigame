@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-lang="zh">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -7,9 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <title>罐罐大作戰 | 復古 Y2K 像素手機遊戲</title>
-  <meta name="description" content="無盡 3 心生存制復古 Y2K 像素貓貓接零食手機遊戲！追移動金罐頭充 Turbo，避開洋蔥、毛球、反向朱古力同壞罐頭！" />
-  <meta property="og:title" content="罐罐大作戰" />
-  <meta property="og:description" content="無盡 3 心生存制復古 Y2K 像素貓貓接零食手機挑戰！" />
+  <meta name="description" content="無盡 3 顆愛心生存制復古 Y2K 像素貓咪接零食手機遊戲！追逐移動金罐頭充能 Turbo，避開洋蔥、毛球、反向巧克力與壞罐頭！" />
+  <meta property="og:title" content="罐罐大作戰 | Gold Can Chaos!" />
+  <meta property="og:description" content="無盡 3 顆愛心生存制復古 Y2K 像素貓咪接零食手機挑戰！" />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 10' shape-rendering='crispEdges'%3E%3Cpath fill='%231A1A1A' d='M2 0h3v1h1V0h3v1h1v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V2h1V1h1z'/%3E%3Cpath fill='%23FF5BB2' d='M2 1h2v1h1v1h1V2h1V1h2v1h1v3H9v1H8v1H7v1H6v1H5V8H4V7H3V6H2V5H1V2h1z'/%3E%3Crect fill='%23FFAED7' x='2' y='2' width='1' height='2'/%3E%3C/svg%3E" />
 
@@ -33,49 +33,50 @@
     };
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=34" />
+  <link rel="stylesheet" href="styles.css?v=35" />
 
   <script>
     // =====================================================================
-    // 在呢度修改你嘅 Ko-fi 打賞連結！
+    // 在此修改你的 Ko-fi 打賞連結！
     // =====================================================================
     const KOFI_URL = "https://ko-fi.com/wishyouallthebest";
   </script>
 </head>
 <body>
   <!-- Mobile-first full-height game shell -->
-  <main id="app-shell" role="application" aria-label="罐罐大作戰">
-    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=34" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
-    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=34" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+  <main id="app-shell" role="application" aria-label="罐罐大作戰" data-i18n-aria="app_name">
+    <audio id="bgm-menu-audio" src="audio/bgm-menu.wav?v=35" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
+    <audio id="bgm-play-audio" src="audio/bgm-play.wav?v=35" loop preload="auto" playsinline webkit-playsinline aria-hidden="true"></audio>
 
-    <!-- Persistent Top-Right Pause, Help & Sound Toggle Buttons -->
+    <!-- Persistent Top-Right Pause, Language Toggle, Help & Sound Toggle Buttons -->
     <div class="top-right-controls">
-      <button id="btn-pause" class="pause-btn hidden" type="button" aria-label="暫停遊戲" title="暫停">⏸</button>
-      <button id="btn-help" class="help-btn" type="button" aria-label="介面說明" title="介面說明">?</button>
-      <button id="btn-mute" class="mute-btn" type="button" aria-label="開關音樂同音效" aria-pressed="false">
+      <button id="btn-pause" class="pause-btn hidden" type="button" aria-label="暫停遊戲" title="暫停" data-i18n-aria="aria_pause" data-i18n-title="title_pause">⏸</button>
+      <button id="btn-lang-toggle" class="lang-btn" type="button" aria-label="Switch to English" title="Switch to English">EN</button>
+      <button id="btn-help" class="help-btn" type="button" aria-label="介面說明" title="介面說明" data-i18n-aria="aria_help" data-i18n-title="title_help">?</button>
+      <button id="btn-mute" class="mute-btn" type="button" aria-label="開關音樂與音效" aria-pressed="false" data-i18n-aria="aria_mute">
         <canvas id="mute-icon-canvas" width="24" height="24"></canvas>
       </button>
     </div>
-    <button id="audio-tap-hint" class="audio-tap-hint hidden" type="button" aria-label="撳一下開音樂">🔊 撳一下</button>
+    <button id="audio-tap-hint" class="audio-tap-hint hidden" type="button" aria-label="點擊開啟音樂" data-i18n="audio_tap_hint" data-i18n-aria="aria_tap_audio">🔊 點擊開啟</button>
 
     <!-- =================================================================
-         SCREEN 1: CLEAN UNIFIED HUB / START SCREEN (v12 罐罐大作戰)
+         SCREEN 1: CLEAN UNIFIED HUB / START SCREEN (v35 Bilingual Edition)
          ================================================================= -->
-    <section id="start-screen" class="screen-layer hidden" aria-label="開始畫面">
+    <section id="start-screen" class="screen-layer hidden" aria-label="開始畫面" data-i18n-aria="aria_start_screen">
       <div class="start-bg-clouds" aria-hidden="true">
         <div class="soft-cloud" style="width:120px;height:44px;top:14%;left:-16px;"></div>
         <div class="soft-cloud" style="width:140px;height:48px;top:24%;right:-20px;"></div>
       </div>
 
       <div class="start-content">
-        <!-- Row 1: Player Name + Fish (spaced cleanly left of top-right ? and mute buttons) -->
+        <!-- Row 1: Player Name + Fish (spaced cleanly left of top-right EN/?/mute buttons) -->
         <header class="start-top-stats">
-          <button id="btn-edit-name" class="stat-pill player-pill" type="button" title="改名">
+          <button id="btn-edit-name" class="stat-pill player-pill" type="button" title="更改名稱" data-i18n-title="title_edit_name">
             <span aria-hidden="true">👤</span>
-            <span id="start-player-name" class="player-name-text">玩家</span>
+            <span id="start-player-name" class="player-name-text" data-i18n="default_player_name">玩家</span>
             <span aria-hidden="true" style="font-size:10px;opacity:0.7;">✎</span>
           </button>
-          <div class="stat-pill" title="小魚乾">
+          <div class="stat-pill" title="小魚乾" data-i18n-title="title_fish">
             <canvas id="fish-icon-start" width="16" height="10"></canvas>
             <span id="start-total-fish" class="font-pixel" style="font-size:10px;">0</span>
           </div>
@@ -83,19 +84,19 @@
 
         <!-- Row 2: High Score + Clickable Breakthrough Titles Bar -->
         <div class="start-titles-bar">
-          <div class="stat-pill score-pill" title="個人最高分">
+          <div class="stat-pill score-pill" title="個人最高分" data-i18n-title="title_high_score">
             <span aria-hidden="true">🏆</span>
-            <span class="score-pill-label">最高分</span>
+            <span class="score-pill-label" data-i18n="high_score_label">最高分</span>
             <span id="start-high-score" class="font-pixel" style="font-size:10px;">0</span>
           </div>
-          <button id="btn-open-titles" class="stat-pill titles-pill start-titles-btn" type="button" aria-label="睇突破稱號" title="睇稱號">
+          <button id="btn-open-titles" class="stat-pill titles-pill start-titles-btn" type="button" aria-label="查看突破稱號" title="查看稱號" data-i18n-aria="aria_open_titles" data-i18n-title="title_open_titles">
             <span aria-hidden="true">🏅</span>
-            <span id="start-active-title" class="start-active-title">稱號圖鑑</span>
+            <span id="start-active-title" class="start-active-title" data-i18n="titles_catalog">稱號圖鑑</span>
             <span id="start-titles-count" class="titles-badge">0/11</span>
           </button>
         </div>
 
-        <!-- Custom Y2K Logo for 罐罐大作戰 -->
+        <!-- Custom Y2K Logo for 罐罐大作戰 / Gold Can Chaos! -->
         <div class="game-title-wrap">
           <svg class="game-logo-svg" viewBox="0 0 320 74" role="img" aria-label="罐罐大作戰">
             <defs>
@@ -109,15 +110,12 @@
                 <stop offset="100%" stop-color="#9EA6FF" />
               </linearGradient>
             </defs>
-            <!-- Backing ribbon with pixel shadow -->
             <rect x="22" y="16" width="280" height="48" rx="14" fill="#1A1A1A" />
             <rect x="18" y="12" width="280" height="48" rx="14" fill="url(#logoBadgeA)" stroke="#1A1A1A" stroke-width="4" />
-            <!-- Cute cat ears on ribbon top -->
             <path d="M52 14 L60 2 L72 14 Z" fill="#FFD93D" stroke="#1A1A1A" stroke-width="3.5" stroke-linejoin="round" />
             <path d="M58 12 L61 6 L66 12 Z" fill="#FF9EB5" />
             <path d="M244 14 L256 2 L264 14 Z" fill="#FFD93D" stroke="#1A1A1A" stroke-width="3.5" stroke-linejoin="round" />
             <path d="M250 12 L255 6 L258 12 Z" fill="#FF9EB5" />
-            <!-- Golden Can Emblem on left -->
             <g transform="translate(28, 17)">
               <rect x="2" y="8" width="28" height="27" rx="5" fill="#FFD93D" stroke="#1A1A1A" stroke-width="3" />
               <rect x="4" y="15" width="24" height="11" fill="#FF5BB2" />
@@ -127,12 +125,10 @@
               <ellipse cx="16" cy="7.5" rx="5" ry="2.2" fill="none" stroke="#1A1A1A" stroke-width="2" />
               <rect x="6" y="11" width="4" height="21" rx="2" fill="#FFFFFF" opacity="0.7" />
             </g>
-            <!-- Layered Rounded Bold Title Text (4-layer Fill OVER Stroke!) -->
-            <text x="177" y="47" text-anchor="middle" font-family="'Huninn', 'Zen Maru Gothic', 'PingFang HK', 'Noto Sans TC', sans-serif" font-weight="900" font-size="31" letter-spacing="2" fill="#1A1A1A" stroke="#1A1A1A" stroke-width="8.5" stroke-linejoin="round" stroke-linecap="round">罐罐大作戰</text>
-            <text x="176" y="45" text-anchor="middle" font-family="'Huninn', 'Zen Maru Gothic', 'PingFang HK', 'Noto Sans TC', sans-serif" font-weight="900" font-size="31" letter-spacing="2" fill="#1A1A1A" stroke="#1A1A1A" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="round">罐罐大作戰</text>
-            <text x="176" y="45" text-anchor="middle" font-family="'Huninn', 'Zen Maru Gothic', 'PingFang HK', 'Noto Sans TC', sans-serif" font-weight="900" font-size="31" letter-spacing="2" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">罐罐大作戰</text>
-            <text x="176" y="45" text-anchor="middle" font-family="'Huninn', 'Zen Maru Gothic', 'PingFang HK', 'Noto Sans TC', sans-serif" font-weight="900" font-size="31" letter-spacing="2" fill="url(#logoFillA)" stroke="none">罐罐大作戰</text>
-            <!-- Y2K 4-point sparkles -->
+            <text x="177" y="47" text-anchor="middle" font-family="'Huninn', 'Zen Maru Gothic', 'PingFang TC', 'Noto Sans TC', sans-serif" font-weight="900" font-size="31" letter-spacing="2" fill="#1A1A1A" stroke="#1A1A1A" stroke-width="8.5" stroke-linejoin="round" stroke-linecap="round">罐罐大作戰</text>
+            <text x="176" y="45" text-anchor="middle" font-family="'Huninn', 'Zen Maru Gothic', 'PingFang TC', 'Noto Sans TC', sans-serif" font-weight="900" font-size="31" letter-spacing="2" fill="#1A1A1A" stroke="#1A1A1A" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="round">罐罐大作戰</text>
+            <text x="176" y="45" text-anchor="middle" font-family="'Huninn', 'Zen Maru Gothic', 'PingFang TC', 'Noto Sans TC', sans-serif" font-weight="900" font-size="31" letter-spacing="2" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">罐罐大作戰</text>
+            <text x="176" y="45" text-anchor="middle" font-family="'Huninn', 'Zen Maru Gothic', 'PingFang TC', 'Noto Sans TC', sans-serif" font-weight="900" font-size="31" letter-spacing="2" fill="url(#logoFillA)" stroke="none">罐罐大作戰</text>
             <path d="M12 20 L15 26 L21 29 L15 32 L12 38 L9 32 L3 29 L9 26 Z" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.8" />
             <path d="M306 24 L309 30 L315 33 L309 36 L306 42 L303 36 L297 33 L303 30 Z" fill="#FFD93D" stroke="#1A1A1A" stroke-width="1.8" />
             <circle cx="292" cy="10" r="3" fill="#B8F566" stroke="#1A1A1A" stroke-width="1.5" />
@@ -145,33 +141,33 @@
           <span id="mood-text">布丁：雞肉乾 ×1.5</span>
         </div>
 
-        <!-- Hero Active Cat Showcase Card (2.5× enlarged cat + top-left 更換外觀!) -->
-        <div class="cat-hero-card" aria-label="使用中貓咪">
+        <!-- Hero Active Cat Showcase Card -->
+        <div class="cat-hero-card" aria-label="使用中貓咪" data-i18n-aria="aria_active_cat">
           <div class="hero-cat-stage">
-            <button id="btn-open-wardrobe" class="pixel-btn pixel-btn-white hero-wardrobe-btn" type="button" aria-label="更換外觀">
+            <button id="btn-open-wardrobe" class="pixel-btn pixel-btn-white hero-wardrobe-btn" type="button" aria-label="更換外觀" data-i18n-aria="aria_wardrobe">
               <canvas data-sprite-icon="icon_wardrobe" data-sprite-scale="1"></canvas>
-              <span>更換外觀</span>
+              <span data-i18n="wardrobe_btn">更換外觀</span>
               <span id="start-collection-count" class="hero-wardrobe-count">0/22</span>
             </button>
-            <button id="btn-feed-cat" class="pixel-btn pixel-btn-gold hero-feed-btn" type="button" aria-label="餵貓咪食魚乾（10 條）">
+            <button id="btn-feed-cat" class="pixel-btn pixel-btn-gold hero-feed-btn" type="button" aria-label="餵貓咪吃魚乾（10 條）" data-i18n-aria="aria_feed_cat">
               <canvas data-sprite-icon="icon_fish" data-sprite-scale="1"></canvas>
-              <span>餵魚乾</span>
+              <span data-i18n="feed_btn">餵魚乾</span>
               <span class="hero-feed-cost">-10</span>
             </button>
             <div id="home-cat-bubble" class="home-cat-bubble hidden" role="status" aria-live="polite"></div>
-            <span id="home-pet-hint" class="home-pet-hint" aria-hidden="true">✋ 摸吓主子</span>
-            <div id="featured-rest-badge" class="cat-rest-overlay hidden" role="status" aria-label="貓咪休息中">
-              <span class="cat-rest-stamp">休息中</span>
-              <span class="cat-rest-sub">💤 換過另一隻貓上場啦</span>
+            <span id="home-pet-hint" class="home-pet-hint" aria-hidden="true" data-i18n="pet_hint_normal">✋ 摸摸主子</span>
+            <div id="featured-rest-badge" class="cat-rest-overlay hidden" role="status" aria-label="貓咪休息中" data-i18n-aria="aria_cat_resting">
+              <span class="cat-rest-stamp" data-i18n="resting_stamp">休息中</span>
+              <span class="cat-rest-sub" data-i18n="resting_sub">💤 換另一隻貓上場吧</span>
             </div>
-            <canvas id="preview-active-cat" width="224" height="218" role="button" tabindex="0" aria-label="摸貓咪"></canvas>
+            <canvas id="preview-active-cat" width="224" height="218" role="button" tabindex="0" aria-label="撫摸貓咪" data-i18n-aria="aria_pet_cat"></canvas>
           </div>
           <div class="hero-cat-info">
             <div class="featured-name-row hero-name-row">
               <span id="featured-cat-name" class="featured-cat-name">布丁</span>
               <span id="featured-cat-breed" class="featured-cat-breed">橘貓</span>
             </div>
-            <div id="featured-cat-passive" class="featured-cat-passive">開局敏捷・Combo +0.5×（愈食愈圓分 3 段變慢）</div>
+            <div id="featured-cat-passive" class="featured-cat-passive">開局敏捷・Combo +0.5×（越吃越圓分 3 段變慢）</div>
             <div class="hero-tag-row">
               <span id="featured-cat-turbo" class="cat-turbo-tag milo">⚡ 閃電暴走</span>
               <span id="start-skill-summary" class="equipped-skill-strip hidden"></span>
@@ -179,46 +175,46 @@
           </div>
         </div>
 
-        <!-- Clean 3-Column Home Feature Row: 收買貓咪 + 貓玩具 + 扭蛋機 -->
-        <div class="home-feature-row home-feature-3col" aria-label="收買貓咪、貓玩具同扭蛋機">
-          <button id="btn-open-cat-shop" class="pixel-btn pixel-btn-white home-feature-card" type="button" aria-label="收買貓咪">
+        <!-- Clean 3-Column Home Feature Row: Cat Shop + Cat Toys + Gacha -->
+        <div class="home-feature-row home-feature-3col" aria-label="收買貓咪、貓玩具與扭蛋機" data-i18n-aria="aria_home_features">
+          <button id="btn-open-cat-shop" class="pixel-btn pixel-btn-white home-feature-card" type="button" aria-label="收買貓咪" data-i18n-aria="cat_shop_btn">
             <div class="home-feature-top">
               <canvas id="home-shop-cat-icon" width="32" height="32"></canvas>
             </div>
-            <span class="home-feature-title">收買貓咪</span>
+            <span class="home-feature-title" data-i18n="cat_shop_btn">收買貓咪</span>
             <span id="start-owned-cats-text" class="home-feature-sub">1/5 布丁</span>
           </button>
 
-          <button id="btn-open-toy-shop" class="pixel-btn pixel-btn-mint home-feature-card" type="button" aria-label="貓玩具店">
+          <button id="btn-open-toy-shop" class="pixel-btn pixel-btn-mint home-feature-card" type="button" aria-label="貓玩具店" data-i18n-aria="aria_toy_shop">
             <div class="home-feature-top">
               <canvas id="home-toy-icon" data-sprite-icon="toy_teaser" data-sprite-scale="2"></canvas>
             </div>
-            <span class="home-feature-title">貓玩具</span>
-            <span id="start-equipped-toy-text" class="home-feature-sub">買玩具</span>
+            <span class="home-feature-title" data-i18n="toy_shop_btn">貓玩具</span>
+            <span id="start-equipped-toy-text" class="home-feature-sub" data-i18n="buy_toy_sub">購買玩具</span>
           </button>
 
-          <button id="btn-open-gacha" class="pixel-btn pixel-btn-gold home-feature-card" type="button" aria-label="扭蛋機扭外觀">
+          <button id="btn-open-gacha" class="pixel-btn pixel-btn-gold home-feature-card" type="button" aria-label="扭蛋機抽外觀" data-i18n-aria="aria_gacha">
             <div class="home-feature-top">
               <canvas data-sprite-icon="icon_gacha" data-sprite-scale="2"></canvas>
             </div>
-            <span class="home-feature-title">扭蛋機</span>
+            <span class="home-feature-title" data-i18n="gacha_btn">扭蛋機</span>
             <span id="home-gacha-cost" class="home-feature-sub">45🐟</span>
           </button>
         </div>
 
         <!-- Primary Mobile CTA -->
-        <button id="btn-start" class="pixel-btn pixel-btn-pink" type="button">
+        <button id="btn-start" class="pixel-btn pixel-btn-pink" type="button" data-i18n="play_btn">
           ▶ 開始遊戲
         </button>
       </div>
 
-      <!-- v28 6-Step Home UI Guide Overlay (highlights 收買貓咪 / 貓玩具 / 扭蛋機 / 更換外觀 / 餵魚乾 / 摸貓咪) -->
-      <div id="home-guide-overlay" class="home-guide-overlay hidden" role="dialog" aria-modal="true" aria-label="主頁功能說明">
+      <!-- 6-Step Home UI Guide Overlay -->
+      <div id="home-guide-overlay" class="home-guide-overlay hidden" role="dialog" aria-modal="true" aria-label="主頁功能說明" data-i18n-aria="aria_home_guide">
         <div id="home-guide-card" class="home-guide-card">
           <span id="home-guide-arrow" class="home-guide-arrow" aria-hidden="true"></span>
           <div class="home-guide-header">
             <span id="home-guide-step-pill" class="intro-step-pill">介面說明 1/6</span>
-            <button id="btn-home-guide-skip" class="home-guide-skip-btn" type="button">跳過</button>
+            <button id="btn-home-guide-skip" class="home-guide-skip-btn" type="button" data-i18n="guide_skip">跳過</button>
           </div>
           <div class="home-guide-body">
             <div class="home-guide-icon-box">
@@ -230,26 +226,26 @@
             </div>
           </div>
           <div class="home-guide-footer">
-            <button id="btn-home-guide-prev" class="pixel-btn pixel-btn-white home-guide-nav-btn hidden" type="button">◀ 上一步</button>
-            <button id="btn-home-guide-next" class="pixel-btn pixel-btn-pink home-guide-nav-btn" type="button">下一步 ▶</button>
+            <button id="btn-home-guide-prev" class="pixel-btn pixel-btn-white home-guide-nav-btn hidden" type="button" data-i18n="guide_prev">◀ 上一步</button>
+            <button id="btn-home-guide-next" class="pixel-btn pixel-btn-pink home-guide-nav-btn" type="button" data-i18n="guide_next">下一步 ▶</button>
           </div>
         </div>
       </div>
     </section>
 
     <!-- =================================================================
-         SCREEN 2: GAMEPLAY CANVAS, INTRO START, RIGHT RAIL, CENTER TURBO & TAMAGOTCHI PAD
+         SCREEN 2: GAMEPLAY CANVAS, INTRO START, RIGHT RAIL, CENTER TURBO & PAD
          ================================================================= -->
-    <section id="game-screen" class="screen-layer" aria-label="遊戲畫面">
+    <section id="game-screen" class="screen-layer" aria-label="遊戲畫面" data-i18n-aria="aria_game_screen">
       <canvas id="game-canvas"></canvas>
       <div id="sprint-border" aria-hidden="true"></div>
       <div id="reverse-border" aria-hidden="true"></div>
       <div id="low-hp-alarm" aria-hidden="true">
-        <div class="low-hp-warn-pill">⚠️ 淨返最後一粒心！</div>
+        <div class="low-hp-warn-pill" data-i18n="low_hp_warn">⚠️ 剩下最後一顆愛心！</div>
       </div>
       <div id="passive-callout-banner" class="passive-callout-banner hidden" aria-live="polite">
         <span id="passive-callout-skill" class="passive-callout-skill"></span>
-        <span class="passive-callout-sub">被動觸發</span>
+        <span class="passive-callout-sub" data-i18n="passive_sub">被動觸發</span>
       </div>
       <div id="heart-damage-banner" class="heart-damage-banner hidden" role="status" aria-live="polite">
         <canvas id="heart-dmg-icon" width="22" height="20"></canvas>
@@ -267,7 +263,7 @@
         </div>
       </div>
 
-      <!-- First-Entry Instant-Play Overlay (live 布丁 & seasonal canvas behind) -->
+      <!-- First-Entry Instant-Play Overlay -->
       <div id="intro-start-overlay" class="intro-start-overlay hidden">
         <div class="intro-logo-box">
           <svg class="game-logo-svg intro-logo-svg" viewBox="0 0 320 74" role="img" aria-label="罐罐大作戰">
@@ -297,32 +293,31 @@
               <ellipse cx="16" cy="7.5" rx="5" ry="2.2" fill="none" stroke="#1A1A1A" stroke-width="2" />
               <rect x="6" y="11" width="4" height="21" rx="2" fill="#FFFFFF" opacity="0.7" />
             </g>
-            <!-- Layered Rounded Bold Title Text (4-layer Fill OVER Stroke!) -->
-            <text x="177" y="47" text-anchor="middle" font-family="'Huninn', 'Zen Maru Gothic', 'PingFang HK', 'Noto Sans TC', sans-serif" font-weight="900" font-size="31" letter-spacing="2" fill="#1A1A1A" stroke="#1A1A1A" stroke-width="8.5" stroke-linejoin="round" stroke-linecap="round">罐罐大作戰</text>
-            <text x="176" y="45" text-anchor="middle" font-family="'Huninn', 'Zen Maru Gothic', 'PingFang HK', 'Noto Sans TC', sans-serif" font-weight="900" font-size="31" letter-spacing="2" fill="#1A1A1A" stroke="#1A1A1A" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="round">罐罐大作戰</text>
-            <text x="176" y="45" text-anchor="middle" font-family="'Huninn', 'Zen Maru Gothic', 'PingFang HK', 'Noto Sans TC', sans-serif" font-weight="900" font-size="31" letter-spacing="2" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">罐罐大作戰</text>
-            <text x="176" y="45" text-anchor="middle" font-family="'Huninn', 'Zen Maru Gothic', 'PingFang HK', 'Noto Sans TC', sans-serif" font-weight="900" font-size="31" letter-spacing="2" fill="url(#logoFillB)" stroke="none">罐罐大作戰</text>
+            <text x="177" y="47" text-anchor="middle" font-family="'Huninn', 'Zen Maru Gothic', 'PingFang TC', 'Noto Sans TC', sans-serif" font-weight="900" font-size="31" letter-spacing="2" fill="#1A1A1A" stroke="#1A1A1A" stroke-width="8.5" stroke-linejoin="round" stroke-linecap="round">罐罐大作戰</text>
+            <text x="176" y="45" text-anchor="middle" font-family="'Huninn', 'Zen Maru Gothic', 'PingFang TC', 'Noto Sans TC', sans-serif" font-weight="900" font-size="31" letter-spacing="2" fill="#1A1A1A" stroke="#1A1A1A" stroke-width="7.5" stroke-linejoin="round" stroke-linecap="round">罐罐大作戰</text>
+            <text x="176" y="45" text-anchor="middle" font-family="'Huninn', 'Zen Maru Gothic', 'PingFang TC', 'Noto Sans TC', sans-serif" font-weight="900" font-size="31" letter-spacing="2" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">罐罐大作戰</text>
+            <text x="176" y="45" text-anchor="middle" font-family="'Huninn', 'Zen Maru Gothic', 'PingFang TC', 'Noto Sans TC', sans-serif" font-weight="900" font-size="31" letter-spacing="2" fill="url(#logoFillB)" stroke="none">罐罐大作戰</text>
             <path d="M12 20 L15 26 L21 29 L15 32 L12 38 L9 32 L3 29 L9 26 Z" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.8" />
             <path d="M306 24 L309 30 L315 33 L309 36 L306 42 L303 36 L297 33 L303 30 Z" fill="#FFD93D" stroke="#1A1A1A" stroke-width="1.8" />
             <circle cx="292" cy="10" r="3" fill="#B8F566" stroke="#1A1A1A" stroke-width="1.5" />
           </svg>
         </div>
-        <div id="intro-start-heading" class="intro-start-heading">開始教學</div>
-        <button id="btn-intro-start" class="pixel-btn pixel-btn-pink intro-start-btn" type="button" aria-label="開始教學">
+        <div id="intro-start-heading" class="intro-start-heading" data-i18n="intro_start_heading">開始教學</div>
+        <button id="btn-intro-start" class="pixel-btn pixel-btn-pink intro-start-btn" type="button" aria-label="開始教學" data-i18n-aria="aria_intro_start">
           <span class="intro-play-tri" aria-hidden="true">▶</span>
           <span class="font-pixel">START</span>
         </button>
-        <div class="intro-cue-pill">🎮 撳左右掣或者拖住隻貓郁</div>
+        <div class="intro-cue-pill" data-i18n="intro_cue_pill">🎮 按左右鍵或拖曳貓咪移動</div>
       </div>
 
-      <!-- Top HUD (hidden while intro-start-overlay is visible) -->
+      <!-- Top HUD -->
       <div id="game-hud" class="game-hud">
         <div class="hud-top-row">
           <div class="hud-score-card">
             <span class="hud-score-label">SCORE</span>
             <span id="hud-score" class="hud-score-val">0</span>
           </div>
-          <div id="hud-survive-pill" class="hud-survive-pill" aria-label="生存秒數">
+          <div id="hud-survive-pill" class="hud-survive-pill" aria-label="生存秒數" data-i18n-aria="aria_survive_time">
             <span aria-hidden="true">⏱</span>
             <span id="hud-survive-time" class="font-pixel">0s</span>
           </div>
@@ -337,13 +332,13 @@
           </div>
         </div>
 
-        <!-- 3 Big Frameless Hearts (HP) — No Outer Box! -->
-        <div id="hud-hearts" class="hud-hearts-frameless" aria-label="生命值"></div>
+        <!-- 3 Big Frameless Hearts (HP) -->
+        <div id="hud-hearts" class="hud-hearts-frameless" aria-label="生命值" data-i18n-aria="aria_hp"></div>
 
         <div id="hud-status-strip" class="hud-status-strip"></div>
       </div>
 
-      <!-- Interactive Tutorial Card (compact top strip while prompting; vertical centered 8s window while explaining!) -->
+      <!-- Interactive Tutorial Card -->
       <div id="intro-trap-card" class="intro-trap-card prompt-mode hidden" role="dialog" aria-live="polite">
         <div class="intro-card-header">
           <span id="intro-step-pill" class="intro-step-pill">教學 1/8</span>
@@ -357,20 +352,20 @@
         </div>
         <div class="intro-trap-text">
           <div id="intro-trap-name" class="intro-trap-name">🍗 零食計分</div>
-          <div id="intro-trap-effect" class="intro-trap-effect">接住掉落嘅零食！</div>
+          <div id="intro-trap-effect" class="intro-trap-effect">接住掉落的零食！</div>
         </div>
         <button id="btn-intro-next" class="pixel-btn pixel-btn-pink intro-next-btn hidden" type="button">▶ 繼續 (3s)</button>
       </div>
 
       <!-- Left-edge Active Cat Toy Skill Button -->
-      <button id="btn-toy-skill" class="toy-skill-btn hidden" type="button" aria-label="發動貓玩具主動技能">
+      <button id="btn-toy-skill" class="toy-skill-btn hidden" type="button" aria-label="發動貓玩具主動技能" data-i18n-aria="aria_toy_skill">
         <span id="toy-skill-uses" class="toy-skill-uses">×1</span>
         <canvas id="toy-skill-icon" width="32" height="32"></canvas>
         <span id="toy-skill-label" class="toy-skill-label">貓草</span>
       </button>
 
-      <!-- Enlarged Right-edge Vertical Turbo Energy Rail (Rainbow Fire at 100%!) -->
-      <div id="turbo-meter-rail" class="turbo-meter-rail" aria-label="Turbo 能量條">
+      <!-- Right-edge Vertical Turbo Energy Rail -->
+      <div id="turbo-meter-rail" class="turbo-meter-rail" aria-label="Turbo 能量條" data-i18n-aria="aria_turbo_rail">
         <div class="turbo-fire-flames" aria-hidden="true">
           <span class="flame-tongue f1"></span>
           <span class="flame-tongue f2"></span>
@@ -386,39 +381,39 @@
         <span id="turbo-pct" class="turbo-rail-pct">0%</span>
       </div>
 
-      <!-- Center-Screen Turbo Trigger Orb (pops up ONLY when 100% charged!) -->
-      <button id="btn-turbo" class="turbo-btn hidden" type="button" aria-label="發動貓咪 Combo Time" aria-disabled="true">
+      <!-- Center-Screen Turbo Trigger Orb -->
+      <button id="btn-turbo" class="turbo-btn hidden" type="button" aria-label="發動貓咪 Combo Time" aria-disabled="true" data-i18n-aria="aria_turbo_btn">
         <div class="turbo-content">
           <span id="turbo-label" class="turbo-label">⚡</span>
           <span id="turbo-sub" class="turbo-sub">TURBO!</span>
         </div>
       </button>
 
-      <!-- Center-Screen 雪球 Giant-Trap PUSH Button (3s first time, looping 0.14s/0.14s after) -->
-      <button id="btn-luna-push" class="luna-push-btn hidden" type="button" aria-label="彈走大陷阱">
+      <!-- Center-Screen Giant-Trap PUSH Button -->
+      <button id="btn-luna-push" class="luna-push-btn hidden" type="button" aria-label="彈開大陷阱" data-i18n-aria="aria_luna_push">
         <span class="luna-push-title font-pixel">PUSH</span>
-        <span id="luna-push-timer" class="luna-push-sub">3.0s 彈走!</span>
+        <span id="luna-push-timer" class="luna-push-sub">3.0s PUSH!</span>
       </button>
 
-      <!-- Retro Tamagotchi Bottom Left/Right Control Deck -->
-      <div id="tamagotchi-pad" class="tamagotchi-pad hidden" aria-label="他媽哥池左右操作掣">
-        <button id="btn-move-left" class="tama-btn" type="button" aria-label="向左移動">
+      <!-- Retro Left/Right Control Deck -->
+      <div id="tamagotchi-pad" class="tamagotchi-pad hidden" aria-label="電子雞左右操作鍵" data-i18n-aria="aria_pad">
+        <button id="btn-move-left" class="tama-btn" type="button" aria-label="向左移動" data-i18n-aria="aria_move_left">
           <span class="tama-arrow" aria-hidden="true">◀</span>
         </button>
-        <button id="btn-move-right" class="tama-btn" type="button" aria-label="向右移動">
+        <button id="btn-move-right" class="tama-btn" type="button" aria-label="向右移動" data-i18n-aria="aria_move_right">
           <span class="tama-arrow" aria-hidden="true">▶</span>
         </button>
       </div>
     </section>
 
     <!-- =================================================================
-         WELCOME / POST-INTRO NAME + GACHA MODAL
+         WELCOME / NAME MODAL
          ================================================================= -->
-    <div id="welcome-modal" class="hidden" role="dialog" aria-modal="true" aria-label="輸入玩家名">
+    <div id="welcome-modal" class="hidden" role="dialog" aria-modal="true" aria-label="輸入玩家名稱" data-i18n-aria="aria_welcome_modal">
       <div class="welcome-dialog">
         <div class="welcome-titlebar">
           <span class="gameover-titlebar-text">WELCOME!</span>
-          <button id="btn-close-welcome" class="pixel-btn pixel-btn-white icon-sq-btn hidden" type="button" aria-label="關閉">✕</button>
+          <button id="btn-close-welcome" class="pixel-btn pixel-btn-white icon-sq-btn hidden" type="button" aria-label="關閉" data-i18n-aria="aria_close">✕</button>
         </div>
 
         <form id="welcome-form" class="welcome-body" novalidate>
@@ -426,7 +421,7 @@
 
           <div class="welcome-cats-row">
             <canvas id="welcome-luna" width="48" height="48"></canvas>
-            <h2 class="welcome-title">罐罐大作戰</h2>
+            <h2 class="welcome-title" data-i18n="app_name">罐罐大作戰</h2>
             <canvas id="welcome-milo" width="48" height="48"></canvas>
           </div>
 
@@ -437,15 +432,17 @@
               type="text"
               maxlength="12"
               autocomplete="nickname"
-              placeholder="輸入你嘅名"
+              placeholder="輸入你的名字"
               aria-label="玩家姓名"
               aria-describedby="name-error"
+              data-i18n-placeholder="welcome_name_placeholder"
+              data-i18n-aria="aria_player_name"
             />
-            <div id="name-error" class="name-error hidden" role="alert">請輸入你嘅名！</div>
+            <div id="name-error" class="name-error hidden" role="alert" data-i18n="name_error">請輸入你的名字！</div>
           </div>
 
           <div class="welcome-action-row">
-            <button id="btn-welcome-submit" class="pixel-btn pixel-btn-pink" type="submit">
+            <button id="btn-welcome-submit" class="pixel-btn pixel-btn-pink" type="submit" data-i18n="confirm_btn">
               ▶ 確認
             </button>
           </div>
@@ -454,16 +451,16 @@
     </div>
 
     <!-- =================================================================
-         SCREEN 3: GAME OVER MODAL (Clean 2x2 Big-Icon Layout)
+         SCREEN 3: GAME OVER MODAL
          ================================================================= -->
-    <div id="gameover-modal" class="hidden" role="dialog" aria-modal="true" aria-label="遊戲結算">
+    <div id="gameover-modal" class="hidden" role="dialog" aria-modal="true" aria-label="遊戲結算" data-i18n-aria="aria_gameover">
       <div class="gameover-dialog">
         <div class="gameover-titlebar">
           <span id="gameover-title-text" class="gameover-titlebar-text">布丁 Game Over</span>
         </div>
 
         <div class="gameover-body">
-          <div class="result-hp-zero-pill">💔 愛心歸零</div>
+          <div class="result-hp-zero-pill" data-i18n="hp_zero_pill">💔 愛心歸零</div>
           <div id="result-player-line" class="result-player-line">👤 玩家</div>
 
           <div class="result-hero">
@@ -473,7 +470,7 @@
             <div class="result-stats">
               <div class="result-score-line">
                 <span id="result-score" class="result-score">0</span>
-                <span style="font-size:11px;font-weight:900;">分</span>
+                <span style="font-size:11px;font-weight:900;" data-i18n="points_unit">分</span>
                 <span id="result-survive-pill" class="result-survive-pill">⏱ 0s</span>
               </div>
               <span id="result-rank" class="result-rank">見習鏟屎官</span>
@@ -488,7 +485,7 @@
           <div id="result-title-unlock" class="result-title-unlock hidden"></div>
 
           <div id="nearmiss-box" class="nearmiss-box">
-            差 10 分就破紀錄！
+            只差 10 分就破紀錄！
           </div>
 
           <div id="badge-hook-box" class="badge-hook-box">
@@ -504,31 +501,31 @@
 
           <div class="gameover-actions">
             <div class="gameover-row-2col">
-              <button id="btn-back-menu" class="pixel-btn pixel-btn-periwinkle go-big-icon-btn" type="button" aria-label="返主頁">
+              <button id="btn-back-menu" class="pixel-btn pixel-btn-periwinkle go-big-icon-btn" type="button" aria-label="返回主頁" data-i18n-aria="aria_back_menu">
                 <svg class="go-btn-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M3 10.5L12 3l9 7.5" />
                   <path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-5.5h3V21H18a1 1 0 0 0 1-1V9.5" />
                 </svg>
-                <span class="go-btn-label">首頁</span>
+                <span class="go-btn-label" data-i18n="btn_home_label">首頁</span>
               </button>
-              <button id="btn-replay" class="pixel-btn pixel-btn-pink go-big-icon-btn" type="button" aria-label="玩多場">
+              <button id="btn-replay" class="pixel-btn pixel-btn-pink go-big-icon-btn" type="button" aria-label="再玩一場" data-i18n-aria="aria_replay">
                 <svg class="go-btn-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M20 12a8 8 0 1 1-2.34-5.66L20 8.5" />
                   <polyline points="20 3.5 20 8.5 15 8.5" />
                 </svg>
-                <span class="go-btn-label">玩多場</span>
+                <span class="go-btn-label" data-i18n="btn_replay_label">再玩一場</span>
               </button>
             </div>
             <div class="gameover-row-2col">
-              <button id="btn-save-jpg" class="pixel-btn pixel-btn-mint go-big-icon-btn" type="button" aria-label="儲存戰績圖片">
+              <button id="btn-save-jpg" class="pixel-btn pixel-btn-mint go-big-icon-btn" type="button" aria-label="儲存戰績圖片" data-i18n-aria="aria_save_jpg">
                 <svg class="go-btn-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <rect x="3" y="5" width="18" height="14" rx="2" />
                   <circle cx="9" cy="10" r="1.8" />
                   <path d="M21 16l-5-5-6 6-2-2-5 4" />
                 </svg>
-                <span class="go-btn-label">存圖 JPG</span>
+                <span class="go-btn-label" data-i18n="btn_save_jpg_label">存圖 JPG</span>
               </button>
-              <button id="btn-share" class="pixel-btn pixel-btn-cyan go-big-icon-btn" type="button" aria-label="複製挑機文">
+              <button id="btn-share" class="pixel-btn pixel-btn-cyan go-big-icon-btn" type="button" aria-label="複製挑戰文字" data-i18n-aria="aria_share_text">
                 <svg class="go-btn-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <circle cx="18" cy="5" r="3" />
                   <circle cx="6" cy="12" r="3" />
@@ -536,11 +533,11 @@
                   <line x1="8.6" y1="13.5" x2="15.4" y2="17.5" />
                   <line x1="15.4" y1="6.5" x2="8.6" y2="10.5" />
                 </svg>
-                <span class="go-btn-label">分享</span>
+                <span class="go-btn-label" data-i18n="btn_share_label">分享</span>
               </button>
             </div>
-            <a id="btn-kofi" class="pixel-btn pixel-btn-gold" href="https://ko-fi.com/wishyouallthebest" target="_blank" rel="noopener noreferrer">
-              支持創作者❤️請貓咪食肉泥
+            <a id="btn-kofi" class="pixel-btn pixel-btn-gold" href="https://ko-fi.com/wishyouallthebest" target="_blank" rel="noopener noreferrer" data-i18n="btn_kofi">
+              支持創作者❤️請貓咪吃肉泥
             </a>
           </div>
         </div>
@@ -548,37 +545,37 @@
     </div>
 
     <!-- =================================================================
-         MODAL: CAT SHOP (收買貓咪 — All 5 Cats, Pure Chinese Names, 雪球 351🐟)
+         MODAL: CAT SHOP
          ================================================================= -->
-    <div id="cat-shop-modal" class="cosmetic-modal hidden" role="dialog" aria-modal="true" aria-label="收買貓咪">
+    <div id="cat-shop-modal" class="cosmetic-modal hidden" role="dialog" aria-modal="true" aria-label="收買貓咪" data-i18n-aria="cat_shop_btn">
       <div class="cosmetic-dialog">
         <div class="gameover-titlebar">
-          <span class="gameover-titlebar-text">🐱 收買貓咪 <span id="cat-shop-owned-count">1/5</span></span>
+          <span class="gameover-titlebar-text"><span data-i18n="modal_cat_shop">🐱 收買貓咪</span> <span id="cat-shop-owned-count">1/5</span></span>
           <div style="display:flex;align-items:center;gap:6px;">
             <span class="modal-fish-pill">🐟 <span id="cat-shop-fish-count">0</span></span>
-            <button id="btn-close-cat-shop" class="pixel-btn pixel-btn-white icon-sq-btn" type="button" aria-label="關閉">✕</button>
+            <button id="btn-close-cat-shop" class="pixel-btn pixel-btn-white icon-sq-btn" type="button" aria-label="關閉" data-i18n-aria="aria_close">✕</button>
           </div>
         </div>
         <div class="cat-shop-body">
-          <div id="cat-shop-owned-strip" class="cat-shop-owned-strip">✓ 已收買：布丁</div>
+          <div id="cat-shop-owned-strip" class="cat-shop-owned-strip" data-i18n="cat_shop_owned_init">✓ 已擁有：布丁</div>
           <div id="cat-shop-list" class="cat-shop-list"></div>
         </div>
       </div>
     </div>
 
     <!-- =================================================================
-         MODAL: WARDROBE STUDIO (22 Items incl. 2 SSR Wings + Live Showcase + LV.3 Max)
+         MODAL: WARDROBE STUDIO
          ================================================================= -->
-    <div id="wardrobe-modal" class="cosmetic-modal hidden" role="dialog" aria-modal="true" aria-label="更換外觀">
+    <div id="wardrobe-modal" class="cosmetic-modal hidden" role="dialog" aria-modal="true" aria-label="更換外觀" data-i18n-aria="aria_wardrobe">
       <div class="cosmetic-dialog">
         <div class="gameover-titlebar">
           <span class="gameover-titlebar-text titlebar-with-sprite">
             <canvas data-sprite-icon="icon_wardrobe" data-sprite-scale="1"></canvas>
-            <span>更換外觀 <span id="wardrobe-collection-count">0/22</span></span>
+            <span><span data-i18n="wardrobe_btn">更換外觀</span> <span id="wardrobe-collection-count">0/22</span></span>
           </span>
           <div style="display:flex;align-items:center;gap:6px;">
             <span class="modal-fish-pill">🐟 <span id="wardrobe-fish-count">0</span></span>
-            <button id="btn-close-wardrobe" class="pixel-btn pixel-btn-white icon-sq-btn" type="button" aria-label="關閉">✕</button>
+            <button id="btn-close-wardrobe" class="pixel-btn pixel-btn-white icon-sq-btn" type="button" aria-label="關閉" data-i18n-aria="aria_close">✕</button>
           </div>
         </div>
 
@@ -591,20 +588,20 @@
             </div>
             <div class="wardrobe-eq-col">
               <div class="eq-chip">
-                <span id="wardrobe-eq-head-text" class="eq-chip-text">頭飾：冇</span>
-                <button id="wardrobe-unequip-head" class="eq-clear-btn hidden" type="button" aria-label="除低頭飾">✕</button>
+                <span id="wardrobe-eq-head-text" class="eq-chip-text">頭飾：無</span>
+                <button id="wardrobe-unequip-head" class="eq-clear-btn hidden" type="button" aria-label="卸下頭飾" data-i18n-aria="aria_unequip_head">✕</button>
               </div>
               <div class="eq-chip">
-                <span id="wardrobe-eq-outfit-text" class="eq-chip-text">服裝：冇</span>
-                <button id="wardrobe-unequip-outfit" class="eq-clear-btn hidden" type="button" aria-label="除低服裝">✕</button>
+                <span id="wardrobe-eq-outfit-text" class="eq-chip-text">服裝：無</span>
+                <button id="wardrobe-unequip-outfit" class="eq-clear-btn hidden" type="button" aria-label="卸下服裝" data-i18n-aria="aria_unequip_outfit">✕</button>
               </div>
               <div class="eq-chip">
-                <span id="wardrobe-eq-wings-text" class="eq-chip-text">背翼：冇</span>
-                <button id="wardrobe-unequip-wings" class="eq-clear-btn hidden" type="button" aria-label="除低背翼">✕</button>
+                <span id="wardrobe-eq-wings-text" class="eq-chip-text">背翼：無</span>
+                <button id="wardrobe-unequip-wings" class="eq-clear-btn hidden" type="button" aria-label="卸下背翼" data-i18n-aria="aria_unequip_wings">✕</button>
               </div>
-              <button id="btn-wardrobe-gacha-home" class="pixel-btn pixel-btn-gold wardrobe-gacha-home-btn" type="button" aria-label="扭蛋機扭外觀">
+              <button id="btn-wardrobe-gacha-home" class="pixel-btn pixel-btn-gold wardrobe-gacha-home-btn" type="button" aria-label="扭蛋機抽外觀" data-i18n-aria="aria_gacha">
                 <canvas data-sprite-icon="icon_gacha" data-sprite-scale="1"></canvas>
-                <span>扭蛋機</span>
+                <span data-i18n="gacha_btn">扭蛋機</span>
                 <span class="wardrobe-gacha-cost">45🐟</span>
               </button>
             </div>
@@ -622,7 +619,7 @@
                 <div id="inspector-desc" class="inspector-desc">經典可愛千禧蝴蝶結</div>
               </div>
             </div>
-            <div id="inspector-skill" class="inspector-skill skill-none">純外觀</div>
+            <div id="inspector-skill" class="inspector-skill skill-none" data-i18n="pure_cosmetic">純外觀</div>
             <div class="inspector-tier-row">
               <span id="inspector-tier">基礎像素款式</span>
               <span id="inspector-next" class="inspector-next">下一級：鑲金飾邊＋寶石胸針</span>
@@ -645,15 +642,15 @@
     </div>
 
     <!-- =================================================================
-         MODAL: BLIND-BOX GACHA (R 60% / SR 30% / SSR 10% + Pity 15)
+         MODAL: BLIND-BOX GACHA
          ================================================================= -->
-    <div id="gacha-modal" class="cosmetic-modal hidden" role="dialog" aria-modal="true" aria-label="扭蛋盲盒">
+    <div id="gacha-modal" class="cosmetic-modal hidden" role="dialog" aria-modal="true" aria-label="扭蛋盲盒" data-i18n-aria="aria_gacha_modal">
       <div class="cosmetic-dialog">
         <div class="gameover-titlebar">
           <span class="gameover-titlebar-text">🎰 <span id="gacha-collection-count">0/22</span></span>
           <div style="display:flex;align-items:center;gap:6px;">
             <span class="modal-fish-pill">🐟 <span id="gacha-fish-count">0</span></span>
-            <button id="btn-close-gacha" class="pixel-btn pixel-btn-white icon-sq-btn" type="button" aria-label="關閉">✕</button>
+            <button id="btn-close-gacha" class="pixel-btn pixel-btn-white icon-sq-btn" type="button" aria-label="關閉" data-i18n-aria="aria_close">✕</button>
           </div>
         </div>
 
@@ -662,12 +659,12 @@
             <span class="rarity-pill rarity-r">R 60%</span>
             <span class="rarity-pill rarity-sr">SR 30%</span>
             <span class="rarity-pill rarity-ssr">SSR 10%</span>
-            <span id="gacha-pity-text" class="gacha-pity-text">保底仲差 15 抽</span>
+            <span id="gacha-pity-text" class="gacha-pity-text">保底還差 15 抽</span>
           </div>
 
           <div id="gacha-idle-stage" class="gacha-stage">
             <canvas id="gacha-capsule-canvas" width="132" height="122"></canvas>
-            <p class="gacha-hint-text">重複自動升級・SR+ 附實戰技能</p>
+            <p class="gacha-hint-text" data-i18n="gacha_hint">重複自動升級・SR+ 附實戰技能</p>
             <div class="gacha-btn-row">
               <button id="btn-gacha-single" class="pixel-btn pixel-btn-gold" type="button">🎲 45🐟</button>
               <button id="btn-gacha-multi" class="pixel-btn pixel-btn-gold" type="button">✨ ×5 (191🐟)</button>
@@ -676,7 +673,7 @@
 
           <div id="gacha-spin-stage" class="gacha-stage hidden">
             <canvas id="gacha-spin-canvas" width="132" height="122"></canvas>
-            <div id="gacha-spin-label" class="gacha-spin-label">🎁 開箱中…撳一下跳過</div>
+            <div id="gacha-spin-label" class="gacha-spin-label" data-i18n="gacha_spin_r">🎁 開箱中…點擊跳過</div>
           </div>
 
           <div id="gacha-reveal-stage" class="gacha-stage hidden">
@@ -690,96 +687,96 @@
             <div class="gacha-btn-row">
               <button id="btn-gacha-open-wardrobe" class="pixel-btn pixel-btn-white btn-with-sprite" type="button">
                 <canvas data-sprite-icon="icon_wardrobe" data-sprite-scale="1"></canvas>
-                <span>更換外觀</span>
+                <span data-i18n="wardrobe_btn">更換外觀</span>
               </button>
               <button id="btn-gacha-return" class="pixel-btn pixel-btn-white" type="button">✕</button>
             </div>
           </div>
 
           <div id="gacha-complete-stage" class="gacha-stage gacha-complete-stage hidden">
-            <div class="gacha-complete-badge">👑 22/22 全滿級！</div>
-            <div class="gacha-complete-title">🎉 你已經儲齊晒所有外觀啦！</div>
-            <p class="gacha-complete-sub">全部頭飾、服裝同背翼都已經升爆 LV.3，快啲去衣櫃幫主子換靚衫！</p>
+            <div class="gacha-complete-badge" data-i18n="gacha_complete_badge">👑 22/22 全滿級！</div>
+            <div class="gacha-complete-title" data-i18n="gacha_complete_title">🎉 你已收集齊全所有外觀！</div>
+            <p class="gacha-complete-sub" data-i18n="gacha_complete_sub">全部頭飾、服裝與背翼皆已升至 LV.3，快去衣櫃幫主子換新裝！</p>
             <button id="btn-gacha-complete-wardrobe" class="pixel-btn pixel-btn-pink gacha-complete-btn btn-with-sprite" type="button">
               <canvas data-sprite-icon="icon_wardrobe" data-sprite-scale="1"></canvas>
-              <span>去衣櫃更換外觀</span>
+              <span data-i18n="gacha_complete_btn">前往衣櫃更換外觀</span>
             </button>
-            <button id="btn-gacha-complete-close" class="pixel-btn pixel-btn-white" type="button" style="width:100%;">返去</button>
+            <button id="btn-gacha-complete-close" class="pixel-btn pixel-btn-white" type="button" style="width:100%;" data-i18n="btn_return">返回</button>
           </div>
         </div>
       </div>
     </div>
 
     <!-- =================================================================
-         MODAL: SHAREABLE RESULT JPG PREVIEW (with QR Code!)
+         MODAL: SHAREABLE RESULT JPG PREVIEW
          ================================================================= -->
-    <div id="jpg-preview-modal" class="cosmetic-modal hidden" role="dialog" aria-modal="true" aria-label="戰績 JPG 預覽">
+    <div id="jpg-preview-modal" class="cosmetic-modal hidden" role="dialog" aria-modal="true" aria-label="戰績 JPG 預覽" data-i18n-aria="aria_jpg_modal">
       <div class="cosmetic-dialog">
         <div class="gameover-titlebar">
           <span class="gameover-titlebar-text">📸 QR JPG</span>
-          <button id="btn-close-jpg" class="pixel-btn pixel-btn-white icon-sq-btn" type="button" aria-label="關閉">✕</button>
+          <button id="btn-close-jpg" class="pixel-btn pixel-btn-white icon-sq-btn" type="button" aria-label="關閉" data-i18n-aria="aria_close">✕</button>
         </div>
         <div class="jpg-body">
-          <img id="jpg-preview-img" class="jpg-preview-img" alt="罐罐大作戰 戰績圖片" />
+          <img id="jpg-preview-img" class="jpg-preview-img" alt="罐罐大作戰 戰績圖片" data-i18n-alt="jpg_img_alt" />
           <div class="gameover-action-row">
             <a id="btn-download-jpg" class="pixel-btn pixel-btn-pink" href="#" download="can-catch-score.jpg">⬇ JPG</a>
-            <button id="btn-native-share-jpg" class="pixel-btn pixel-btn-white" type="button">📤 分享</button>
+            <button id="btn-native-share-jpg" class="pixel-btn pixel-btn-white" type="button" data-i18n="jpg_share_btn">📤 分享</button>
           </div>
         </div>
       </div>
     </div>
 
     <!-- =================================================================
-         MODAL: PAUSE OVERLAY (暫停遊戲)
+         MODAL: PAUSE OVERLAY
          ================================================================= -->
-    <div id="pause-modal" class="cosmetic-modal hidden" role="dialog" aria-modal="true" aria-label="遊戲暫停">
+    <div id="pause-modal" class="cosmetic-modal hidden" role="dialog" aria-modal="true" aria-label="遊戲暫停" data-i18n-aria="aria_pause_modal">
       <div class="cosmetic-dialog pause-dialog">
         <div class="gameover-titlebar">
-          <span class="gameover-titlebar-text">⏸ 遊戲暫停</span>
+          <span class="gameover-titlebar-text" data-i18n="pause_title">⏸ 遊戲暫停</span>
         </div>
         <div class="pause-body">
           <div id="pause-stats-line" class="pause-stats-line">SCORE 0 ｜ ⏱ 0s</div>
-          <button id="btn-resume" class="pixel-btn pixel-btn-pink" type="button">▶ 繼續遊戲</button>
-          <button id="btn-pause-restart" class="pixel-btn pixel-btn-gold" type="button">↻ 重新開始</button>
-          <button id="btn-pause-home" class="pixel-btn pixel-btn-periwinkle" type="button">🏠 返主頁</button>
+          <button id="btn-resume" class="pixel-btn pixel-btn-pink" type="button" data-i18n="btn_resume">▶ 繼續遊戲</button>
+          <button id="btn-pause-restart" class="pixel-btn pixel-btn-gold" type="button" data-i18n="btn_restart">↻ 重新開始</button>
+          <button id="btn-pause-home" class="pixel-btn pixel-btn-periwinkle" type="button" data-i18n="btn_pause_home">🏠 返回主頁</button>
         </div>
       </div>
     </div>
 
     <!-- =================================================================
-         MODAL: CAT TOY SHOP (貓玩具店 — 貓草 29🐟 / 木天蓼 68🐟 / 逗貓棒 146🐟)
+         MODAL: CAT TOY SHOP
          ================================================================= -->
-    <div id="toy-shop-modal" class="cosmetic-modal hidden" role="dialog" aria-modal="true" aria-label="貓玩具店">
+    <div id="toy-shop-modal" class="cosmetic-modal hidden" role="dialog" aria-modal="true" aria-label="貓玩具店" data-i18n-aria="aria_toy_modal">
       <div class="cosmetic-dialog">
         <div class="gameover-titlebar">
-          <span class="gameover-titlebar-text">🧶 貓玩具店</span>
+          <span class="gameover-titlebar-text" data-i18n="toy_modal_title">🧶 貓玩具店</span>
           <div style="display:flex;align-items:center;gap:6px;">
             <span class="modal-fish-pill">🐟 <span id="toy-shop-fish-count">0</span></span>
-            <button id="btn-close-toy-shop" class="pixel-btn pixel-btn-white icon-sq-btn" type="button" aria-label="關閉">✕</button>
+            <button id="btn-close-toy-shop" class="pixel-btn pixel-btn-white icon-sq-btn" type="button" aria-label="關閉" data-i18n-aria="aria_close">✕</button>
           </div>
         </div>
         <div class="cat-shop-body">
-          <div id="toy-shop-equipped-strip" class="cat-shop-owned-strip">裝備：冇</div>
+          <div id="toy-shop-equipped-strip" class="cat-shop-owned-strip" data-i18n="toy_equipped_none">裝備：無</div>
           <div id="toy-shop-list" class="cat-shop-list"></div>
-          <div class="toy-shop-hint">💡 消耗品每局 1 次（用完再買）・逗貓棒冷卻 28 秒</div>
+          <div class="toy-shop-hint" data-i18n="toy_hint">💡 消耗品每局 1 次（用完再買）・逗貓棒冷卻 28 秒</div>
         </div>
       </div>
     </div>
 
     <!-- =================================================================
-         MODAL: BREAKTHROUGH TITLES (突破稱號 — 11 total incl. 爆機王)
+         MODAL: BREAKTHROUGH TITLES
          ================================================================= -->
-    <div id="titles-modal" class="cosmetic-modal hidden" role="dialog" aria-modal="true" aria-label="突破稱號">
+    <div id="titles-modal" class="cosmetic-modal hidden" role="dialog" aria-modal="true" aria-label="突破稱號" data-i18n-aria="aria_titles_modal">
       <div class="cosmetic-dialog">
         <div class="gameover-titlebar">
-          <span class="gameover-titlebar-text">🏆 突破稱號 <span id="titles-owned-count">0/11</span></span>
-          <button id="btn-close-titles" class="pixel-btn pixel-btn-white icon-sq-btn" type="button" aria-label="關閉">✕</button>
+          <span class="gameover-titlebar-text"><span data-i18n="titles_modal_title">🏆 突破稱號</span> <span id="titles-owned-count">0/11</span></span>
+          <button id="btn-close-titles" class="pixel-btn pixel-btn-white icon-sq-btn" type="button" aria-label="關閉" data-i18n-aria="aria_close">✕</button>
         </div>
         <div class="cat-shop-body">
           <div id="titles-stats-strip" class="titles-stats-strip">
-            <span>最高連擊 <strong id="titles-stat-combo">0</strong></span>
-            <span>最長生存 <strong id="titles-stat-survive">0s</strong></span>
-            <span>累積踩雷 <strong id="titles-stat-traps">0</strong></span>
+            <span><span data-i18n="stat_max_combo">最高連擊</span> <strong id="titles-stat-combo">0</strong></span>
+            <span><span data-i18n="stat_max_survive">最長生存</span> <strong id="titles-stat-survive">0s</strong></span>
+            <span><span data-i18n="stat_total_traps">累積踩雷</span> <strong id="titles-stat-traps">0</strong></span>
           </div>
           <div id="titles-master-progress" class="titles-master-progress">👑 爆機王進度：貓咪 1/5・外觀滿級 0/22・玩具 0/3</div>
           <div id="titles-list" class="titles-grid"></div>
@@ -787,14 +784,15 @@
       </div>
     </div>
 
-    <div id="pixel-toast" class="hidden" role="status" aria-live="polite">複製咗啦！</div>
+    <div id="pixel-toast" class="hidden" role="status" aria-live="polite" data-i18n="toast_default">已複製！</div>
   </main>
 
-  <script src="js/sprites.js?v=34"></script>
-  <script src="js/audio.js?v=34"></script>
-  <script src="js/storage.js?v=34"></script>
-  <script src="js/qrcode.js?v=34"></script>
-  <script src="js/cosmetics_ui.js?v=34"></script>
-  <script src="js/game.js?v=34"></script>
+  <script src="js/i18n.js?v=35"></script>
+  <script src="js/sprites.js?v=35"></script>
+  <script src="js/audio.js?v=35"></script>
+  <script src="js/storage.js?v=35"></script>
+  <script src="js/qrcode.js?v=35"></script>
+  <script src="js/cosmetics_ui.js?v=35"></script>
+  <script src="js/game.js?v=35"></script>
 </body>
 </html>
