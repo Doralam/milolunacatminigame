@@ -37,6 +37,9 @@ const KOFI_URL = "https://ko-fi.com/wishyouallthebest";
 python3 -m http.server 8000
 ```
 
+## v39 更新重點（主畫面 App 圖示）
+1. **新增 iOS / Android「加至主畫面」App 圖示與 Web App Manifest**：新增 `apple-touch-icon.png`（`180 × 180`）、`icons/icon-192.png`（`192 × 192`）、`icons/icon-512.png`（`512 × 512`）、`icons/favicon-32.png`（`32 × 32`）及 `manifest.webmanifest`，採用不透明滿版 Y2K 像素風布丁＋發光金罐頭圖示（遊戲程式碼與存檔紀錄未改動，`SAVE_EPOCH` 維持 `'v33_reset_20261225'`）。
+
 ## v38 更新重點（修正 Vercel 連結預覽）
 1. **OG／Twitter 預覽標籤改指 Vercel 網域**：將 `og:url`、`og:image`、`og:image:secure_url` 與 `twitter:image` 由 GitHub Pages 網域改為 `https://milolunacatminigame-lrf8.vercel.app/`（`og-cover.jpg?v=38`），避免跨網域預覽異常與平台快取問題（遊戲程式碼與存檔紀錄未改動，`SAVE_EPOCH` 維持 `'v33_reset_20261225'`）。
 
@@ -44,7 +47,7 @@ python3 -m http.server 8000
 1. **新增 `og-cover.jpg`（`1200 × 630` px，漸進式 JPEG，`145.4 KB`）與 Open Graph／Twitter Card 標籤**：分享連結至 WhatsApp、Threads、IG DM、iMessage、Telegram、Facebook 或 X 時可顯示雙語 Y2K 像素風大圖封面（遊戲程式碼與存檔紀錄未改動，`SAVE_EPOCH` 維持 `'v33_reset_20261225'`）。
 
 ## 部署連結
-- **Vercel（繁中版）**：`https://milolunacatminigame-lrf8.vercel.app/?v=38`
-- **Vercel（English）**：`https://milolunacatminigame-lrf8.vercel.app/?v=38&lang=en`
-- **GitHub Pages（繁中版）**：`https://doralam.github.io/milolunacatminigame/?v=38`
-- **GitHub Pages（English）**：`https://doralam.github.io/milolunacatminigame/?v=38&lang=en`
+- **Vercel（繁中版）**：`https://milolunacatminigame-lrf8.vercel.app/?v=39`
+- **Vercel（English）**：`https://milolunacatminigame-lrf8.vercel.app/?v=39&lang=en`
+- **GitHub Pages（繁中版）**：`https://doralam.github.io/milolunacatminigame/?v=39`
+- **GitHub Pages（English）**：`https://doralam.github.io/milolunacatminigame/?v=39&lang=en`

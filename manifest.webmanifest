@@ -1,0 +1,25 @@
+{
+  "name": "罐罐大作戰 | Gold Can Chaos!",
+  "short_name": "罐罐大作戰",
+  "description": "無盡 3 顆愛心生存制復古 Y2K 像素貓咪接零食手機遊戲",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF1B5",
+  "theme_color": "#9EA6FF",
+  "icons": [
+    {
+      "src": "icons/icon-192.png?v=39",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png?v=39",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
