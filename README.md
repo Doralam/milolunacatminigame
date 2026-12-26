@@ -1,11 +1,12 @@
-# 罐罐大作戰 v33
+# 罐罐大作戰 v34
 
 一款專為手機瀏覽器（IG / Threads 內置瀏覽器、iOS Safari、Android Chrome）打造嘅復古 Y2K 像素風無盡生存接零食小遊戲（HTML5 Canvas + Vanilla JS + CSS），無需後端資料庫或登入系統。
 
-## v33 更新重點
-1. **一次性全球玩家紀錄重置（`SAVE_EPOCH = 'v33_reset_20261225'`）**：舊玩家再次打開遊戲時會自動重置一次紀錄（分數、小魚乾、貓咪、外觀、教學狀態等全部回到初始狀態），之後新累積嘅進度會正常保留。
+## v34 更新重點
+1. **接入 Google Analytics 4（`G-JQWP0HGP47`）**：自動統計瀏覽人次、來源（例如 IG / Threads）同活躍人數，並加入唔含個人資料（唔會傳送玩家名稱）嘅遊戲事件追蹤：`tutorial_start`、`tutorial_complete`、`game_start`、`game_over`、`kofi_click`、`share_jpg_open`、`share_jpg_native`、`share_text_click`、`feed_cat`、`pet_cat`、`buy_cat`、`buy_toy`、`gacha_pull`。（*唔重置玩家現有紀錄*，`SAVE_EPOCH` 維持 `'v33_reset_20261225'`）
 
 ## 保留既有功能
+- v33 一次性全球玩家紀錄重置（`SAVE_EPOCH = 'v33_reset_20261225'`）。
 - v32 QR JPG 介面刪走長按提示並更新後備分享提示；咕嚕音效壓低背景音樂至 `16%`（`1750ms`），升級 4 層暖中頻泛音（`110–440Hz`）＋ `620Hz` 強化＋呼吸氣音＋收尾顫音。
 - v31 教學物品全程順暢連續掉落（`INTRO_PARADE_DROP_SEC = 3.60s`，唔再停喺半空），配合 2 秒陷阱示範動態微調速度，啱啱好逐個跌到落貓貓面前。
 - v30 超大斜體設計感掃屏字效（`教學開始` 4.0 秒中央停留約 3.2 秒 ≥ 3 秒、`教學完成` → `正式開始`）、壓縮說明視窗倒數（`2.6s`）同布丁閃爍等待（`2.0s`）、以及同屏登場列隊。

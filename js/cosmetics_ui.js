@@ -6,6 +6,14 @@
 (function (global) {
   'use strict';
 
+  function trackEvent(name, params) {
+    try {
+      if (typeof global.trackGameEvent === 'function') {
+        global.trackGameEvent(name, params);
+      }
+    } catch (_e) {}
+  }
+
   let opts = {
     showToast: () => {},
     onCosmeticsChanged: () => {}
@@ -870,6 +878,7 @@
     updateGachaHeader();
     RetroAudio.playGachaSpin();
     const best = res.results.length > 0 ? getBestRarity(res.results) : 'SSR';
+    trackEvent('gacha_pull', { pull_count: count, best_rarity: best });
     if (el.gachaSpinLabel) {
       el.gachaSpinLabel.textContent = best === 'SSR'
         ? '🌈 超級閃光！撳一下跳過'
@@ -1479,6 +1488,7 @@
         RetroAudio.unlock();
         RetroAudio.playClick();
         if (!currentJpgDataUrl) return;
+        trackEvent('share_jpg_native', { score: currentJpgScore || 0 });
         try {
           const blob = dataUrlToBlob(currentJpgDataUrl);
           const file = new File([blob], `can-catch-score-${currentJpgScore}.jpg`, { type: 'image/jpeg' });

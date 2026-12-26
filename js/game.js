@@ -7,6 +7,14 @@
 (function (global) {
   'use strict';
 
+  function trackEvent(name, params) {
+    try {
+      if (typeof global.trackGameEvent === 'function') {
+        global.trackGameEvent(name, params);
+      }
+    } catch (_e) {}
+  }
+
   const BASE_HP = 3;
   const BASE_FEVER_THRESHOLD = 10;
   const BASE_RUSH_DURATION = 2.5;
@@ -1246,6 +1254,7 @@
           RetroAudio.unlock();
           const res = GameStorage.buyCat(cat.id);
           if (res.ok) {
+            trackEvent('buy_cat', { cat_id: cat.id, cost: cat.cost });
             RetroAudio.playUnlock();
             viewingCatId = cat.id;
             showToast(
@@ -1367,6 +1376,7 @@
             RetroAudio.unlock();
             const res = GameStorage.buyToy(toy.id);
             if (res.ok) {
+              trackEvent('buy_toy', { toy_id: toy.id, cost: toy.cost });
               RetroAudio.playUnlock();
               showToast(
                 res.unlockedMasterTitle
@@ -1645,6 +1655,7 @@
       return res;
     }
     const wasGrumpy = Boolean(res.clearedGrumpy);
+    trackEvent('feed_cat', { cat_id: activeCatId });
     homeFedCatMap[activeCatId] = true;
     if (RetroAudio.playFeedFish) RetroAudio.playFeedFish();
     homeInteract = { type: 'feed', timer: 2.2, maxTimer: 2.2, catId: activeCatId };
@@ -1676,6 +1687,7 @@
     } else {
       willing = Math.random() < 0.55;
     }
+    trackEvent('pet_cat', { cat_id: activeCatId, outcome: willing ? 'purr' : 'angry' });
     if (willing) {
       if (RetroAudio.playCatPurr) RetroAudio.playCatPurr();
       homeInteract = { type: 'purr', timer: 2.3, maxTimer: 2.3, catId: activeCatId };
@@ -2293,6 +2305,7 @@
     if (el.btnKofi) {
       el.btnKofi.setAttribute('href', getKofiUrl());
       el.btnKofi.addEventListener('click', () => {
+        trackEvent('kofi_click', { score: (lastRoundSummary && lastRoundSummary.score) || 0 });
         RetroAudio.unlock();
         RetroAudio.playClick();
       });
@@ -2325,6 +2338,7 @@
 
     if (el.btnSaveJpg) {
       el.btnSaveJpg.addEventListener('click', () => {
+        trackEvent('share_jpg_open', { score: (lastRoundSummary && lastRoundSummary.score) || 0 });
         RetroAudio.unlock();
         RetroAudio.playClick();
         if (global.CosmeticsUI) global.CosmeticsUI.openShareJpgModal(lastRoundSummary);
@@ -2340,6 +2354,7 @@
           : '';
         const text = `「${lastRoundSummary.playerName}」用 ${lastRoundSummary.catName} 喺《罐罐大作戰》生存咗 ${lastRoundSummary.survivalSec || 0} 秒，攞到 ${lastRoundSummary.score} 分【${lastRoundSummary.rankTitle}】！夠膽就嚟破我紀錄：${url}`;
         const copied = await copyToClipboard(text);
+        trackEvent('share_text_click', { score: (lastRoundSummary && lastRoundSummary.score) || 0, copied: copied ? 1 : 0 });
         showToast(copied ? '複製咗啦！快啲搵朋友挑機！' : '複製唔到，試下手動分享啦', 2000);
       });
     }
@@ -2879,6 +2894,7 @@
     if (stepIdx >= 8) {
       // v17: Tutorial Step 8 seamlessly continues directly into live normal 3-heart gameplay!
       if (GameStorage.markIntroRoundCompleted) GameStorage.markIntroRoundCompleted();
+      trackEvent('tutorial_complete', { score });
       if (GameStorage.addFish) GameStorage.addFish(23);
       isIntroRound = false;
       introDone = true;
@@ -3130,6 +3146,11 @@
 
     const state = GameStorage.getState();
     const catStats = CAT_STATS[state.selectedCat] || CAT_STATS.milo;
+    if (isIntroRound) {
+      trackEvent('tutorial_start', { cat_id: state.selectedCat });
+    } else {
+      trackEvent('game_start', { cat_id: state.selectedCat, cat_name: catStats.name });
+    }
     activeSkills = GameStorage.getEquippedSkillSummary
       ? GameStorage.getEquippedSkillSummary(state)
       : { extraHp: 0, speedBonusPct: 0, scoreBonusPct: 0, turboChargeBonusPct: 0, shieldIntervalSec: 0, comboTimeBonus: 0, magnetBonusPct: 0, hazardDmgReducePct: 0, bonusEndFish: 0, tags: [] };
@@ -6751,6 +6772,7 @@
     // Fallback intro exit (normally Step 8 transitions directly into live play!)
     if (isIntroRound) {
       if (GameStorage.markIntroRoundCompleted) GameStorage.markIntroRoundCompleted();
+      trackEvent('tutorial_complete', { score });
       const summary = GameStorage.recordRoundResult({
         score,
         maxCombo,
@@ -6794,6 +6816,16 @@
       earnedFish: summary.earnedFish,
       isNewRecord: summary.isNewRecord
     };
+
+    trackEvent('game_over', {
+      cat_id: state.selectedCat,
+      cat_name: catStats.name,
+      score,
+      survival_sec: finalSurvivalSec,
+      max_combo: maxCombo,
+      earned_fish: summary.earnedFish,
+      is_new_record: summary.isNewRecord ? 1 : 0
+    });
 
     if (el.gameoverTitleText) {
       el.gameoverTitleText.textContent = `${catStats.name} Game Over`;
